@@ -22,3 +22,14 @@ backups/
 uploads/
 .DS_Store
 Thumbs.db
+
+# Ts
+*.tsbuildinfo
+
+# Local Python runtime, caches and fictional development database
+.cache/
+.ruff_cache/
+*.egg-info/
+*.sqlite3
+*.sqlite3-*
+api/.data/
