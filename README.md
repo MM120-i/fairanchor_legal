@@ -58,3 +58,21 @@ need to be configured in the account. No deployment is provisioned yet.
 
 Do not publish placeholder fees, contact details, testimonials, credentials,
 notary claims, or addresses. No real client data in tests or preview environments.
+
+## GitHub CI
+
+`Foundation checks` runs for pull requests into main, pushes to main, and manual
+runs. Its `Foundation` job checks tracked file boundaries, Python syntax,
+development configuration, production safeguard tests, and source restore.
+It uses read-only repository permissions, a five-minute timeout, and cancels
+obsolete runs. No credentials or paid integrations are needed.
+
+Run `python scripts/check_repository.py` locally too. This checks tracked filenames,
+not file contents: it does not replace secret scanning. Ignored files remain local.
+
+After the workflow has run on GitHub, configure the main branch rules to require
+`Foundation` before merging. The workflow alone does not enforce branch protection.
+Production configuration is intentionally NOT required for ordinary development
+CI; safeguard tests confirm it remains blocked. Deployment must run the actual
+production gate later. Add frontend lint/type/build checks and API integration
+tests when those implementations arrive in Phase 1.
