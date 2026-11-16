@@ -2,6 +2,7 @@
 
 import logging
 from uuid import uuid4
+
 from sqlalchemy import select, update
 
 from fairanchor.connector import (
@@ -10,7 +11,6 @@ from fairanchor.connector import (
     PermanentRejection,
     RetryableRejection,
 )
-
 from fairanchor.models import Alert, Inquiry
 
 logger = logging.getLogger("fairanchor.delivery")
@@ -91,7 +91,7 @@ def deliver_one(factory, connector: Connector, now: int) -> bool:
 
         if claimed.rowcount != 1:
             return False
-        
+
         inquiry = session.get(Inquiry, inquiry_id)
 
     # No database transaction is held open while the connector runs.
@@ -144,13 +144,13 @@ def reconcile(factory, connector: Connector, inquiry_id: str, now: int) -> str:
 
     with factory() as session:
         inquiry = session.get(Inquiry, inquiry_id)
-        
+
         if inquiry is None:
             raise LookupError("Unknown reference.")
-        
+
         if inquiry.state not in {"needs_reconciliation", "manual_review"}:
             return inquiry.state
-        
+
         previous_state = inquiry.state
         submission_key = inquiry.submission_key
 

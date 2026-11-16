@@ -36,14 +36,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     request.headers.get("authorization", "").encode(), expected
                 ):
                     return JSONResponse({"error": "unauthorized"}, status_code=401)
-                
+
             if request.query_params:
                 return JSONResponse({"error": "query_parameters_not_supported"}, status_code=400)
-            
+
             if request.method == "POST":
                 if request.headers.get("content-type", "").split(";")[0] != "application/json":
                     return JSONResponse({"error": "json_required"}, status_code=415)
-                
+
                 # Bound actual bytes, even when Content-Length is absent or dishonest.
                 body = bytearray()
 
@@ -52,7 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
                     if len(body) > 2048:
                         return JSONResponse({"error": "body_too_large"}, status_code=413)
-                    
+
                 request._body = bytes(body)
 
             return await call_next(request)
@@ -87,7 +87,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/api/dev/inquiries", response_model=Receipt, status_code=202)
     def submit(body: DemoSubmission, idempotency_key: Annotated[UUID, Header()]):
         now = int(time.time())
-        
+
         try:
             limit_requests(app.state.sessions, now)
             return receive(app.state.sessions, body, str(idempotency_key), now)

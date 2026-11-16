@@ -18,7 +18,7 @@ def test_expired_fixtures_are_removed_with_related_records(database):
     deliver_one(factory, MockConnector(factory), now)
     assert purge_fixtures(factory, now + RETENTION_SECONDS) == 0
     assert purge_fixtures(factory, now + RETENTION_SECONDS + 1) == 1
-    
+
     with factory() as session:
         for model in (Inquiry, MockLead, Alert):
             assert session.scalar(select(func.count()).select_from(model)) == 0

@@ -23,7 +23,7 @@ from fairanchor.schemas import DemoSubmission
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    
+
     for name in ("init", "serve", "worker", "alerts", "purge", "verify-restore"):
         commands.add_parser(name)
 
@@ -110,7 +110,7 @@ def main() -> int:
 
                 if row is None:
                     raise LookupError
-                
+
                 print(
                     json.dumps(
                         {
@@ -137,7 +137,7 @@ def main() -> int:
                         ]
                     )
                 )
-                
+
         elif args.command == "purge":
             recover_expired(factory, now)
             print(json.dumps({"purged": purge_fixtures(factory, now)}))
@@ -145,7 +145,7 @@ def main() -> int:
         elif args.command == "verify-restore":
             if engine.dialect.name != "sqlite":
                 raise ValueError("This local recovery exercise requires SQLite.")
-            
+
             count = verify_sqlite_restore(Path(engine.url.database))
 
             print(
@@ -161,11 +161,11 @@ def main() -> int:
         engine.dispose()
 
         return 0
-    
+
     except (SQLAlchemyError, LookupError):
         print("Operation incomplete. Check initialization, reference, and database availability.")
         return 1
-    
+
     except ValueError:
         print("Invalid configuration. Check api/README.md; production and real data are disabled.")
         return 1

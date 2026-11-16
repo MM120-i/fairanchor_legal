@@ -52,7 +52,7 @@ def client(database):
     app.state.engine.dispose()
     app.state.engine = engine
     app.state.sessions = factory
-    
+
     with TestClient(app) as client:
         client.headers["Authorization"] = f"Bearer {TOKEN}"
         yield client

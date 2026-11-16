@@ -1,9 +1,10 @@
 import hashlib
 import json
-
 from uuid import uuid4
+
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
+
 from fairanchor.models import Inquiry, RateWindow
 from fairanchor.schemas import DemoSubmission, Receipt, fixture_payload
 
@@ -45,13 +46,13 @@ def receive(factory, submission: DemoSubmission, key: str, now: int) -> Receipt:
     def existing_receipt() -> Receipt | None:
         with factory() as session:
             existing = session.scalar(select(Inquiry).where(Inquiry.submission_key == key))
-            
+
             if existing is None:
                 return None
-            
+
             if existing.fingerprint != fingerprint:
                 raise SubmissionConflict
-            
+
             return Receipt(reference=existing.id, delivery_status=existing.state)
 
     existing = existing_receipt()
@@ -81,5 +82,5 @@ def receive(factory, submission: DemoSubmission, key: str, now: int) -> Receipt:
 
         if existing:
             return existing
-        
+
         raise

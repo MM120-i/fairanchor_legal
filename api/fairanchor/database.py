@@ -29,7 +29,7 @@ def initialize(engine: Engine) -> None:
 
         if filename and filename != ":memory:":
             Path(filename).parent.mkdir(parents=True, exist_ok=True)
-            
+
     Base.metadata.create_all(engine)
 
 

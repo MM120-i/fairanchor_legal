@@ -108,6 +108,6 @@ def test_query_parameters_rejected_without_echo(client):
 )
 def test_unsafe_settings_refused(changes):
     config = {"database_url": "sqlite:///test.sqlite3", "token": "a" * 40}
-    
+
     with pytest.raises(ValueError):
         Settings(**(config | changes))

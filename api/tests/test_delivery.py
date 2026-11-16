@@ -3,6 +3,7 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import func, select, update
+
 from fairanchor.connector import MockConnector
 from fairanchor.delivery import deliver_one, reconcile, recover_expired
 from fairanchor.intake import SubmissionConflict, receive
@@ -172,5 +173,5 @@ def test_lookup_failure_leaves_delivery_held(database):
 
     with pytest.raises(TimeoutError):
         reconcile(factory, BrokenLookup(), reference, NOW + 100)
-        
+
     assert row(factory, reference).state == "needs_reconciliation"
