@@ -2,6 +2,7 @@
 
 import hashlib
 from pathlib import Path
+import subprocess
 import tempfile
 import zipfile
 
@@ -14,11 +15,20 @@ def digest(path: Path) -> str:
 
 
 def main() -> None:
+    # Include new source files during development, but obey Git's ignore rules.
+    result = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        cwd=ROOT, check=True, capture_output=True,
+    )
+    from check_repository import forbidden
+
     sources = []
-    for name in INCLUDED:
+    for name in sorted(set(result.stdout.decode("utf-8").split("\0"))):
+        if not name or forbidden(name) or Path(name).parts[0] not in INCLUDED:
+            continue
         path = ROOT / name
-        candidates = path.rglob("*") if path.is_dir() else [path]
-        sources.extend(p for p in candidates if p.is_file() and "__pycache__" not in p.parts)
+        if path.is_file() and not path.is_symlink():
+            sources.append(path)
 
     with tempfile.TemporaryDirectory(prefix="fairanchor-restore-") as temporary:
         temporary = Path(temporary)

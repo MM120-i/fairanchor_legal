@@ -7,7 +7,8 @@ from pathlib import PurePosixPath
 import subprocess
 
 BLOCKED_DIRECTORIES = {
-    "docs", "node_modules", ".next", ".venv", "__pycache__", "backups", "uploads"
+    "docs", "node_modules", ".next", ".venv", "__pycache__", "backups", "uploads",
+    ".cache", ".data", ".ruff_cache",
 }
 
 
@@ -25,7 +26,8 @@ def forbidden(filename: str) -> bool:
         name == ".env"
         or name.startswith(".env.")
         or name == "accounts.md"
-        or path.suffix.lower() in {".pyc", ".pyo", ".backup"}
+        or path.suffix.lower() in {".pyc", ".pyo", ".backup", ".sqlite3"}
+        or ".sqlite3-" in name
     )
 
 

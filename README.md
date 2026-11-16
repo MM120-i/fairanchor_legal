@@ -2,10 +2,12 @@
 
 Website and preliminary inquiry integration for FairAnchor Paralegal & Notary Services.
 
-## Current release: Phase 0
+## Current release: Phase 1 development
 
-This repository contains the local foundation only. It does not accept inquiries,
-store client records, or connect to Clio. All business details are unverified.
+The website has a design-system preview. The Python API now provides a local-only
+fictional inquiry delivery harness with persistence, retries and reconciliation.
+It does not accept real inquiries or connect to Clio. All business details remain
+unverified. See `api/README.md` for setup, examples, tests and remaining launch gates.
 
 Private planning documents are in `docs/`, which is deliberately ignored by Git.
 Keep an encrypted copy of those documents in a business-owned backup location.
