@@ -1,0 +1,24 @@
+# Private planning and account inventories
+/docs/
+accounts.md
+
+# Secrets (sanitized examples may be committed)
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated files
+node_modules/
+.next/
+out/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+coverage/
+backups/
+*.backup
+uploads/
+.DS_Store
+Thumbs.db

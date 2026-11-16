@@ -1,0 +1,30 @@
+{
+  "dummy_data": true,
+  "firm_name": "FairAnchor Paralegal & Notary Services",
+  "website_url": null,
+  "business_phone": null,
+  "business_email": null,
+  "address": null,
+  "hours": null,
+  "consultation_fee": null,
+  "service_area": [
+    "Scarborough",
+    "Toronto"
+  ],
+  "languages": [
+    "English",
+    "Bengali"
+  ],
+  "notary_enabled": false,
+  "notary_verified": false,
+  "fees": [],
+  "approvals": {
+    "business_details": false,
+    "content": false,
+    "privacy": false,
+    "accounts": false,
+    "vendors": false,
+    "recovery": false,
+    "deployment": false
+  }
+}
