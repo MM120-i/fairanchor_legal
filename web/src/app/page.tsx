@@ -1,129 +1,149 @@
-import { Button, ButtonLink, Container } from "@/components/ui";
-import { siteConfig } from "@/lib/site-config";
-
-const principles = [
-  {
-    number: "01",
-    title: "Clear information",
-    description:
-      "Readable text, helpful headings, and room for the important details.",
-  },
-  {
-    number: "02",
-    title: "Thoughtful structure",
-    description:
-      "Consistent navigation and familiar patterns across every page.",
-  },
-  {
-    number: "03",
-    title: "Accessible by design",
-    description:
-      "Layouts and controls built with mobile and keyboard users in mind.",
-  },
-];
-
-export default function HomePage() {
+import Link from "next/link";
+import { ButtonLink, Container } from "@/components/ui";
+import { ContactCTA } from "@/components/page-frame";
+import { services } from "@/lib/services";
+export const metadata = {
+  title: "Paralegal services in Scarborough & Toronto",
+  description:
+    "FairAnchor: a thoughtful approach to traffic and provincial offences matters. Preview awaiting approval.",
+};
+export default function Home() {
   return (
     <>
-      <section className="section" aria-labelledby="preview-title">
-        <Container className="grid items-start gap-12 lg:grid-cols-[1.5fr_1fr]">
+      <section className="home-hero">
+        <Container className="hero-grid">
           <div>
-            <p className="eyebrow mb-6">FairAnchor / Website foundation</p>
-
-            <h1 id="preview-title" className="max-w-3xl">
-              A clear beginning.
-              <br />A considered approach.
-            </h1>
-            <p className="mt-7 max-w-xl text-lg text-muted">
-              This is the first design preview for FairAnchor. We’re
-              establishing the typography, colours, and layout before adding
-              approved practice information.
+            <p className="eyebrow">
+              Scarborough & Toronto / Paralegal services
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <ButtonLink href="#design">Explore the design</ButtonLink>
-              <ButtonLink href="#components" variant="secondary">
-                View components
+            <h1>
+              A steady hand.
+              <br />
+              <em>A clearer path.</em>
+            </h1>
+            <p className="lead">
+              Legal questions can feel overwhelming. FairAnchor is being built
+              around a simple principle: we talk to you, not at you.
+            </p>
+            <div className="flex flex-wrap gap-3 mt-8">
+              <ButtonLink href="/contact">Request a consultation ↗</ButtonLink>
+              <ButtonLink href="/services" variant="secondary">
+                Explore our services
               </ButtonLink>
             </div>
+            <p className="text-sm text-muted mt-5">
+              Draft website · Not currently accepting real inquiries
+            </p>
           </div>
-          <aside className="border-t-4 border-gold bg-white p-8">
-            <p className="eyebrow">Development notes</p>
-            <h2 className="mt-4 text-3xl">The foundation comes first.</h2>
-            <dl className="mt-8 space-y-6">
-              <div>
-                <dt className="text-sm font-semibold text-navy">
-                  Planned coverage
-                </dt>
-                <dd className="mt-1 text-muted">
-                  {siteConfig.serviceArea.join(" / ")}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm font-semibold text-navy">
-                  Current stage
-                </dt>
-                <dd className="mt-1 text-muted">
-                  Design system and shared layout
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm font-semibold text-navy">Inquiries</dt>
-                <dd className="mt-1 text-muted">
-                  Not available in this preview
-                </dd>
-              </div>
-            </dl>
+          <aside className="hero-note">
+            <span className="editorial-number" aria-hidden="true">
+              FA.
+            </span>
+            <div>
+              <p className="eyebrow">The FairAnchor approach</p>
+              <h2>
+                Listen carefully.
+                <br />
+                Prepare thoughtfully.
+                <br />
+                Communicate clearly.
+              </h2>
+              <p>From the first question to the next step, clarity matters.</p>
+            </div>
+            <span className="gold-rule" />
           </aside>
         </Container>
       </section>
-      <section
-        id="design"
-        className="section scroll-mt-8 border-y border-line bg-white"
-        aria-labelledby="design-title"
-      >
+      <section className="trust-strip">
         <Container>
-          <p className="eyebrow">Design principles</p>
-          <h2 id="design-title" className="mt-4 max-w-xl">
-            Professional, approachable, and easy to read.
-          </h2>
-          <div className="mt-12 grid gap-10 md:grid-cols-3">
-            {principles.map((principle) => (
-              <article
-                key={principle.number}
-                className="border-t-2 border-gold pt-6"
+          <span>Personal attention</span>
+          <span>Clear communication</span>
+          <span>Considered preparation</span>
+        </Container>
+      </section>
+      <section className="section">
+        <Container>
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Areas of focus</p>
+              <h2>
+                Help begins with understanding
+                <br />
+                your situation.
+              </h2>
+            </div>
+            <p>
+              Explore the proposed practice areas below. Every inquiry is
+              reviewed for scope before representation is discussed.
+            </p>
+          </div>
+          <div className="service-grid">
+            {services.map((s, i) => (
+              <Link
+                className="service-card"
+                key={s.slug}
+                href={`/services/${s.slug}`}
               >
-                <p className="text-sm font-semibold text-muted">
-                  {principle.number}
-                </p>
-                <h3 className="mt-3">{principle.title}</h3>
-                <p className="mt-4 text-muted">{principle.description}</p>
-              </article>
+                <span className="eyebrow">0{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.intro}</p>
+                <span className="card-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </Link>
             ))}
           </div>
         </Container>
       </section>
-      <section
-        id="components"
-        className="section scroll-mt-8"
-        aria-labelledby="components-title"
-      >
-        <Container>
-          <p className="eyebrow">Component preview</p>
-          <h2 id="components-title" className="mt-4">
-            Small pieces, used consistently.
-          </h2>
-          <p className="mt-5 max-w-2xl text-muted">
-            Links move you to another location. Buttons perform an action. The
-            example button below is disabled because there is no inquiry form
-            yet.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <ButtonLink href="#preview-title">Back to introduction</ButtonLink>
-            <ButtonLink href="#design" variant="secondary">
-              Review design principles
-            </ButtonLink>
-            <Button disabled>Inquiry form — later lesson</Button>
+      <section className="section bg-white border-y border-line">
+        <Container className="split">
+          <div>
+            <p className="eyebrow">A practice built around people</p>
+            <h2>
+              You deserve to understand
+              <br />
+              what comes next.
+            </h2>
           </div>
+          <div>
+            <p className="lead">
+              A question should be met with a clear explanation. Our proposed
+              approach puts listening, preparation and straightforward
+              communication first.
+            </p>
+            <Link className="text-link" href="/about">
+              Meet FairAnchor →
+            </Link>
+          </div>
+        </Container>
+      </section>
+      <section className="section">
+        <Container>
+          <p className="eyebrow">How it works</p>
+          <h2 className="mt-4">One step at a time.</h2>
+          <ol className="steps">
+            {[
+              [
+                "Tell us the basics",
+                "A short preliminary inquiry starts the conversation.",
+              ],
+              [
+                "A personal review",
+                "Scope and conflicts are reviewed before moving forward.",
+              ],
+              [
+                "Agree on the next step",
+                "Services and fees are discussed before any engagement.",
+              ],
+            ].map(([title, body], i) => (
+              <li key={title}>
+                <span>0{i + 1}</span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+          <ContactCTA />
         </Container>
       </section>
     </>

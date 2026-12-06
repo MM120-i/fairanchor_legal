@@ -80,6 +80,17 @@ jobs:
       - name: Build website
         run: npm run build
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare browser integration tests
+        run: |
+          python -m pip install uv==0.11.29
+          uv sync --project ../api --locked --python 3.12
+          npx playwright install --with-deps chromium
+      - name: Test website and Python integration
+        run: python ../scripts/test_website.py
+
   api:
     name: API (${{ matrix.database }})
     runs-on: ubuntu-latest

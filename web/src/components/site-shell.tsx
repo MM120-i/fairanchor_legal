@@ -1,73 +1,98 @@
-import { Container } from "@/components/ui";
-import { siteConfig } from "@/lib/site-config";
 import Link from "next/link";
-
-export const DevelopmentBanner = () => {
+import { Container } from "@/components/ui";
+const navigation = [
+  ["/services", "Services"],
+  ["/about", "About"],
+  ["/how-it-works", "How it works"],
+  ["/fees", "Fees"],
+  ["/faqs", "FAQs"],
+];
+export function DevelopmentBanner() {
   return (
-    <div className="border-b border-gold bg-[#f3e8c5] py-2">
+    <div className="preview-banner">
       <Container>
-        <p className="text-center text-sm font-semibold text-navy">
-          DEVELOPMENT PREVIEW —{" "}
-          {siteConfig.dummyData
-            ? "DUMMY DATA — DO NOT PUBLISH"
-            : "NOT APPROVED FOR PUBLIC RELEASE"}
-        </p>
+        PREVIEW · Draft content and placeholders · Test inquiries only
       </Container>
     </div>
   );
-};
-
-export const SiteHeader = () => {
+}
+export function SiteHeader() {
   return (
-    <header className="border-b border-line">
-      <Container className="flex flex-wrap items-center justify-between gap-4 py-6">
-        <Link
-          href={"/"}
-          aria-label={`${siteConfig.displayName} home`}
-          className="font-display text-3xl font-bold tracking-tight text-navy"
-        >
-          Fair<span className="font-normal">Anchor</span>
-          <span aria-hidden="true" className="mt-1 block h-0.5 w-12 bg-gold" />
+    <header className="site-header">
+      <Container className="header-inner">
+        <Link href="/" className="wordmark" aria-label="FairAnchor home">
+          Fair<span>Anchor</span>
+          <small>Clarity. Care. Direction.</small>
         </Link>
-
-        <nav aria-label="Preview navigation">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-            <li>
-              <Link
-                href={"/#design"}
-                className="inline-flex min-h-11 items-center hover:underline"
-              >
-                Design
-              </Link>
-            </li>
-
-            <li>
-              <Link
-                href={"/#components"}
-                className="inline-flex min-h-11 items-center hover:underline"
-              >
-                Components
-              </Link>
-            </li>
+        <nav aria-label="Main navigation">
+          <ul>
+            {navigation.map(([href, label]) => (
+              <li key={href}>
+                <Link href={href}>{label}</Link>
+              </li>
+            ))}
           </ul>
         </nav>
+        <Link className="button button-primary" href="/contact">
+          Get in touch <span aria-hidden="true">↗</span>
+        </Link>
       </Container>
     </header>
   );
-};
-
-export const SiteFooter = () => {
+}
+export function SiteFooter() {
   return (
-    <footer className="border-t border-line py-8">
-      <Container className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-display text-xl text-navy">
-          {siteConfig.displayName}
-        </p>
-        <p className="max-w-lg text-sm text-muted">
-          Development preview only. This site does not accept inquiries or provide
-          legal advice.
-        </p>
+    <footer className="site-footer">
+      <Container>
+        <div className="footer-grid">
+          <div>
+            <Link href="/" className="wordmark">
+              Fair<span>Anchor</span>
+            </Link>
+            <p>
+              Clear advice. Careful preparation.
+              <br />
+              Professional advocacy.
+            </p>
+            <p className="text-sm">
+              Scarborough / Toronto · Proposed service area
+            </p>
+          </div>
+          <div>
+            <h2 className="text-xl">Explore</h2>
+            <ul>
+              {navigation.map(([href, label]) => (
+                <li key={href}>
+                  <Link href={href}>{label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-xl">Contact</h2>
+            <p>
+              [Business phone pending]
+              <br />
+              [Business email pending]
+              <br />
+              [Office and hours pending]
+            </p>
+            <Link href="/contact" className="text-link">
+              Contact information →
+            </Link>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <p>
+            General information only. No outcome is guaranteed. Submitting a
+            form does not establish a client relationship.
+          </p>
+          <div>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+          </div>
+        </div>
       </Container>
     </footer>
   );
-};
+}

@@ -6,7 +6,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
 from fairanchor.models import Inquiry, RateWindow
-from fairanchor.schemas import DemoSubmission, Receipt, fixture_payload
+from fairanchor.schemas import DemoSubmission, Receipt, WebsiteInquiry, fixture_payload
 
 
 class SubmissionConflict(Exception):
@@ -38,7 +38,7 @@ def limit_requests(factory, now: int, limit: int = 20) -> None:
             raise RateLimited
 
 
-def receive(factory, submission: DemoSubmission, key: str, now: int) -> Receipt:
+def receive(factory, submission: DemoSubmission | WebsiteInquiry, key: str, now: int) -> Receipt:
     fingerprint = hashlib.sha256(
         json.dumps(submission.model_dump(), sort_keys=True).encode()
     ).hexdigest()
@@ -69,8 +69,12 @@ def receive(factory, submission: DemoSubmission, key: str, now: int) -> Receipt:
                     id=reference,
                     submission_key=key,
                     fingerprint=fingerprint,
-                    payload=fixture_payload(),
-                    scenario=submission.scenario,
+                    payload=(
+                        submission.model_dump(exclude={"website", "consent"})
+                        if isinstance(submission, WebsiteInquiry)
+                        else fixture_payload()
+                    ),
+                    scenario=getattr(submission, "scenario", "success"),
                     created_at=now,
                     next_attempt_at=now,
                 )

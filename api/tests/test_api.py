@@ -111,3 +111,46 @@ def test_unsafe_settings_refused(changes):
 
     with pytest.raises(ValueError):
         Settings(**(config | changes))
+
+
+WEBSITE_BODY = {
+    "first_name": "Fictional",
+    "last_name": "Example",
+    "email": "fictional@example.invalid",
+    "city": "Toronto",
+    "matter_type": "speeding-tickets",
+    "message": "Fictional inquiry for the website test.",
+    "consent": True,
+    "website": "",
+}
+
+
+def test_website_inquiry_persists_and_deduplicates(client, database):
+    key = str(uuid4())
+    headers = {"Idempotency-Key": key}
+    first = client.post("/api/intake", json=WEBSITE_BODY, headers=headers)
+    second = client.post("/api/intake", json=WEBSITE_BODY, headers=headers)
+    assert first.status_code == second.status_code == 202
+    assert first.json() == second.json()
+    with database[1]() as session:
+        row = session.get(Inquiry, first.json()["reference"])
+        assert row.payload["message"] == WEBSITE_BODY["message"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"email": "person@example.com"},
+        {"first_name": "Real"},
+        {"consent": False},
+        {"website": "spam"},
+        {"matter_type": "unknown"},
+        {"message": "x" * 501},
+    ],
+)
+def test_website_rejects_invalid_or_real_identity(client, change):
+    response = client.post(
+        "/api/intake", json=WEBSITE_BODY | change, headers={"Idempotency-Key": str(uuid4())}
+    )
+    assert response.status_code == 422
+    assert "person@example.com" not in response.text

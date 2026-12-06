@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from fairanchor.config import Settings
 from fairanchor.database import make_engine, sessions
 from fairanchor.intake import RateLimited, SubmissionConflict, limit_requests, receive
-from fairanchor.schemas import DemoSubmission, Receipt
+from fairanchor.schemas import DemoSubmission, Receipt, WebsiteInquiry
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -99,5 +99,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(
                 409, "Submission key already used for a different request."
             ) from None
+
+    @app.post("/api/intake", response_model=Receipt, status_code=202)
+    def website_submit(body: WebsiteInquiry, idempotency_key: Annotated[UUID, Header()]):
+        return submit(body, idempotency_key)
 
     return app
