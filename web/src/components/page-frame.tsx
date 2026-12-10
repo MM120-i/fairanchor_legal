@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ButtonLink, Container } from "@/components/ui";
+import { siteConfig } from "@/lib/site-config";
 
 export function PageFrame({
   eyebrow,
@@ -28,6 +29,8 @@ export function PageFrame({
   );
 }
 export function DraftNotice() {
+  if (siteConfig.isPublic) return null;
+
   return (
     <p className="notice">
       Draft for review. Service scope, business details and wording require
@@ -42,11 +45,11 @@ export function ContactCTA() {
         <p className="eyebrow">A clear next step</p>
         <h2>Let’s start with a conversation.</h2>
         <p>
-          Share a brief outline when inquiries open. No documents or sensitive
-          details at this stage.
+          Find our email contact details and ask about services and
+          availability. Keep your first message brief.
         </p>
       </div>
-      <ButtonLink href="/contact">Request a consultation</ButtonLink>
+      <ButtonLink href="/contact">Contact FairAnchor</ButtonLink>
     </aside>
   );
 }

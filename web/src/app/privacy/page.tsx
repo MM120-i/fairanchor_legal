@@ -1,50 +1,51 @@
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
-export const metadata = {
-  title: "Privacy",
-  description:
-    "Draft privacy notice. This is not an approved policy for collecting real client information.",
-};
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata(
+  "Privacy",
+  "How this informational website works, email contact, and privacy details awaiting approval.",
+  "/privacy/",
+);
+
 export default function Page() {
   return (
     <PageFrame
       eyebrow="Privacy"
       title="Your information deserves care."
-      intro="Draft privacy notice. This is not an approved policy for collecting real client information."
+      intro="Draft privacy notice for an informational website with email contact."
     >
       <DraftNotice />
       <div className="prose-sections">
         <section>
-          <h2>Current preview</h2>
+          <h2>Using this website</h2>
           <p>
-            This preview is for fictional test inquiries only. Test submissions
-            are stored by the development API and delivered to a mock system. Do
-            not enter real names, contact details, deadlines or case
-            information.
+            This website has no inquiry form, account login, payment facility or
+            document upload. No marketing analytics are installed.
           </p>
         </section>
         <section>
-          <h2>Development retention</h2>
+          <h2>Contact by email</h2>
           <p>
-            Fictional records are eligible for deletion after seven days using
-            the local cleanup command. Cleanup is not yet scheduled
-            automatically. No marketing analytics are installed.
+            An email link opens your own email application. Messages are handled
+            by the email providers and the practice’s mailbox, rather than
+            stored by this website. Keep initial messages brief and avoid
+            confidential documents until suitable arrangements have been agreed.
           </p>
         </section>
         <section>
-          <h2>Before real inquiries open</h2>
+          <h2>Hosting and technical information</h2>
           <p>
-            [Privacy contact, collection purposes, access roles, processing
-            locations, service providers, client retention periods,
-            deletion/export procedures and rights-request process pending
-            approval.]
+            The hosting provider may process technical information such as IP
+            addresses and request logs to deliver and protect the site. [Hosting
+            provider, processing locations and log retention pending.]
           </p>
         </section>
         <section>
-          <h2>Confidential documents</h2>
+          <h2>Privacy questions and retention</h2>
           <p>
-            There is no upload facility in this phase. Do not send identity
-            documents, court files or other sensitive material through this
-            form.
+            [Business privacy contact, email provider, purposes of use, access
+            arrangements, email retention and deletion, and the process for
+            privacy requests pending practitioner approval.]
           </p>
         </section>
       </div>

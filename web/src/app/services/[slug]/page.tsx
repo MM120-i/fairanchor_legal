@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { services } from "@/lib/services";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
@@ -9,10 +10,9 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const s = services.find((s) => s.slug === slug);
-  return {
-    title: s?.title ?? "Service not found",
-    description: s?.description,
-  };
+  if (!s) notFound();
+
+  return pageMetadata(s.title, s.description, `/services/${s.slug}/`);
 }
 export default async function Page({ params }: Props) {
   const { slug } = await params;
@@ -49,7 +49,7 @@ export default async function Page({ params }: Props) {
             <h2>What to have ready</h2>
             <p>
               Keep the notice, correspondence and relevant dates available for a
-              consultation. Do not upload them to the preliminary form.
+              consultation. This website does not accept document uploads.
             </p>
           </section>
           <section>

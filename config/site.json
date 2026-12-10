@@ -1,6 +1,6 @@
 {
-  "dummy_data": true,
-  "firm_name": "FairAnchor Paralegal & Notary Services",
+  "content_status": "draft",
+  "firm_name": "FairAnchor",
   "website_url": null,
   "business_phone": null,
   "business_email": null,
@@ -22,9 +22,6 @@
     "business_details": false,
     "content": false,
     "privacy": false,
-    "accounts": false,
-    "vendors": false,
-    "recovery": false,
     "deployment": false
   }
 }

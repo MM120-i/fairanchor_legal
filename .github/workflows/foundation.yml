@@ -1,4 +1,4 @@
-name: Foundation checks
+name: Static website checks
 
 on:
   push:
@@ -37,10 +37,7 @@ jobs:
       - name: Check Python syntax
         run: python -m compileall -q scripts tests
 
-      - name: Validate development configuration
-        run: python scripts/check_foundation.py
-
-      - name: Test production safeguards
+      - name: Test repository safeguards
         run: python -m unittest discover -s tests -v
 
       - name: Verify source restore
@@ -74,6 +71,12 @@ jobs:
       - name: Check lint rules
         run: npm run lint
 
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Test publication safeguards
+        run: npm test
+
       - name: Check TypeScript
         run: npm run typecheck
 
@@ -85,60 +88,6 @@ jobs:
           python-version: '3.12'
       - name: Prepare browser integration tests
         run: |
-          python -m pip install uv==0.11.29
-          uv sync --project ../api --locked --python 3.12
           npx playwright install --with-deps chromium
-      - name: Test website and Python integration
+      - name: Test exported static website
         run: python ../scripts/test_website.py
-
-  api:
-    name: API (${{ matrix.database }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        database: [sqlite, postgres]
-
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: fairanchor_test
-          POSTGRES_PASSWORD: local-ci-only
-          POSTGRES_DB: fairanchor_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U fairanchor_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-
-    defaults:
-      run:
-        working-directory: api
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install locked Python tooling
-        run: python -m pip install uv==0.11.29
-      - name: Install backend dependencies
-        run: uv sync --locked --python 3.12
-      - name: Check Python code
-        run: |
-          uv run --locked ruff check .
-          uv run --locked ruff format --check .
-      - name: Test SQLite reliability and restore
-        if: matrix.database == 'sqlite'
-        run: uv run --locked pytest -q
-      - name: Test PostgreSQL persistence and concurrency
-        if: matrix.database == 'postgres'
-        env:
-          TEST_DATABASE_URL: postgresql+psycopg://fairanchor_test:local-ci-only@localhost:5432/fairanchor_test
-        run: uv run --locked pytest -q

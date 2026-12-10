@@ -1,3 +1,7 @@
+> Deferred: this API is disconnected from the static website as of December 8,
+> 2026. Do not deploy it for the current release. Setup below is historical
+> local test work only; API checks are available through the manual workflow.
+
 # FairAnchor API — Phase 1 delivery foundation
 
 **Local development, predefined fictional inquiries, mock delivery only.**

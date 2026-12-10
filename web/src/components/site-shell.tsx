@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Container } from "@/components/ui";
+import { EmailContact } from "@/components/email-contact";
+import { siteConfig } from "@/lib/site-config";
 const navigation = [
   ["/services", "Services"],
   ["/about", "About"],
@@ -11,7 +13,7 @@ export function DevelopmentBanner() {
   return (
     <div className="preview-banner">
       <Container>
-        PREVIEW · Draft content and placeholders · Test inquiries only
+        PREVIEW · Business details and content awaiting approval
       </Container>
     </div>
   );
@@ -21,7 +23,7 @@ export function SiteHeader() {
     <header className="site-header">
       <Container className="header-inner">
         <Link href="/" className="wordmark" aria-label="FairAnchor home">
-          Fair<span>Anchor</span>
+          {siteConfig.displayName}
           <small>Clarity. Care. Direction.</small>
         </Link>
         <nav aria-label="Main navigation">
@@ -47,16 +49,14 @@ export function SiteFooter() {
         <div className="footer-grid">
           <div>
             <Link href="/" className="wordmark">
-              Fair<span>Anchor</span>
+              {siteConfig.displayName}
             </Link>
             <p>
               Clear advice. Careful preparation.
               <br />
               Professional advocacy.
             </p>
-            <p className="text-sm">
-              Scarborough / Toronto · Proposed service area
-            </p>
+            <p className="text-sm">{siteConfig.serviceArea.join(" / ")}</p>
           </div>
           <div>
             <h2 className="text-xl">Explore</h2>
@@ -71,12 +71,11 @@ export function SiteFooter() {
           <div>
             <h2 className="text-xl">Contact</h2>
             <p>
-              [Business phone pending]
+              {siteConfig.phone ?? "[Business phone pending]"}
               <br />
-              [Business email pending]
-              <br />
-              [Office and hours pending]
+              {siteConfig.hours ?? "[Office hours pending]"}
             </p>
+            <EmailContact />
             <Link href="/contact" className="text-link">
               Contact information →
             </Link>
@@ -84,8 +83,8 @@ export function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <p>
-            General information only. No outcome is guaranteed. Submitting a
-            form does not establish a client relationship.
+            General information only. No outcome is guaranteed. Sending an email
+            does not establish a client relationship.
           </p>
           <div>
             <Link href="/privacy">Privacy</Link>

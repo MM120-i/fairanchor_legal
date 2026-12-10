@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
-export const metadata = {
-  title: "About FairAnchor",
-  description:
-    "A practice taking shape around careful listening and clear communication.",
-};
+export const metadata = pageMetadata(
+  "About FairAnchor",
+  "A practice taking shape around careful listening and clear communication.",
+  "/about/",
+);
 export default function Page() {
   return (
     <PageFrame

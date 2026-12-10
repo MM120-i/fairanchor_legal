@@ -48,7 +48,7 @@ def main() -> None:
                 raise RuntimeError(f"Restore mismatch: {source.name}")
 
         print(f"Source restore passed: {len(sources)} files match SHA-256 hashes.")
-        print("Temporary archive removed on exit. Encrypted off-site and database recovery remain pending.")
+        print("Temporary archive removed on exit. Business-owned off-site backup and hosted static rollback remain pending.")
 
 
 if __name__ == "__main__":

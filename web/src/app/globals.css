@@ -480,43 +480,6 @@ button {
   display: flex;
   gap: 1rem;
 }
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.2rem;
-}
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-.field input,
-.field select,
-.field textarea {
-  width: 100%;
-  background: white;
-  border: 1px solid #778495;
-  border-radius: 3px;
-  padding: 0.75rem;
-  color: var(--color-ink);
-}
-.field textarea {
-  min-height: 8rem;
-}
-.wide {
-  grid-column: 1/-1;
-}
-.field label {
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-.form-status {
-  margin-top: 1.5rem;
-  padding: 1rem;
-  border-left: 3px solid var(--color-navy);
-  background: #eaf0f4;
-  overflow-wrap: anywhere;
-}
 @media (max-width: 1000px) {
   .service-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -537,8 +500,7 @@ button {
 @media (max-width: 600px) {
   .service-grid,
   .steps,
-  .footer-grid,
-  .form-grid {
+  .footer-grid {
     grid-template-columns: 1fr;
   }
   .header-inner {

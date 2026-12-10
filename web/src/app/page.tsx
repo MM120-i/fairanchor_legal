@@ -1,12 +1,13 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ButtonLink, Container } from "@/components/ui";
 import { ContactCTA } from "@/components/page-frame";
 import { services } from "@/lib/services";
-export const metadata = {
-  title: "Paralegal services in Scarborough & Toronto",
-  description:
-    "FairAnchor: a thoughtful approach to traffic and provincial offences matters. Preview awaiting approval.",
-};
+export const metadata = pageMetadata(
+  "Paralegal services in Scarborough & Toronto",
+  "FairAnchor: a thoughtful approach to traffic and provincial offences matters. Preview awaiting approval.",
+  "/",
+);
 export default function Home() {
   return (
     <>
@@ -26,13 +27,13 @@ export default function Home() {
               around a simple principle: we talk to you, not at you.
             </p>
             <div className="flex flex-wrap gap-3 mt-8">
-              <ButtonLink href="/contact">Request a consultation ↗</ButtonLink>
+              <ButtonLink href="/contact">Contact FairAnchor ↗</ButtonLink>
               <ButtonLink href="/services" variant="secondary">
                 Explore our services
               </ButtonLink>
             </div>
             <p className="text-sm text-muted mt-5">
-              Draft website · Not currently accepting real inquiries
+              Draft website · Business details awaiting confirmation
             </p>
           </div>
           <aside className="hero-note">
@@ -125,7 +126,7 @@ export default function Home() {
             {[
               [
                 "Tell us the basics",
-                "A short preliminary inquiry starts the conversation.",
+                "A brief email can start the conversation.",
               ],
               [
                 "A personal review",

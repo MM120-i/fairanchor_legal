@@ -1,11 +1,12 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { services } from "@/lib/services";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
-export const metadata = {
-  title: "Services",
-  description:
-    "Explore FairAnchor’s proposed traffic and provincial offences practice areas.",
-};
+export const metadata = pageMetadata(
+  "Services",
+  "Explore FairAnchor’s proposed traffic and provincial offences practice areas.",
+  "/services/",
+);
 export default function Page() {
   return (
     <PageFrame

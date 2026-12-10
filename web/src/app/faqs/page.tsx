@@ -1,12 +1,13 @@
+import { pageMetadata } from "@/lib/seo";
 import { PageFrame, ContactCTA } from "@/components/page-frame";
-export const metadata = {
-  title: "Frequently asked questions",
-  description:
-    "Answers about preliminary inquiries, fees and the proposed FairAnchor process.",
-};
+export const metadata = pageMetadata(
+  "Frequently asked questions",
+  "Answers about email contact, fees and the proposed FairAnchor process.",
+  "/faqs/",
+);
 const questions = [
   [
-    "Does sending an inquiry make me a client?",
+    "Does sending an email make me a client?",
     "No. Scope, conflicts and the terms of an engagement must be reviewed before representation is agreed.",
   ],
   [
@@ -15,7 +16,7 @@ const questions = [
   ],
   [
     "Can I send documents through this website?",
-    "No. The preliminary form has no upload feature. Do not send identification or confidential case documents.",
+    "No. This website has no upload feature. Ask the practitioner about an appropriate way to share documents.",
   ],
   [
     "Which areas will the practice serve?",
@@ -26,8 +27,8 @@ const questions = [
     "No outcome is guaranteed. Any advice must follow an assessment of the individual circumstances.",
   ],
   [
-    "Can I submit a real inquiry now?",
-    "Not yet. This preview accepts fictional test submissions only. Business information and live delivery are still being finalized.",
+    "How do I contact the practice?",
+    "Use the email address on the Contact page once it has been confirmed. There is no website form or online booking system.",
   ],
 ];
 export default function Page() {

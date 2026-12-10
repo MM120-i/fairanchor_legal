@@ -8,7 +8,7 @@ import subprocess
 
 BLOCKED_DIRECTORIES = {
     "docs", "node_modules", ".next", ".venv", "__pycache__", "backups", "uploads",
-    ".cache", ".data", ".ruff_cache",
+    ".cache", ".data", ".ruff_cache", "out", "test-results", "playwright-report",
 }
 
 

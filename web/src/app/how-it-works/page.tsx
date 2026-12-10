@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
-export const metadata = {
-  title: "How it works",
-  description:
-    "Understand the proposed steps before you decide whether to proceed.",
-};
+export const metadata = pageMetadata(
+  "How it works",
+  "Understand the proposed steps before you decide whether to proceed.",
+  "/how-it-works/",
+);
 export default function Page() {
   return (
     <PageFrame
@@ -16,9 +17,9 @@ export default function Page() {
         <section>
           <h2>1. Share the basics</h2>
           <p>
-            Begin with contact information and a short outline. Do not send
-            identification, evidence or confidential documents through the
-            preliminary form.
+            Start with a brief email asking about services and availability.
+            Avoid sending identification, evidence or confidential documents
+            before arrangements have been agreed with the practitioner.
           </p>
         </section>
         <section>

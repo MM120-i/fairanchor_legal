@@ -1,8 +1,10 @@
+import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
-export const metadata = {
-  title: "Website terms",
-  description: "Draft website terms awaiting practitioner review.",
-};
+export const metadata = pageMetadata(
+  "Website terms",
+  "Draft website terms awaiting practitioner review.",
+  "/terms/",
+);
 export default function Page() {
   return (
     <PageFrame
@@ -22,9 +24,9 @@ export default function Page() {
         <section>
           <h2>No automatic engagement</h2>
           <p>
-            Visiting this website or submitting a preliminary inquiry does not
-            create a paralegal-client relationship. Representation requires an
-            agreed engagement.
+            Visiting this website or sending an email does not create a
+            paralegal-client relationship. Representation requires an agreed
+            engagement.
           </p>
         </section>
         <section>
@@ -39,7 +41,7 @@ export default function Page() {
           <p>
             [Approved website operator details, terms contact, engagement
             conditions and review date pending.] This preview is not an
-            operational legal-service intake channel.
+            confirmation of available services or representation.
           </p>
         </section>
       </div>

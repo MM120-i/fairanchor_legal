@@ -1,23 +1,26 @@
 import rawConfig from "../../../config/site.json";
+import {
+  isBusinessEmail,
+  publicOrigin,
+  validatePublication,
+} from "./publication";
 
-type SiteConfig = {
-  dummyData: boolean;
-  displayName: string;
-  serviceArea: readonly string[];
-};
+const errors = validatePublication(rawConfig, process.env.SITE_RELEASE);
 
-if (typeof rawConfig.dummy_data !== "boolean")
-  throw new Error("Site config requires a boolean dummy_data value.");
+if (errors.length > 0) throw new Error(errors.join("\n"));
 
-if (
-  !Array.isArray(rawConfig.service_area) ||
-  !rawConfig.service_area.every((area) => typeof area === "string")
-) {
-  throw new Error("Site config requires a list of service areas");
-}
-
-export const siteConfig: SiteConfig = {
-  dummyData: rawConfig.dummy_data,
-  displayName: "FairAnchor",
+export const siteConfig = {
+  isPublic: process.env.SITE_RELEASE === "public",
+  displayName: rawConfig.firm_name,
   serviceArea: rawConfig.service_area,
+  websiteUrl: publicOrigin(rawConfig.website_url),
+  // A draft address must not become a working link by accident.
+  email:
+    rawConfig.approvals.business_details &&
+    isBusinessEmail(rawConfig.business_email)
+      ? rawConfig.business_email
+      : null,
+  phone: rawConfig.business_phone as string | null,
+  address: rawConfig.address as string | null,
+  hours: rawConfig.hours as string | null,
 };
