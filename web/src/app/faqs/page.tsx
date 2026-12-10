@@ -30,7 +30,7 @@ const questions = [
   ],
   [
     "How do I contact the practice?",
-    "Use the email address on the Contact page once it has been confirmed. There is no website form or online booking system.",
+    "The Contact page includes an inquiry form preview and email information. The form does not send messages yet. There is no online booking system.",
   ],
 ];
 

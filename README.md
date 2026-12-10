@@ -2,7 +2,8 @@
 
 A static informational website for the firm. Current scope changed December 8,
 2026: service information, practitioner profile, useful FAQs and direct email
-contact. Clio, intake processing, booking and automation are deferred.
+contact. A validated inquiry form is now available in development preview;
+managed delivery is planned. Clio, booking and practice automation remain deferred.
 
 The current site is a **draft**, with nine core pages and eight draft service
 pages. Unknown details remain placeholders; nothing has been published.
@@ -59,7 +60,13 @@ installing the legacy API is not a requirement.
 - `web/src/lib/services.ts`: draft service titles and descriptions.
 - `web/src/app/services/[slug]/page.tsx`: shared service page template.
 
-The contact section uses a normal `mailto:` link once a valid business email and
+The form on /contact/ validates fictional entries locally; it does not send or
+store inquiries. The button is labelled Check inquiry (preview). Managed delivery,
+server-side validation and spam protection need account setup before activation.
+The public export check blocks form publication until that work is complete.
+See docs/CONTACT-FORM-SETUP.md for the activation checklist.
+
+The email contact section uses a normal `mailto:` link once a valid business email and
 business-details approval are supplied. It opens the visitor's email app; the
 website does not send, receive or store messages. No fabricated email is linked.
 

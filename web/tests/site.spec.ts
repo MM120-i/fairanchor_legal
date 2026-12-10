@@ -14,9 +14,7 @@ const routes = [
   ...services.map((service) => `/services/${service.slug}/`),
 ];
 
-test("all draft pages render with unique metadata and no form", async ({
-  page,
-}) => {
+test("all draft pages render with unique metadata", async ({ page }) => {
   const titles = new Set<string>();
 
   for (const route of routes) {
@@ -34,7 +32,9 @@ test("all draft pages render with unique metadata and no form", async ({
       /\S+/,
     );
 
-    await expect(page.locator("form")).toHaveCount(0);
+    await expect(page.locator("form")).toHaveCount(
+      route == "/contact/" ? 1 : 0,
+    );
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     await expect(
       page.locator('script[type="application/ld+json"]'),
@@ -126,7 +126,7 @@ test("email section honestly shows missing contact information", async ({
   );
 
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
-  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(page.getByRole("textbox")).toHaveCount(4);
   await page.screenshot({
     path: "test-results/contact-desktop.png",
     fullPage: true,
@@ -258,4 +258,81 @@ test("no inquiry endpoint is exported and unknown services return 404", async ({
 }) => {
   expect((await request.get("/api/inquiry/")).status()).toBe(404);
   expect((await request.get("/services/does-not-exist/")).status()).toBe(404);
+});
+
+test("contact preview validates entries and never transmits them", async ({
+  page,
+}) => {
+  const submissions: string[] = [];
+
+  page.on("request", (request) => {
+    if (request.method() === "POST") {
+      submissions.push(request.url());
+    }
+  });
+
+  await page.goto("/contact/");
+  await page.getByRole("button", { name: "Check inquiry (preview)" }).click();
+  await expect(page.getByRole("status")).toBeFocused();
+  await expect(page.getByRole("status")).toContainText("Select a service.");
+
+  await expect(page.getByLabel("Name", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+
+  await page.getByLabel("Name", { exact: true }).fill("Fictional Example");
+
+  await page
+    .getByLabel("Email", { exact: true })
+    .fill("fictional@example.invalid");
+
+  await page
+    .getByLabel("Service", { exact: true })
+    .selectOption("speeding-tickets");
+
+  await page
+    .getByLabel("Subject / topic", { exact: true })
+    .fill("Fictional development test");
+
+  await page
+    .getByLabel("Your inquiry", { exact: true })
+    .fill("This is a fictional inquiry to test the development form.");
+
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Check inquiry (preview)" }).click();
+
+  await expect(page.getByRole("status")).toContainText(
+    "Validation passed. Nothing has been sent.",
+  );
+
+  expect(submissions).toEqual([]);
+  expect(page.url()).not.toContain("fictional");
+
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+});
+
+test("contact preview cannot submit without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+
+  try {
+    const page = await context.newPage();
+    await page.goto("http://127.0.0.1:3100/contact/");
+
+    await expect(
+      page.getByRole("button", { name: "Check inquiry (preview)" }),
+    ).toBeDisabled();
+
+    await expect(
+      page.getByText("JavaScript is needed to test this preview form.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+  }
 });

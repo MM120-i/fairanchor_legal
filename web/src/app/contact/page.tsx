@@ -1,4 +1,5 @@
 import { PageFrame } from "@/components/page-frame";
+import { ContactForm } from "@/components/contact-form";
 import { EmailContact } from "@/components/email-contact";
 import { siteConfig } from "@/lib/site-config";
 import { pageMetadata } from "@/lib/seo";
@@ -14,10 +15,11 @@ export default function Page() {
     <PageFrame
       eyebrow="Contact"
       title="Contact us"
-      intro="Contact the practice by email to ask about services and availability."
+      intro="Ask about a service, tell us the topic, and share a brief outline of your inquiry."
     >
       <div className="split">
-        <section className="prose-sections" aria-labelledby="email-heading">
+        <ContactForm />
+        <aside className="side-note">
           <h2 id="email-heading">Email FairAnchor</h2>
           <EmailContact />
           <p className="mt-6">
@@ -29,9 +31,7 @@ export default function Page() {
             Sending an email does not establish a client relationship or confirm
             that the practice can assist. No response time is promised here.
           </p>
-        </section>
-        <aside className="side-note">
-          <h2 className="text-2xl">Practice information</h2>
+          <h3>Practice information</h3>
           <dl>
             <dt>Service area</dt>
             <dd>{siteConfig.serviceArea.join(" / ")}</dd>

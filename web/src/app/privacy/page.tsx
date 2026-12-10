@@ -19,8 +19,10 @@ export default function Page() {
         <section>
           <h2>Using this website</h2>
           <p>
-            This website has no inquiry form, account login, payment facility or
-            document upload. No marketing analytics are installed.
+            The development contact form checks fictional entries in your
+            browser only. It does not send or save inquiries. There is no
+            account login, payment facility or document upload. No marketing
+            analytics are installed.
           </p>
         </section>
         <section>

@@ -15,11 +15,16 @@ function inspect(directory) {
       count++;
       const html = readFileSync(path, "utf8");
 
-      if (/<form\b/i.test(html) || /\/api\/inquiry/.test(html)) {
+      if (/\/api\/inquiry/.test(html)) {
         errors.push(`Unexpected intake form or endpoint in ${path}`);
       }
 
       if (process.env.SITE_RELEASE === "public") {
+        if (/<form\b/i.test(html)) {
+          errors.push(
+            `Contact delivery must be configured and verified before publishing ${path}`,
+          );
+        }
         // Catch known unfinished copy even if config approval flags were changed.
         const text = html
           .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
@@ -42,5 +47,5 @@ for (const error of errors) console.error(error);
 if (errors.length) process.exitCode = 1;
 else
   console.log(
-    `Static export verified: ${count} HTML files, no inquiry form or API references.`,
+    `Static export verified: ${count} HTML files, no legacy API references.`,
   );
