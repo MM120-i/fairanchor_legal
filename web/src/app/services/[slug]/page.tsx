@@ -1,25 +1,39 @@
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { services } from "@/lib/services";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+
 type Props = { params: Promise<{ slug: string }> };
+
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
 }
+
 export const dynamicParams = false;
+
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const s = services.find((s) => s.slug === slug);
-  if (!s) notFound();
+
+  if (!s) {
+    notFound();
+  }
 
   return pageMetadata(s.title, s.description, `/services/${s.slug}/`);
 }
+
 export default async function Page({ params }: Props) {
   const { slug } = await params;
   const service = services.find((s) => s.slug === slug);
-  if (!service) notFound();
+
+  if (!service) {
+    notFound();
+  }
+
   return (
     <PageFrame
+      servicePage
       eyebrow="Practice area / Draft"
       title={service.title}
       intro={service.intro}
@@ -61,6 +75,21 @@ export default async function Page({ params }: Props) {
           </section>
         </div>
         <aside className="side-note">
+          <nav className="service-sidebar" aria-label="Other services">
+            <h2>Browse services</h2>
+            <ul>
+              {services.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    href={`/services/${item.slug}/`}
+                    aria-current={item.slug === slug ? "page" : undefined}
+                  >
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <h2 className="text-2xl">Before you get in touch</h2>
           <p>
             Keep the first message brief. Avoid identification numbers, detailed

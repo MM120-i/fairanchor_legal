@@ -1,10 +1,12 @@
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, ContactCTA } from "@/components/page-frame";
+
 export const metadata = pageMetadata(
   "Frequently asked questions",
   "Answers about email contact, fees and the proposed FairAnchor process.",
   "/faqs/",
 );
+
 const questions = [
   [
     "Does sending an email make me a client?",
@@ -31,11 +33,12 @@ const questions = [
     "Use the email address on the Contact page once it has been confirmed. There is no website form or online booking system.",
   ],
 ];
+
 export default function Page() {
   return (
     <PageFrame
       eyebrow="FAQs"
-      title="A little clarity, before we begin."
+      title="Frequently asked questions"
       intro="Answers to common questions about the proposed practice and this development preview."
     >
       <div className="faq-list">

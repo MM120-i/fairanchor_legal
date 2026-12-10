@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="Contact"
-      title="Let’s start with a conversation."
+      title="Contact us"
       intro="Contact the practice by email to ask about services and availability."
     >
       <div className="split">

@@ -1,52 +1,92 @@
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+import { ButtonLink } from "@/components/ui";
+import { siteConfig } from "@/lib/site-config";
+
 export const metadata = pageMetadata(
   "About FairAnchor",
-  "A practice taking shape around careful listening and clear communication.",
+  "Learn about FairAnchor, the practitioner and the proposed approach to client service.",
   "/about/",
 );
+
 export default function Page() {
   return (
     <PageFrame
-      eyebrow="About FairAnchor"
-      title="A personal approach to a serious matter."
-      intro="A practice taking shape around careful listening and clear communication."
+      eyebrow="About us"
+      title="About FairAnchor"
+      intro="Get to know the practice and the person behind it."
     >
       <DraftNotice />
-      <div
-        className="portrait-placeholder"
-        role="img"
-        aria-label="Practitioner portrait pending"
-      >
-        Portrait to follow
-        <br />
-        <small>[Approved photograph pending]</small>
+      <div className="about-profile">
+        <div
+          className="portrait-placeholder"
+          role="img"
+          aria-label="Practitioner portrait pending"
+        >
+          <span className="portrait-monogram" aria-hidden="true">
+            FA
+          </span>
+          <div>
+            <strong>Meet your practitioner</strong>
+            <p>[Approved photograph pending]</p>
+          </div>
+        </div>
+        <div className="profile-copy">
+          <p className="eyebrow">The person behind the practice</p>
+          <h2>[Practitioner name pending]</h2>
+          <p className="profile-designation">
+            [Verified professional designation and licence details pending]
+          </p>
+          <p>
+            [Practitioner-approved biography, background and experience
+            pending.]
+          </p>
+          <p>
+            FairAnchor is being developed around a simple principle: explain the
+            process clearly, discuss expectations, and agree on the scope of
+            work before proceeding.
+          </p>
+          <ButtonLink href="/contact/" variant="secondary">
+            Contact the practice
+          </ButtonLink>
+        </div>
       </div>
-      <div className="prose-sections">
-        <section>
-          <h2>Meet the practitioner</h2>
-          <p>
-            [Practitioner biography, verified professional designation and
-            licence details pending approval.]
-          </p>
-        </section>
-        <section>
-          <h2>The principle behind FairAnchor</h2>
-          <p>
-            We talk to the client, not at the client. The proposed practice
-            approach is to explain the process clearly, discuss expectations and
-            agree on the scope of work before proceeding.
-          </p>
-        </section>
-        <section>
-          <h2>Rooted in the community</h2>
-          <p>
-            Scarborough and Toronto are the proposed initial service areas.
-            [Office location, appointment arrangements and language availability
-            pending confirmation.]
-          </p>
-        </section>
-      </div>
+      <section className="approach-section" aria-labelledby="approach-title">
+        <p className="eyebrow">Our approach</p>
+        <h2 id="approach-title">What matters to FairAnchor</h2>
+        <div className="principles-grid">
+          <div>
+            <span aria-hidden="true">01</span>
+            <h3>Listening first</h3>
+            <p>
+              Taking the time to understand the question and the circumstances.
+            </p>
+          </div>
+          <div>
+            <span aria-hidden="true">02</span>
+            <h3>Clear explanations</h3>
+            <p>
+              Discussing the process, scope and expectations in plain language.
+            </p>
+          </div>
+          <div>
+            <span aria-hidden="true">03</span>
+            <h3>Thoughtful preparation</h3>
+            <p>A considered approach to the work agreed with each client.</p>
+          </div>
+        </div>
+      </section>
+      <section className="area-panel">
+        <h2>Based around your community</h2>
+        <p>
+          {siteConfig.serviceArea.join(" and ")} are the proposed initial
+          service areas.
+        </p>
+        <p>
+          [Office location, appointment arrangements and language availability
+          pending confirmation.]
+        </p>
+      </section>
       <ContactCTA />
     </PageFrame>
   );

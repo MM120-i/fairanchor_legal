@@ -1,47 +1,55 @@
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { EmailContact } from "@/components/email-contact";
+import { SiteNavigation } from "@/components/site-navigation";
 import { siteConfig } from "@/lib/site-config";
-const navigation = [
-  ["/services", "Services"],
-  ["/about", "About"],
-  ["/how-it-works", "How it works"],
-  ["/fees", "Fees"],
-  ["/faqs", "FAQs"],
+
+const footerLinks = [
+  ["/", "Home"],
+  ["/services/", "Services"],
+  ["/about/", "About us"],
+  ["/how-it-works/", "How it works"],
+  ["/fees/", "Fees & consultations"],
+  ["/faqs/", "Frequently asked questions"],
 ];
+
 export function DevelopmentBanner() {
   return (
     <div className="preview-banner">
       <Container>
-        PREVIEW · Business details and content awaiting approval
+        Website preview · Business details and content awaiting approval
       </Container>
     </div>
   );
 }
+
 export function SiteHeader() {
   return (
     <header className="site-header">
       <Container className="header-inner">
         <Link href="/" className="wordmark" aria-label="FairAnchor home">
           {siteConfig.displayName}
-          <small>Clarity. Care. Direction.</small>
+          <small>Paralegal services</small>
         </Link>
-        <nav aria-label="Main navigation">
-          <ul>
-            {navigation.map(([href, label]) => (
-              <li key={href}>
-                <Link href={href}>{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <Link className="button button-primary" href="/contact">
-          Get in touch <span aria-hidden="true">↗</span>
-        </Link>
+        <div className="header-contact">
+          <p>
+            {siteConfig.serviceArea.join(" & ")}
+            <span>Information. Guidance. A clear next step.</span>
+          </p>
+          <Link className="button button-primary" href="/contact/">
+            Contact us <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </Container>
+      <div className="navigation-bar">
+        <Container>
+          <SiteNavigation />
+        </Container>
+      </div>
     </header>
   );
 }
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -52,43 +60,42 @@ export function SiteFooter() {
               {siteConfig.displayName}
             </Link>
             <p>
-              Clear advice. Careful preparation.
-              <br />
-              Professional advocacy.
+              Learn about the practice, find service information and get in
+              touch.
             </p>
-            <p className="text-sm">{siteConfig.serviceArea.join(" / ")}</p>
+            <p className="footer-area">{siteConfig.serviceArea.join(" / ")}</p>
           </div>
-          <div>
-            <h2 className="text-xl">Explore</h2>
+          <nav aria-label="Footer navigation">
+            <h2>Useful links</h2>
             <ul>
-              {navigation.map(([href, label]) => (
+              {footerLinks.map(([href, label]) => (
                 <li key={href}>
                   <Link href={href}>{label}</Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
           <div>
-            <h2 className="text-xl">Contact</h2>
+            <h2>Contact the practice</h2>
+            <EmailContact />
             <p>
               {siteConfig.phone ?? "[Business phone pending]"}
               <br />
               {siteConfig.hours ?? "[Office hours pending]"}
             </p>
-            <EmailContact />
-            <Link href="/contact" className="text-link">
-              Contact information →
+            <Link href="/contact/" className="text-link">
+              All contact information <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
         <div className="footer-bottom">
           <p>
-            General information only. No outcome is guaranteed. Sending an email
-            does not establish a client relationship.
+            General information only. Sending an email does not establish a
+            client relationship. No outcome is guaranteed.
           </p>
           <div>
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
+            <Link href="/privacy/">Privacy</Link>
+            <Link href="/terms/">Terms</Link>
           </div>
         </div>
       </Container>

@@ -1,15 +1,17 @@
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+
 export const metadata = pageMetadata(
   "Fees",
   "The fee schedule is awaiting approval. No prices or free-consultation offer are published in this preview.",
   "/fees/",
 );
+
 export default function Page() {
   return (
     <PageFrame
       eyebrow="Fees"
-      title="Clarity before commitment."
+      title="Fees & consultations"
       intro="The fee schedule is awaiting approval. No prices or free-consultation offer are published in this preview."
     >
       <DraftNotice />

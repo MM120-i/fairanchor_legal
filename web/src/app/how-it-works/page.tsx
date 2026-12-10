@@ -1,15 +1,17 @@
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+
 export const metadata = pageMetadata(
   "How it works",
   "Understand the proposed steps before you decide whether to proceed.",
   "/how-it-works/",
 );
+
 export default function Page() {
   return (
     <PageFrame
       eyebrow="How it works"
-      title="A clear process, from the first question."
+      title="How it works"
       intro="Understand the proposed steps before you decide whether to proceed."
     >
       <DraftNotice />

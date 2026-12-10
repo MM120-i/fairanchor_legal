@@ -1,23 +1,40 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ButtonLink, Container } from "@/components/ui";
 import { siteConfig } from "@/lib/site-config";
+
+type PageFrameProps = {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  children: ReactNode;
+  servicePage?: boolean;
+};
 
 export function PageFrame({
   eyebrow,
   title,
   intro,
   children,
-}: {
-  eyebrow: string;
-  title: string;
-  intro: string;
-  children: ReactNode;
-}) {
+  servicePage = false,
+}: PageFrameProps) {
   return (
     <>
       <section className="page-hero">
         <Container>
-          <p className="eyebrow">{eyebrow}</p>
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+              <li>
+                <Link href="/">Home</Link>
+              </li>
+              {servicePage && (
+                <li>
+                  <Link href="/services/">Services</Link>
+                </li>
+              )}
+              <li aria-current="page">{servicePage ? title : eyebrow}</li>
+            </ol>
+          </nav>
           <h1>{title}</h1>
           <p className="lead">{intro}</p>
         </Container>
@@ -28,28 +45,32 @@ export function PageFrame({
     </>
   );
 }
+
 export function DraftNotice() {
   if (siteConfig.isPublic) return null;
 
   return (
     <p className="notice">
-      Draft for review. Service scope, business details and wording require
-      approval before publication.
+      <strong>Draft for review.</strong> Service scope, business details and
+      wording need approval before publication.
     </p>
   );
 }
+
 export function ContactCTA() {
   return (
     <aside className="contact-panel">
       <div>
-        <p className="eyebrow">A clear next step</p>
-        <h2>Let’s start with a conversation.</h2>
+        <p className="eyebrow">Get in touch</p>
+        <h2>Not sure where to start?</h2>
         <p>
-          Find our email contact details and ask about services and
-          availability. Keep your first message brief.
+          Find our email address and ask about the service you need. Keep your
+          first message brief.
         </p>
       </div>
-      <ButtonLink href="/contact">Contact FairAnchor</ButtonLink>
+      <ButtonLink href="/contact/">
+        Contact FairAnchor <span aria-hidden="true">→</span>
+      </ButtonLink>
     </aside>
   );
 }

@@ -1,33 +1,25 @@
 import { pageMetadata } from "@/lib/seo";
-import Link from "next/link";
-import { services } from "@/lib/services";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+import { ServiceList } from "@/components/service-list";
+
 export const metadata = pageMetadata(
   "Services",
   "Explore FairAnchor’s proposed traffic and provincial offences practice areas.",
   "/services/",
 );
+
 export default function Page() {
   return (
     <PageFrame
       eyebrow="Services"
-      title="Focused support. Thoughtful preparation."
-      intro="Traffic and provincial offences are the proposed focus of the practice. Individual suitability is reviewed before an engagement."
+      title="Our services"
+      intro="Choose the type of ticket or matter you want to learn about. Each page explains what the first discussion may cover."
     >
       <DraftNotice />
-      <div className="service-grid">
-        {services.map((s) => (
-          <Link
-            className="service-card"
-            href={`/services/${s.slug}`}
-            key={s.slug}
-          >
-            <h2 className="text-2xl">{s.title}</h2>
-            <p>{s.description}</p>
-            <span aria-hidden="true">Explore →</span>
-          </Link>
-        ))}
-      </div>
+      <h2 className="service-list-heading">
+        Traffic tickets & provincial offences
+      </h2>
+      <ServiceList />
       <ContactCTA />
     </PageFrame>
   );
