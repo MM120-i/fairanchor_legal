@@ -70,12 +70,6 @@ export function StockPhoto({
           fetchPriority={eager ? "high" : "auto"}
         />
       </picture>
-      <figcaption>
-        {banner ? "Photo · " : "Illustrative stock photo · "}
-        <a href={details.source}>
-          {details.photographer} / {details.platform}
-        </a>
-      </figcaption>
     </figure>
   );
 }
