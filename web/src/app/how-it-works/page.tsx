@@ -4,7 +4,7 @@ import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
   "How it works",
-  "Understand the proposed steps before you decide whether to proceed.",
+  "Start with a free 15-minute consultation in person, by phone or online. There’s no obligation to proceed.",
   "/how-it-works/",
 );
 
@@ -13,7 +13,7 @@ export default function Page() {
     <PageFrame
       eyebrow="How it works"
       title="How it works"
-      intro="Understand the proposed steps before you decide whether to proceed."
+      intro="Start with a free 15-minute consultation in person, by phone or online. There’s no obligation to proceed."
     >
       <DraftNotice />
       <div className="process-with-photo">
@@ -40,8 +40,7 @@ export default function Page() {
             <p>
               If the matter can be accepted, the proposed work, fees, taxes,
               additional costs and responsibilities are explained before you
-              agree. [Consultation pricing and arrangements awaiting
-              confirmation.]
+              agree.
             </p>
           </section>
           <section>

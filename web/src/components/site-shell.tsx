@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { EmailContact } from "@/components/email-contact";
@@ -17,9 +18,27 @@ export function DevelopmentBanner() {
   return (
     <div className="preview-banner">
       <Container>
-        Website preview · Business details and content awaiting approval
+        Website preview · The inquiry form does not send messages
       </Container>
     </div>
+  );
+}
+
+function SiteLogo({ eager = false }: { eager?: boolean }) {
+  return (
+    <Link href="/" className="wordmark" aria-label="FairAnchor home">
+      {siteConfig.notary ? (
+        <Image
+          src="/images/fairanchor-logo.webp"
+          alt={siteConfig.displayName}
+          width={768}
+          height={768}
+          loading={eager ? "eager" : "lazy"}
+        />
+      ) : (
+        "FairAnchor Paralegal Services"
+      )}
+    </Link>
   );
 }
 
@@ -27,14 +46,13 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <Container className="header-inner">
-        <Link href="/" className="wordmark" aria-label="FairAnchor home">
-          {siteConfig.displayName}
-          <small>Paralegal services</small>
-        </Link>
+        <SiteLogo eager />
         <div className="header-contact">
           <p>
-            {siteConfig.serviceArea.join(" & ")}
-            <span>Information. Guidance. A clear next step.</span>
+            <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
+              {siteConfig.phone}
+            </a>
+            <span>{siteConfig.consultation}</span>
           </p>
           <Link className="button button-primary" href="/contact/">
             Contact us <span aria-hidden="true">→</span>
@@ -56,14 +74,13 @@ export function SiteFooter() {
       <Container>
         <div className="footer-grid">
           <div>
-            <Link href="/" className="wordmark">
-              {siteConfig.displayName}
-            </Link>
-            <p>
-              Learn about the practice, find service information and get in
-              touch.
+            <SiteLogo />
+            <p>Serving Toronto and the GTA from Scarborough.</p>
+            <p className="footer-area">
+              {siteConfig.languages}
+              <br />
+              <span lang="bn">আমরা বাংলা ভাষায়ও কথা বলি।</span>
             </p>
-            <p className="footer-area">{siteConfig.serviceArea.join(" / ")}</p>
           </div>
           <nav aria-label="Footer navigation">
             <h2>Useful links</h2>
@@ -79,9 +96,13 @@ export function SiteFooter() {
             <h2>Contact the practice</h2>
             <EmailContact />
             <p>
-              {siteConfig.phone ?? "[Business phone pending]"}
+              <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
+                {siteConfig.phone}
+              </a>
               <br />
-              {siteConfig.hours ?? "[Office hours pending]"}
+              {siteConfig.address}
+              <br />
+              {siteConfig.hours}
             </p>
             <Link href="/contact/" className="text-link">
               All contact information <span aria-hidden="true">→</span>

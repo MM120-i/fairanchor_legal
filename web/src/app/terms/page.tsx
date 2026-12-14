@@ -61,9 +61,9 @@ export default function Page() {
         <section>
           <h2>Questions and updates</h2>
           <p>
-            [Website operator details, terms contact and effective date awaiting
-            approval.] These terms do not exclude obligations or rights that
-            cannot lawfully be excluded.
+            For questions, contact FairAnchor Paralegal &amp; Notary Services
+            through our Contact page. [Effective date pending.] These terms do
+            not exclude obligations or rights that cannot lawfully be excluded.
           </p>
         </section>
       </div>

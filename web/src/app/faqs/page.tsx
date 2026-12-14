@@ -1,16 +1,17 @@
+import { siteConfig } from "@/lib/site-config";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
   "Frequently asked questions",
-  "Answers about FairAnchor’s proposed services, fees and getting in touch.",
+  "Answers about FairAnchor’s services, fees and getting in touch.",
   "/faqs/",
 );
 
 const questions = [
   [
     "What kinds of matters does FairAnchor handle?",
-    "The proposed practice covers traffic tickets and provincial offences, eligible Small Claims Court disputes, and residential Landlord and Tenant Board matters. The practitioner checks whether each matter can be accepted.",
+    "FairAnchor handles traffic tickets and provincial offences, eligible Small Claims Court disputes, and residential Landlord and Tenant Board matters. You can also ask about notary services and affidavits.",
   ],
   [
     "Does contacting FairAnchor make me a client?",
@@ -26,19 +27,23 @@ const questions = [
   ],
   [
     "How are fees calculated?",
-    "Hourly, fixed and stage-based arrangements are proposed. The available arrangement, work included, taxes and expenses must be confirmed before an engagement. See Fees for details.",
+    "We offer hourly billing or a flat fee agreed in advance. See Fees & consultations for rates and separate costs, including applicable taxes and expenses.",
   ],
   [
     "Is the first consultation free?",
-    "Consultation pricing and duration are awaiting confirmation. This preview does not advertise a free consultation.",
+    `Yes. Your first ${siteConfig.consultationMinutes} minutes are free, with no obligation to proceed. Meet in person by appointment, by phone or virtually.`,
+  ],
+  [
+    "Can I discuss my matter in Bengali?",
+    "Yes. All services are available in English and Bengali.",
   ],
   [
     "Can I upload documents or book online?",
-    "There are no document uploads or online bookings. Ask the practitioner about a suitable way to share documents once contact arrangements are available.",
+    "There are no document uploads or online bookings. Ask the practitioner about a suitable way to share documents.",
   ],
   [
     "Does the contact form send my inquiry?",
-    "Not yet. This development preview checks fictional entries in your browser only. It does not send or save inquiries. The Contact page will show the confirmed contact methods when available.",
+    "Not yet. This development preview checks fictional entries in your browser only. It does not send or save inquiries. Call, text or email us directly using the Contact page.",
   ],
 ];
 

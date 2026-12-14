@@ -166,22 +166,44 @@
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  padding-block: 1.6rem;
+  padding-block: 0.85rem;
 }
 .wordmark {
+  display: block;
+  width: 14rem;
+  max-width: 100%;
+  min-width: 0;
   color: var(--color-navy);
   font-family: var(--font-display);
-  font-size: 2.4rem;
+  font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
 }
-.wordmark small {
+.header-contact .text-link,
+.contact-layout .text-link {
+  margin-top: 0;
+  padding-block: 0.25rem;
+}
+@media (min-width: 901px) {
+  .split.contact-layout {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+.header-contact .button {
+  white-space: nowrap;
+}
+.side-note a,
+.footer-grid a {
+  overflow-wrap: anywhere;
+}
+.wordmark img {
   display: block;
-  font: 0.72rem var(--font-sans);
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-  margin-top: 0.75rem;
+  width: 100%;
+  height: auto;
+  /* Keep the artwork centred and omit the square image’s blank margins. */
+  aspect-ratio: 1.75;
+  object-fit: cover;
 }
 .header-contact {
   display: flex;
@@ -732,7 +754,8 @@
   gap: 3rem;
 }
 .footer-grid .wordmark {
-  font-size: 2rem;
+  width: 13rem;
+  mix-blend-mode: multiply;
 }
 .footer-grid h2 {
   font-family: var(--font-sans);
@@ -823,15 +846,11 @@
 
 @media (max-width: 640px) {
   .header-inner {
-    padding-block: 1.25rem;
+    padding-block: 0.75rem;
     gap: 1rem;
   }
-  .wordmark {
-    font-size: 1.85rem;
-  }
-  .wordmark small {
-    font-size: 0.62rem;
-    letter-spacing: 0.12em;
+  .header-inner .wordmark {
+    width: 12rem;
   }
   .header-contact .button {
     min-height: 44px;

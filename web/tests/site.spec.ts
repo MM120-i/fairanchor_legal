@@ -112,21 +112,32 @@ test("pages fit narrow phones and tablets", async ({ page }) => {
   }
 });
 
-test("email section honestly shows missing contact information", async ({
+test("confirmed contact options are available alongside the preview form", async ({
   page,
 }) => {
   await page.goto("/contact/");
+  const main = page.locator("main");
+
+  for (const email of ["info@fairanchor.ca", "kemsali@outlook.com"]) {
+    await expect(main.getByRole("link", { name: email })).toHaveAttribute(
+      "href",
+      `mailto:${email}`,
+    );
+  }
 
   await expect(
-    page.getByRole("heading", { name: "Email FairAnchor" }),
-  ).toBeVisible();
+    main.getByRole("link", { name: "+1 647-343-7382" }),
+  ).toHaveAttribute("href", "tel:+16473437382");
 
-  await expect(page.locator("main")).toContainText(
-    "[Business email pending confirmation]",
+  await expect(main.getByRole("link", { name: "Send a text" })).toHaveAttribute(
+    "href",
+    "sms:+16473437382",
   );
 
-  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(main.locator('[lang="bn"]')).toContainText("আমরা বাংলা");
+  await expect(main).toContainText("Monday–Sunday");
   await expect(page.getByRole("textbox")).toHaveCount(4);
+
   await page.screenshot({
     path: "test-results/contact-desktop.png",
     fullPage: true,

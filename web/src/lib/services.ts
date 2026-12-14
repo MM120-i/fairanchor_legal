@@ -339,7 +339,7 @@ export const services: Service[] = [
     title: "Small Claims Court",
     intro: "Help with eligible civil disputes.",
     description:
-      "FairAnchor’s proposed Small Claims services cover eligible disputes involving money or personal property, for individuals and businesses.",
+      "FairAnchor’s Small Claims services cover eligible disputes involving money or personal property, for individuals and businesses.",
     group: "practice",
     sections: [
       {
@@ -366,7 +366,7 @@ export const services: Service[] = [
     title: "Landlord & Tenant Board",
     intro: "Help with residential tenancy disputes.",
     description:
-      "FairAnchor’s proposed tenancy services assist residential landlords and tenants with eligible disputes before the Landlord and Tenant Board.",
+      "FairAnchor’s tenancy services assist residential landlords and tenants with eligible disputes before the Landlord and Tenant Board.",
     group: "practice",
     sections: [
       {

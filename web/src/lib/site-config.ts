@@ -1,4 +1,5 @@
 import rawConfig from "../../../config/site.json";
+
 import {
   isBusinessEmail,
   publicOrigin,
@@ -7,7 +8,9 @@ import {
 
 const errors = validatePublication(rawConfig, process.env.SITE_RELEASE);
 
-if (errors.length > 0) throw new Error(errors.join("\n"));
+if (errors.length > 0) {
+  throw new Error(errors.join("\n"));
+}
 
 export const siteConfig = {
   isPublic: process.env.SITE_RELEASE === "public",
@@ -20,7 +23,18 @@ export const siteConfig = {
     isBusinessEmail(rawConfig.business_email)
       ? rawConfig.business_email
       : null,
-  phone: rawConfig.business_phone as string | null,
-  address: rawConfig.address as string | null,
-  hours: rawConfig.hours as string | null,
+  alternateEmail:
+    rawConfig.approvals.business_details &&
+    isBusinessEmail(rawConfig.alternate_email)
+      ? rawConfig.alternate_email
+      : null,
+  phone: rawConfig.business_phone,
+  phoneNumber: rawConfig.business_phone.replace(/[^+0-9]/g, ""),
+  address: rawConfig.address,
+  hours: rawConfig.hours,
+  languages: rawConfig.languages.join(" and "),
+  consultationMinutes: rawConfig.consultation_minutes,
+  consultation: `Free ${rawConfig.consultation_minutes}-minute initial consultation`,
+  hourlyRate: `C$${rawConfig.fees.hourly_cad}`,
+  notary: rawConfig.notary_enabled && rawConfig.notary_verified,
 };

@@ -26,12 +26,16 @@ export default function Page() {
           </p>
         </section>
         <section>
-          <h2>Contact by email</h2>
+          <h2>Email and messaging</h2>
           <p>
-            When a confirmed email address is added, an email link will open
-            your own email application. Messages would be handled by the email
-            providers and the practice’s mailbox, rather than stored by this
-            website. Keep initial messages brief and avoid confidential
+            When you use a messaging app or open the map, the provider’s own
+            privacy terms apply. Avoid sharing sensitive details by text or
+            messaging app.
+          </p>
+          <p>
+            Email links open your email application. Messages are handled by the
+            email providers and the practice’s mailbox, rather than stored by
+            this website. Keep initial messages brief and avoid confidential
             documents until suitable arrangements have been agreed.
           </p>
         </section>

@@ -8,8 +8,8 @@ import { StockPhoto } from "@/components/stock-photo";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
-  "Paralegal services in Scarborough & Toronto",
-  "Find FairAnchor’s service information, learn about the practice and see how to get in touch.",
+  "Paralegal & notary services in Scarborough and the GTA",
+  "FairAnchor serves Toronto and the GTA in English and Bengali. Ask about traffic tickets, small claims, tenancy disputes and notary services.",
   "/",
 );
 
@@ -19,11 +19,7 @@ const quickLinks = [
     "How it works",
     "Understand the steps before getting started.",
   ],
-  [
-    "/fees/",
-    "Fees & consultations",
-    "Find information about costs and consultations.",
-  ],
+  ["/fees/", "Fees & consultations", "Free 15-minute initial consultation."],
   [
     "/faqs/",
     "Common questions",
@@ -37,9 +33,7 @@ export default function Home() {
       <section className="home-hero">
         <Container className="hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow">
-              {siteConfig.serviceArea.join(" & ")} · Paralegal services
-            </p>
+            <p className="eyebrow">Scarborough · Toronto & the GTA</p>
             <h1>
               Clear guidance.
               <br />
@@ -47,14 +41,15 @@ export default function Home() {
             </h1>
             <p className="lead">
               Paralegal services for traffic tickets, small claims disputes, and
-              landlord and tenant matters in Scarborough and Toronto.
+              landlord and tenant matters. All services are available in{" "}
+              {siteConfig.languages}.
             </p>
             <div className="hero-actions">
               <ButtonLink href="#services">
                 Find your service <span aria-hidden="true">↓</span>
               </ButtonLink>
               <ButtonLink href="/contact/" variant="secondary">
-                Contact us
+                Free consultation
               </ButtonLink>
             </div>
           </div>
@@ -89,10 +84,7 @@ export default function Home() {
               <p className="eyebrow">Our services</p>
               <h2 id="services-title">Find the service you need.</h2>
             </div>
-            <p>
-              Choose a topic below to learn more. The service list is awaiting
-              practitioner approval.
-            </p>
+            <p>Choose a practice area to see how we can help.</p>
           </div>
           <ServiceCarousel
             items={practiceAreas.map(({ slug, title, intro }) => ({
@@ -102,10 +94,8 @@ export default function Home() {
             }))}
           />
           <p className="section-footnote">
-            Don’t see your situation listed?{" "}
-            <Link href="/contact/">
-              Contact us to ask about the practice’s scope.
-            </Link>
+            Need a notary or a commissioner for affidavits?{" "}
+            <Link href="/contact/">Ask about an appointment.</Link>
           </p>
         </Container>
       </section>

@@ -70,8 +70,7 @@ The email contact section uses a normal `mailto:` link once a valid business ema
 business-details approval are supplied. It opens the visitor's email app; the
 website does not send, receive or store messages. No fabricated email is linked.
 
-Replace or remove every placeholder before launch. Fees, credentials, services,
-portraits and notary wording need approval. A mailbox provider still handles email
+Replace or remove every placeholder before launch. Review the final copy, fee scope and practitioner portrait. A mailbox provider still handles email
 and needs an appropriate privacy/retention decision.
 
 ## Preview and publication

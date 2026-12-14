@@ -7,10 +7,7 @@ export function EmailContact() {
 
   return (
     <div>
-      <a
-        className="text-link break-all"
-        href={`mailto:${encodeURIComponent(siteConfig.email)}`}
-      >
+      <a className="text-link" href={`mailto:${siteConfig.email}`}>
         {siteConfig.email}
       </a>
       <p className="text-sm text-muted mt-3">

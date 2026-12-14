@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
   "About FairAnchor",
-  "Learn about FairAnchor, the practitioner and the proposed approach to client service.",
+  "Meet Syed Monzur Ali, MBA, a licensed paralegal and notary public serving Toronto and the GTA.",
   "/about/",
 );
 
@@ -14,7 +14,7 @@ export default function Page() {
     <PageFrame
       eyebrow="About us"
       title="About FairAnchor"
-      intro="Get to know the practice and the person behind it."
+      intro="Based in Scarborough, FairAnchor serves Toronto and the Greater Toronto Area (GTA)."
     >
       <DraftNotice />
       <div className="about-profile">
@@ -35,18 +35,27 @@ export default function Page() {
           <p className="eyebrow">The person behind the practice</p>
           <h2>Syed Monzur Ali, MBA</h2>
           <p className="profile-designation">
-            [Verified professional designation and licence details pending]
+            Licensed Paralegal · Notary Public · Commissioner for Taking
+            Affidavits
           </p>
           <p>
-            Syed Monzur Ali is the proposed owner of FairAnchor. His approach
-            centres on careful listening, clear explanations and respectful
-            communication.
+            Syed Monzur Ali leads FairAnchor and is a licensed paralegal and
+            member of the Law Society of Ontario (LSO). He helps clients with
+            provincial offences, including traffic tickets and Highway Traffic
+            Act matters, as well as Small Claims Court and Landlord and Tenant
+            Board disputes.
           </p>
           <p>
-            FairAnchor is being developed around a simple principle: explain the
-            process clearly, discuss expectations, and agree on the scope of
-            work before proceeding.
+            He listens to your concerns and explains your options in plain
+            language so you can make informed decisions.
           </p>
+          {siteConfig.notary && (
+            <p>
+              His appointment as a Notary Public took effect on November 24,
+              2026. It is a lifetime appointment, subject to maintaining an
+              active licence in good standing with the Law Society of Ontario.
+            </p>
+          )}
           <ButtonLink href="/contact/" variant="secondary">
             Contact the practice
           </ButtonLink>
@@ -78,16 +87,13 @@ export default function Page() {
         </div>
       </section>
       <section className="area-panel">
-        <h2>Based around your community</h2>
+        <h2>Consultations in {siteConfig.languages}</h2>
+        <p lang="bn">আমরা বাংলা ভাষায়ও কথা বলি।</p>
         <p>
-          {siteConfig.serviceArea.join(" and ")} are the proposed initial
-          service areas.
+          Meet in person by appointment at {siteConfig.address}, by phone or
+          virtually.
         </p>
-        <p>
-          Appointments are proposed for Monday to Saturday, 9 am to 5 pm.
-          [Office address, hours and language availability awaiting
-          confirmation.]
-        </p>
+        <p>{siteConfig.hours}.</p>
       </section>
       <ContactCTA />
     </PageFrame>

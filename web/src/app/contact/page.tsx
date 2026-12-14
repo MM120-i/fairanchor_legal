@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Contact FairAnchor",
-  "Find FairAnchor’s email contact details and information about getting in touch.",
+  "Call, text or email FairAnchor in Scarborough. Appointments are available daily in English and Bengali.",
   "/contact/",
 );
 
@@ -15,35 +15,64 @@ export default function Page() {
     <PageFrame
       eyebrow="Contact"
       title="Contact us"
-      intro="Tell us the type of matter, your question and any upcoming deadline. Keep your first message brief."
+      intro="Arrange a free 15-minute initial consultation in person, by phone or virtually. All services are available in English and Bengali."
     >
-      <div className="split">
-        <ContactForm />
+      <div className="split contact-layout">
         <aside className="side-note">
-          <h2 id="email-heading">Email FairAnchor</h2>
-          <EmailContact />
-          <p className="mt-6">
-            Keep your first message brief. Please avoid sending identification,
-            confidential documents or detailed evidence before arrangements have
-            been agreed with the practitioner.
+          <h2>Call or text</h2>
+          <p>
+            <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
+              {siteConfig.phone}
+            </a>{" "}
+            ·{" "}
+            <a className="text-link" href={`sms:${siteConfig.phoneNumber}`}>
+              Send a text
+            </a>
           </p>
           <p>
-            Sending an email does not establish a client relationship or confirm
-            that the practice can assist. Contacting the practice does not
-            extend a deadline. No response time is promised here.
+            Use the same number for{" "}
+            <a
+              className="text-link"
+              href={`https://wa.me/${siteConfig.phoneNumber.slice(1)}`}
+            >
+              WhatsApp
+            </a>
+            , imo, Telegram or Viber.
           </p>
-          <h3>Practice information</h3>
-          <dl>
-            <dt>Service area</dt>
-            <dd>{siteConfig.serviceArea.join(" / ")}</dd>
-            <dt>Phone</dt>
-            <dd>{siteConfig.phone ?? "[Business phone pending]"}</dd>
-            <dt>Office</dt>
-            <dd>{siteConfig.address ?? "[Office arrangements pending]"}</dd>
-            <dt>Hours</dt>
-            <dd>{siteConfig.hours ?? "[Office hours pending]"}</dd>
-          </dl>
+          <h2 className="mt-6" id="email-heading">
+            Email FairAnchor
+          </h2>
+          <EmailContact />
+          {siteConfig.alternateEmail && (
+            <p>
+              Alternate email
+              <br />
+              <a
+                className="text-link"
+                href={`mailto:${siteConfig.alternateEmail}`}
+              >
+                {siteConfig.alternateEmail}
+              </a>
+            </p>
+          )}
+          <h2 className="mt-6">Visit by appointment</h2>
+          <p>
+            <a
+              className="text-link"
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteConfig.address)}`}
+            >
+              {siteConfig.address}
+            </a>
+          </p>
+          <p>{siteConfig.hours}.</p>
+          <p lang="bn">আমরা বাংলা ভাষায়ও কথা বলি।</p>
+          <p>
+            Keep your message brief. Leave out identification numbers,
+            confidential documents and detailed evidence. Contacting us does not
+            confirm representation or extend a deadline.
+          </p>
         </aside>
+        <ContactForm />
       </div>
     </PageFrame>
   );

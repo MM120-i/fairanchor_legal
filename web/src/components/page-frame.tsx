@@ -53,8 +53,7 @@ export function DraftNotice() {
 
   return (
     <p className="notice">
-      <strong>Draft for review.</strong> Service scope, business details and
-      wording need approval before publication.
+      <strong>Preview.</strong> Final website review is in progress.
     </p>
   );
 }
@@ -64,10 +63,10 @@ export function ContactCTA() {
     <aside className="contact-panel">
       <div>
         <p className="eyebrow">Get in touch</p>
-        <h2>Not sure where to start?</h2>
+        <h2>{siteConfig.consultation}</h2>
         <p>
-          See our contact information and ask about the service you need. Keep
-          your first message brief.
+          Arrange a time in person, by phone or online. There’s no obligation to
+          proceed.
         </p>
       </div>
       <ButtonLink href="/contact/">

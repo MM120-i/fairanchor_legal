@@ -30,6 +30,7 @@ const emptyValues: ContactValues = {
 
 const serviceOptions = [
   ...services.map(({ slug, title }) => ({ value: slug, label: title })),
+  { value: "notary", label: "Notary services & affidavits" },
   { value: "general", label: "General inquiry / Not sure" },
 ];
 
@@ -91,7 +92,7 @@ export function ContactForm() {
 
   return (
     <section aria-labelledby="inquiry-heading">
-      <h2 id="inquiry-heading">Send an inquiry</h2>
+      <h2 id="inquiry-heading">Inquiry form preview</h2>
       <p className="notice contact-preview" id="contact-preview">
         <strong>Development preview — nothing is sent.</strong> Use fictional
         details to try the form. Delivery will be connected to a managed form
@@ -105,7 +106,7 @@ export function ContactForm() {
       {!ready && (
         <p className="notice">
           JavaScript is needed to test this preview form. You can use the email
-          contact information instead when an address is available.
+          contact information instead.
         </p>
       )}
       <form
