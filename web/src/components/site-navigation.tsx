@@ -27,6 +27,7 @@ export function SiteNavigation() {
           return (
             <li key={href}>
               <Link
+                prefetch={false}
                 href={href}
                 className={
                   isCurrentPage || isCurrentSection ? "is-active" : undefined

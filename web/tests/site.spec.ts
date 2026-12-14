@@ -2,6 +2,41 @@ import { test, expect } from "@playwright/test";
 import { services } from "../src/lib/services";
 import { sitePaths } from "../src/lib/seo";
 
+// Keep CI independent of the Google Maps network and consent screens.
+test.beforeEach(async ({ page }) => {
+  await page.route("https://www.google.com/maps/embed**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<p>Map fixture</p>" }),
+  );
+});
+
+test("the office map loads on scroll and has a direct directions link", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/about/");
+  const office = page.getByRole("region", { name: "Our Scarborough office" });
+  const frame = office.locator("iframe");
+  await expect(frame).toHaveCount(0);
+  await page.getByRole("link", { name: /Based in Scarborough/ }).click();
+  await expect(office).toBeInViewport();
+  await expect(frame).toHaveAttribute("title", /3205 Danforth Avenue/);
+
+  await expect(frame).toHaveAttribute(
+    "src",
+    /^https:\/\/www\.google\.com\/maps\/embed\?pb=.*3205%20Danforth%20Ave/,
+  );
+
+  await expect(
+    office.getByRole("link", { name: "Open in Google Maps" }),
+  ).toHaveAttribute("href", /query=3205%20Danforth%20Avenue/);
+
+  await expect(frame.contentFrame().getByText("Map fixture")).toBeVisible();
+
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+});
+
 test("all draft pages render with unique metadata", async ({ page }) => {
   const titles = new Set<string>();
 
@@ -153,6 +188,29 @@ test("Bengali services, contact links and notary FAQs work without JavaScript", 
   } finally {
     await context.close();
   }
+});
+
+test("browsing service cards does not download every service page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const background = new Set<string>();
+
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/services\/[^/]+\/.+\.txt$/.test(path)) {
+      background.add(path);
+    }
+  });
+
+  await page.goto("/services/");
+  const cards = page.locator("main .service-card");
+  await expect(cards).toHaveCount(services.length);
+  await cards.last().scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  expect([...background]).toEqual([]);
+  await cards.first().click();
+  await expect(page).toHaveURL(/\/services\/provincial-offences\/$/);
 });
 
 test("the service directory, FAQs and inquiry options agree", async ({

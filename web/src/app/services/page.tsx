@@ -14,8 +14,9 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="Services"
+      banner="contracts"
       title="Paralegal and notary services"
-      intro="Choose a practice area to learn how FairAnchor may help and what to have ready for an initial discussion."
+      intro="FairAnchor serves Toronto and the GTA from Scarborough. Choose a service to see what we can help with and what to have ready when you call."
     >
       <DraftNotice />
       <h2 className="service-list-heading">Practice areas</h2>

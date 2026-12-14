@@ -5,7 +5,7 @@ import os
 from collections import defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +52,7 @@ class Page(HTMLParser):
 
 
 def audit(output: Path, origin: str | None = None) -> None:
+    config = json.loads((ROOT / "config/site.json").read_text(encoding="utf-8"))
     pages = {}
     for file in output.rglob("index.html"):
         path = "/" + file.relative_to(output).as_posix().removesuffix("index.html")
@@ -64,8 +65,9 @@ def audit(output: Path, origin: str | None = None) -> None:
     graph = defaultdict(set)
     base = origin or "https://preview.invalid"
 
-    if "/" not in pages or "/services/" not in pages:
-        errors.append("Missing home or service index")
+    for required in ("/", "/services/", "/contact/", "/bengali/", "/about/"):
+        if required not in pages:
+            errors.append(f"Missing required page: {required}")
 
     for path, page in pages.items():
         fields = page.fields
@@ -125,12 +127,14 @@ def audit(output: Path, origin: str | None = None) -> None:
             ):
                 errors.append(f"{path} missing image or alt attribute: {src}")
 
-        if not origin and fields["script"]:
-            errors.append(f"{path} preview exposes structured data")
+        if not origin and (
+            fields["script"] or fields["og:image"] or fields["twitter:image"]
+        ):
+            errors.append(f"{path} preview exposes public schema or share URLs")
 
         if origin:
             try:
-                check_schema(fields, origin, path, output)
+                check_schema(page, origin, path, output, config)
             except (KeyError, ValueError, TypeError, IndexError) as exc:
                 errors.append(f"{path} invalid structured data: {exc}")
 
@@ -171,30 +175,73 @@ def audit(output: Path, origin: str | None = None) -> None:
 
     if errors:
         raise SystemExit("\n".join(errors))
-    
+
     print(f"SEO passed for {len(pages)} pages ({origin or 'preview'}).")
 
 
-def check_schema(fields, origin, path, output):
+def check_schema(page, origin, path, output, config):
+    fields = page.fields
     entries = [json.loads(raw) for raw in fields["script"]]
     nodes = {entry["@type"]: entry for entry in entries}
 
     if any(entry["@context"] != "https://schema.org" for entry in entries):
         raise ValueError("unexpected schema context")
-    
+
     practice = nodes["LegalService"]
+    office = config["address"]
+
+    address = (
+        f"{office['streetAddress']}, {office['addressLocality']}, "
+        f"{office['addressRegion']} {office['postalCode']}"
+    )
+    
+    phone = "+" + "".join(c for c in config["business_phone"] if c.isdigit())
+    contact = practice["contactPoint"]
 
     if (
         practice["@id"] != origin + "/#practice"
-        or practice["address"]["@type"] != "PostalAddress"
+        or practice["name"] != config["firm_name"]
+        or practice["url"] != origin + "/"
+        or practice["address"] != {"@type": "PostalAddress", **office}
+        or practice["areaServed"] != config["service_area"]
         or practice["member"]["@type"] != "Person"
-        or not practice["telephone"]
-        or not practice["email"]
-        or not practice["logo"].startswith(origin + "/")
-        or not (output / urlsplit(practice["logo"]).path.lstrip("/")).is_file()
     ):
-        raise ValueError("check practice identity, contact details and logo")
-    
+        raise ValueError("inconsistent practice identity or service area")
+
+    if (
+        contact["@type"] != "ContactPoint"
+        or contact["url"] != origin + "/contact/"
+        or contact["availableLanguage"] != config["languages"]
+        or contact["description"] != config["hours"]
+        or not (practice["telephone"] == contact["telephone"] == phone)
+        or not (practice["email"] == contact["email"] == config["business_email"])
+        or "tel:" + phone not in page.links
+        or "mailto:" + config["business_email"] not in page.links
+        or practice["hasMap"] not in page.links
+        or parse_qs(urlsplit(practice["hasMap"]).query).get("query") != [address]
+    ):
+        raise ValueError("check appointment details, contact links and map address")
+
+    if config["notary_enabled"] and config["notary_verified"]:
+        logo = practice["logo"]
+        if (
+            not logo.startswith(origin + "/")
+            or not (output / urlsplit(logo).path.lstrip("/")).is_file()
+            or fields["og:image"] != [logo]
+            or fields["twitter:image"] != [logo]
+        ):
+            raise ValueError("missing logo or inconsistent social image")
+
+    if path == "/":
+        website = nodes["WebSite"]
+        if (
+            website["url"] != origin + "/"
+            or website["alternateName"] != practice["name"]
+            or website["publisher"]["@id"] != practice["@id"]
+            or website["inLanguage"] != ["en-CA", "bn"]
+        ):
+            raise ValueError("homepage must identify the website and publisher")
+
     service = path.startswith("/services/") and path != "/services/"
 
     if path != "/":
@@ -202,18 +249,20 @@ def check_schema(fields, origin, path, output):
 
         if [item["position"] for item in items] != ([1, 2, 3] if service else [1, 2]):
             raise ValueError("incorrect breadcrumb positions")
-        
+
         if items[0]["item"] != origin + "/" or (
             service and items[1]["item"] != origin + "/services/"
         ):
             raise ValueError("incorrect breadcrumb URLs")
-        
+
     if service:
         entry = nodes["Service"]
-        
+
         if (
             entry["url"] != origin + path
+            or entry["@id"] != origin + path + "#service"
             or entry["provider"]["@id"] != practice["@id"]
+            or entry["areaServed"] != practice["areaServed"]
             or entry["name"] != fields["h1"][0]
         ):
             raise ValueError("service must match this page and practice")

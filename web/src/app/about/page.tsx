@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Highlights } from "@/components/highlights";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 import { ButtonLink } from "@/components/ui";
@@ -14,8 +15,10 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="About us"
-      title="About FairAnchor Paralegal & Notary Services"
-      intro="Based in Scarborough, FairAnchor serves Toronto and the Greater Toronto Area (GTA)."
+      banner="meeting"
+      highlights={<Highlights page="about" />}
+      title="About FairAnchor"
+      intro="Paralegal and notary services in Scarborough, with clear advice and personal attention for clients across Toronto and the GTA."
     >
       <DraftNotice />
       <div className="about-profile">

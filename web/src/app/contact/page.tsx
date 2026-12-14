@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Contact our Scarborough office",
-  "Call, text or email FairAnchor in Scarborough. Appointments are available daily in English and Bengali.",
+  `Call ${siteConfig.phone} or email FairAnchor to arrange a consultation. Visit ${siteConfig.address} by appointment only.`,
   "/contact/",
 );
 
@@ -16,8 +16,9 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="Contact"
+      banner="handshake"
       title="Contact FairAnchor in Scarborough"
-      intro="Arrange a free 15-minute initial consultation in person, by phone or virtually. All services are available in English and Bengali."
+      intro={`We serve Toronto and the GTA in ${siteConfig.languages}. Arrange a free ${siteConfig.consultationMinutes}-minute initial consultation in person, by phone or online.`}
     >
       <div className="split contact-layout">
         <aside className="side-note">
@@ -57,12 +58,11 @@ export default function Page() {
               </a>
             </p>
           )}
-          <h2 className="mt-6">Visit by appointment</h2>
+          <h2 className="mt-6" id="office">
+            Visit by appointment
+          </h2>
           <p>
-            <a
-              className="text-link"
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteConfig.address)}`}
-            >
+            <a className="text-link" href={siteConfig.mapUrl}>
               {siteConfig.address}
             </a>
           </p>

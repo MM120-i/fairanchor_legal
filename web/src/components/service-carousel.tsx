@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { StockPhoto } from "./stock-photo";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -17,28 +17,7 @@ function subscribeMotion(callback: () => void) {
 }
 
 const reducedMotion = () => window.matchMedia(motionQuery).matches;
-
-const photos = [
-  {
-    name: "traffic",
-    alt: "Cars in traffic at dusk",
-    author: "Life Of Pix",
-    url: "https://www.pexels.com/photo/landscape-photography-of-cars-7674/",
-  },
-  {
-    name: "contracts",
-    alt: "A person signing a document at a desk",
-    author: "Kampus Production",
-    url: "https://www.pexels.com/photo/a-person-signing-a-contract-8815849/",
-  },
-  {
-    name: "housing",
-    alt: "A small model house surrounded by keys",
-    author: "RDNE Stock project",
-    url: "https://www.pexels.com/photo/white-wooden-miniature-house-surrounded-by-vintage-keys-on-a-black-surface-8293715/",
-  },
-];
-
+const photos = ["traffic", "contracts", "housing"] as const;
 type ServiceSummary = { slug: string; title: string; intro: string };
 
 export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
@@ -170,25 +149,7 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
               aria-roledescription={ready ? "slide" : undefined}
               aria-label={`${index + 1} of ${items.length}: ${service.title}`}
             >
-              <figure>
-                <picture>
-                  <source
-                    media="(max-width: 640px)"
-                    srcSet={`/images/${photo.name}-640.webp`}
-                    type="image/webp"
-                  />
-                  <Image
-                    src={`/images/${photo.name}-1200.webp`}
-                    width={1200}
-                    height={800}
-                    alt={photo.alt}
-                  />
-                </picture>
-                <figcaption>
-                  Illustrative stock photo ·{" "}
-                  <a href={photo.url}>{photo.author} / Pexels</a>
-                </figcaption>
-              </figure>
+              <StockPhoto photo={photo} />
               <div className="service-slide-copy">
                 <p className="eyebrow">
                   Our services / {String(index + 1).padStart(2, "0")}

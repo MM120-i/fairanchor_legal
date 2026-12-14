@@ -4,6 +4,7 @@ import { ButtonLink, Container } from "@/components/ui";
 import { siteConfig } from "@/lib/site-config";
 import type { Service } from "@/lib/services";
 import { PageData } from "./business-data";
+import { StockPhoto, type PhotoName } from "./stock-photo";
 
 type PageFrameProps = {
   eyebrow: string;
@@ -13,6 +14,8 @@ type PageFrameProps = {
   service?: Service;
   lang?: "en" | "bn";
   showPhone?: boolean;
+  banner?: PhotoName;
+  highlights?: ReactNode;
 };
 
 export function PageFrame({
@@ -23,13 +26,19 @@ export function PageFrame({
   service,
   lang = "en",
   showPhone = false,
+  banner,
+  highlights,
 }: PageFrameProps) {
   const label = service ? title : eyebrow;
 
   return (
     <>
       {eyebrow !== "404" && <PageData label={label} service={service} />}
-      <section className="page-hero" lang={lang}>
+      <section
+        className={banner ? "page-hero photo-hero" : "page-hero"}
+        lang={lang}
+      >
+        {banner && <StockPhoto photo={banner} banner eager />}
         <Container>
           <nav
             className="breadcrumbs"
@@ -60,6 +69,7 @@ export function PageFrame({
           )}
         </Container>
       </section>
+      {highlights}
       <section className="section" lang={lang}>
         <Container>{children}</Container>
       </section>

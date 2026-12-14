@@ -81,8 +81,8 @@ jobs:
       - name: Check TypeScript
         run: npm run typecheck
 
-      - name: Build website
-        run: npm run build
+      - name: Build Netlify preview with static security headers
+        run: npm run build:netlify
 
       - name: Set up Python for SEO and browser checks
         uses: actions/setup-python@v5

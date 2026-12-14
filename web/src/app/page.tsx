@@ -3,6 +3,8 @@ import { pageMetadata } from "@/lib/seo";
 import { ButtonLink, Container } from "@/components/ui";
 import { ContactCTA } from "@/components/page-frame";
 import { ServiceCarousel } from "@/components/service-carousel";
+import { WebsiteData } from "@/components/business-data";
+import { Highlights } from "@/components/highlights";
 import { practiceAreas } from "@/lib/services";
 import { StockPhoto } from "@/components/stock-photo";
 import { siteConfig } from "@/lib/site-config";
@@ -13,25 +15,13 @@ export const metadata = pageMetadata(
   "/",
 );
 
-const quickLinks = [
-  [
-    "/how-it-works/",
-    "How it works",
-    "Understand the steps before getting started.",
-  ],
-  ["/fees/", "Fees & consultations", "Free 15-minute initial consultation."],
-  [
-    "/faqs/",
-    "Common questions",
-    "Find answers to questions about the practice.",
-  ],
-];
-
 export default function Home() {
   return (
     <>
-      <section className="home-hero">
-        <Container className="hero-grid">
+      <WebsiteData />
+      <section className="home-hero photo-hero">
+        <StockPhoto photo="handshake" banner eager />
+        <Container>
           <div className="hero-copy">
             <p className="eyebrow">Serving Toronto &amp; the GTA</p>
             <h1>
@@ -51,26 +41,9 @@ export default function Home() {
               </ButtonLink>
             </div>
           </div>
-          <StockPhoto photo="handshake" eager />
         </Container>
       </section>
-      <div className="quick-links-band">
-        <Container>
-          <nav className="quick-links" aria-label="Helpful information">
-            {quickLinks.map(([href, title, description]) => (
-              <Link href={href} key={href}>
-                <div>
-                  <strong>{title}</strong>
-                  <span>{description}</span>
-                </div>
-                <span className="quick-arrow" aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            ))}
-          </nav>
-        </Container>
-      </div>
+      <Highlights page="home" />
       <section
         className="section services-section"
         id="services"
@@ -111,17 +84,18 @@ export default function Home() {
           <StockPhoto photo="meeting" />
           <div>
             <p className="eyebrow">About FairAnchor</p>
-            <h2>
-              A personal approach.
-              <br />A clear conversation.
-            </h2>
+            <h2>Meet Syed Monzur Ali, MBA</h2>
             <p className="lead">
-              We listen to your concerns, explain your options, and discuss the
-              work and fees before you decide how to proceed.
+              Syed is a licensed paralegal
+              {siteConfig.notary && " and notary public"} serving Toronto and
+              the Greater Toronto Area from Scarborough.
             </p>
             <p>
-              Meet Syed Monzur Ali and learn about the approach behind
-              FairAnchor.
+              Meet by phone, online or by appointment at our{" "}
+              <Link className="underline" href="/contact/#office">
+                Danforth Avenue office
+              </Link>
+              . Consultations are available in {siteConfig.languages}.
             </p>
             <Link className="text-link" href="/about/">
               About the practice <span aria-hidden="true">→</span>

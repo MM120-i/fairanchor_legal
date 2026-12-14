@@ -26,6 +26,18 @@ export default function Page() {
           </p>
         </section>
         <section>
+          <h2>Office map</h2>
+          <p>
+            When the office map comes into view, your browser connects to Google
+            Maps to display it. Google receives your IP address and browser
+            information. See{" "}
+            <a className="underline" href="https://policies.google.com/privacy">
+              Google’s privacy policy
+            </a>{" "}
+            for details.
+          </p>
+        </section>
+        <section>
           <h2>Email and messaging</h2>
           <p>
             When you use a messaging app or open the map, the provider’s own
@@ -42,9 +54,18 @@ export default function Page() {
         <section>
           <h2>Hosting and technical information</h2>
           <p>
-            The hosting provider may process technical information such as IP
-            addresses and request logs to deliver and protect the site. [Hosting
-            provider, processing locations and log retention pending.]
+            Netlify hosts the online preview and may process IP addresses,
+            browser information and request logs to deliver and protect the
+            site. See{" "}
+            <a className="underline" href="https://www.netlify.com/privacy/">
+              Netlify’s privacy notice
+            </a>
+            . [Processing locations and log retention pending.]
+          </p>
+          <p>
+            A separate delivery test uses fictional information with Netlify
+            Forms. If enabled, Resend sends a test alert to the practice. The
+            test does not use entries from the contact page.
           </p>
         </section>
         <section>

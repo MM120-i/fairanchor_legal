@@ -13,6 +13,8 @@ if (errors.length > 0) {
 }
 
 const office = rawConfig.address;
+const address = `${office.streetAddress}, ${office.addressLocality}, ${office.addressRegion} ${office.postalCode}`;
+const notary = rawConfig.notary_enabled && rawConfig.notary_verified;
 
 export const siteConfig = {
   isPublic: process.env.SITE_RELEASE === "public",
@@ -33,11 +35,14 @@ export const siteConfig = {
   phone: rawConfig.business_phone,
   phoneNumber: rawConfig.business_phone.replace(/[^+0-9]/g, ""),
   postalAddress: office,
-  address: `${office.streetAddress}, ${office.addressLocality}, ${office.addressRegion} ${office.postalCode}`,
+  address,
+  mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
   hours: rawConfig.hours,
   languages: rawConfig.languages.join(" and "),
+  languageNames: rawConfig.languages,
   consultationMinutes: rawConfig.consultation_minutes,
   consultation: `Free ${rawConfig.consultation_minutes}-minute initial consultation`,
   hourlyRate: `C$${rawConfig.fees.hourly_cad}`,
-  notary: rawConfig.notary_enabled && rawConfig.notary_verified,
+  notary,
+  logo: notary ? "/images/fairanchor-logo.webp" : null,
 };

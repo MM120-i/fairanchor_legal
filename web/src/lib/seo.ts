@@ -28,6 +28,12 @@ export function pageMetadata(
       : undefined;
 
   const brandedTitle = `${title} | FairAnchor`;
+
+  const image =
+    url && siteConfig.logo
+      ? { url: new URL(siteConfig.logo, url).href, alt: siteConfig.displayName }
+      : undefined;
+
   return {
     title: brandedTitle,
     description,
@@ -39,7 +45,13 @@ export function pageMetadata(
       title: brandedTitle,
       description,
       ...(url ? { url } : {}),
+      ...(image ? { images: [{ ...image, width: 768, height: 768 }] } : {}),
     },
-    twitter: { card: "summary", title: brandedTitle, description },
+    twitter: {
+      card: "summary",
+      title: brandedTitle,
+      description,
+      ...(image ? { images: [image] } : {}),
+    },
   };
 }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import {
   isBusinessEmail,
   publicOrigin,
@@ -13,6 +14,16 @@ function approvedConfig() {
     firm_name: "Fixture Practice",
     website_url: "https://fixture-practice.ca",
     business_email: "hello@fixture-practice.ca",
+    business_phone: "+1 416-555-0100",
+    address: {
+      streetAddress: "1 Example Street",
+      addressLocality: "Toronto",
+      addressRegion: "Ontario",
+      postalCode: "M1A 1A1",
+      addressCountry: "CA",
+    },
+    hours: "By appointment only",
+    languages: ["English"],
     service_area: ["Toronto"],
     notary_enabled: false,
     notary_verified: false,
@@ -32,6 +43,7 @@ test("preview supports missing business details without authorizing publication"
     website_url: null,
     business_email: null,
   };
+
   assert.deepEqual(validatePublication(config, undefined), []);
   assert.ok(validatePublication(config, "public").length >= 3);
 });
@@ -40,10 +52,27 @@ test("a complete approved configuration can be published", () => {
   assert.deepEqual(validatePublication(approvedConfig(), "public"), []);
 });
 
+test("public builds require usable local business information", () => {
+  const config = approvedConfig();
+
+  for (const invalid of [
+    { business_phone: "+1 416-555-0100 ext pending" },
+    { business_phone: "" },
+    { address: { ...config.address, streetAddress: " " } },
+    { address: { ...config.address, postalCode: "pending" } },
+    { languages: ["English", ""] },
+    { languages: [] },
+    { hours: "" },
+  ]) {
+    assert.ok(validatePublication({ ...config, ...invalid }, "public").length);
+  }
+});
+
 test("each outstanding approval prevents publication", () => {
   for (const key of Object.keys(approvedConfig().approvals)) {
     const config = approvedConfig();
     config.approvals[key] = false;
+
     assert.ok(
       validatePublication(config, "public").some((error) =>
         error.includes(key),
@@ -91,9 +120,11 @@ test("email contact rejects placeholders, header injection and URLs", () => {
 test("unverified notary claims cannot be enabled or hidden in the firm name", () => {
   const config = approvedConfig();
   config.firm_name = "Fixture Notary Services";
+
   assert.ok(
     validatePublication(config, "public").some((error) => /Notary/.test(error)),
   );
+
   config.notary_verified = true;
   assert.deepEqual(validatePublication(config, "public"), []);
 });

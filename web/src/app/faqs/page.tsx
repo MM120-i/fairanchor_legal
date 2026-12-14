@@ -25,6 +25,28 @@ const questions = [
     </>,
   ],
   [
+    "Where is the Scarborough office? Can I walk in?",
+    <>
+      Our office is at {siteConfig.address}. Visits are by appointment only.{" "}
+      <Link className="underline" href="/contact/#office">
+        Get directions and appointment details
+      </Link>
+      .
+    </>,
+  ],
+  [
+    "Can I speak with a paralegal without travelling to Scarborough?",
+    <>
+      Yes. FairAnchor offers phone and virtual consultations for clients in
+      Toronto and the Greater Toronto Area. Call{" "}
+      <a className="underline" href={`tel:${siteConfig.phoneNumber}`}>
+        {siteConfig.phone}
+      </a>{" "}
+      to arrange a time. For document services, check whether you need to attend
+      in person.
+    </>,
+  ],
+  [
     "Does contacting FairAnchor make me a client?",
     "No. We first check whether we can help, whether we have time and whether there’s a conflict of interest. We confirm the work and fees with you before we agree to act.",
   ],

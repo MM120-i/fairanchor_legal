@@ -51,6 +51,13 @@ export default async function Page({ params }: Props) {
   return (
     <PageFrame
       service={service}
+      banner={
+        service.group === "traffic" || service.slug === "provincial-offences"
+          ? "traffic"
+          : service.slug === "landlord-tenant"
+            ? "housing"
+            : "contracts"
+      }
       showPhone={isNotary}
       eyebrow="Services"
       title={service.title}
@@ -128,6 +135,7 @@ export default async function Page({ params }: Props) {
               {practiceAreas.map((item) => (
                 <li key={item.slug}>
                   <Link
+                    prefetch={false}
                     href={`/services/${item.slug}/`}
                     aria-current={
                       item.slug === service.slug ? "page" : undefined
@@ -148,7 +156,9 @@ export default async function Page({ params }: Props) {
               <ul>
                 {related.map((topic) => (
                   <li key={topic.slug}>
-                    <Link href={`/services/${topic.slug}/`}>{topic.title}</Link>
+                    <Link prefetch={false} href={`/services/${topic.slug}/`}>
+                      {topic.title}
+                    </Link>
                   </li>
                 ))}
               </ul>

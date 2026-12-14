@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui";
-import { EmailContact } from "@/components/email-contact";
+import { OfficeMap } from "./office-map";
 import { SiteNavigation } from "@/components/site-navigation";
 import { siteConfig } from "@/lib/site-config";
 
@@ -14,22 +14,17 @@ const footerLinks = [
   ["/faqs/", "Frequently asked questions"],
 ];
 
-export function DevelopmentBanner() {
-  return (
-    <div className="preview-banner">
-      <Container>
-        Website preview · The inquiry form does not send messages
-      </Container>
-    </div>
-  );
-}
-
 function SiteLogo({ eager = false }: { eager?: boolean }) {
   return (
-    <Link href="/" className="wordmark" aria-label="FairAnchor home">
-      {siteConfig.notary ? (
+    <Link
+      href="/"
+      prefetch={false}
+      className="wordmark"
+      aria-label="FairAnchor home"
+    >
+      {siteConfig.logo ? (
         <Image
-          src="/images/fairanchor-logo.webp"
+          src={siteConfig.logo}
           alt={siteConfig.displayName}
           width={768}
           height={768}
@@ -45,28 +40,26 @@ function SiteLogo({ eager = false }: { eager?: boolean }) {
 export function SiteHeader() {
   return (
     <header className="site-header">
-      <Container className="header-inner">
-        <SiteLogo eager />
-        <div className="header-contact">
-          <Link href="/bengali/" className="text-link language-link" lang="bn">
+      <div className="utility-bar">
+        <Container>
+          <p>
+            {siteConfig.isPublic
+              ? "Scarborough, Ontario · By appointment only"
+              : "Website preview · The inquiry form does not send messages"}
+          </p>
+          <a href={`tel:${siteConfig.phoneNumber}`}>{siteConfig.phone}</a>
+          <Link href="/bengali/" prefetch={false} lang="bn">
             বাংলায় সেবা
           </Link>
-          <p>
-            <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
-              {siteConfig.phone}
-            </a>
-            <span>{siteConfig.consultation}</span>
-          </p>
-          <Link className="button button-primary" href="/contact/">
-            Contact us <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-      </Container>
-      <div className="navigation-bar">
-        <Container>
-          <SiteNavigation />
         </Container>
       </div>
+      <Container className="header-inner">
+        <SiteLogo eager />
+        <SiteNavigation />
+        <Link className="button consultation-link" href="/contact/">
+          Free consultation <span aria-hidden="true">→</span>
+        </Link>
+      </Container>
     </header>
   );
 }
@@ -75,29 +68,48 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <Container>
+        <section
+          className="office-row"
+          aria-labelledby="office-title"
+          id="location"
+        >
+          <div>
+            <p className="eyebrow">Visit FairAnchor</p>
+            <h2 id="office-title">Our Scarborough office</h2>
+            <address>{siteConfig.address}</address>
+            <p>{siteConfig.hours}.</p>
+            <a className="text-link" href={siteConfig.mapUrl}>
+              Open in Google Maps <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <OfficeMap />
+        </section>
         <div className="footer-grid">
           <div>
             <SiteLogo />
-            <p>Serving Toronto and the GTA from Scarborough.</p>
-            <p className="footer-area">
-              {siteConfig.languages}
-              <br />
-              <Link href="/bengali/" className="underline" lang="bn">
-                বাংলায় সেবা ও যোগাযোগ
-              </Link>
-            </p>
+            <p>Serving Toronto and the GTA in {siteConfig.languages}.</p>
+            <Link
+              href="/bengali/"
+              prefetch={false}
+              className="text-link"
+              lang="bn"
+            >
+              বাংলায় সেবা ও যোগাযোগ
+            </Link>
           </div>
           <nav aria-label="Footer navigation">
             <h2>Useful links</h2>
             <ul>
               {footerLinks.map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href}>{label}</Link>
+                  <Link href={href} prefetch={false}>
+                    {label}
+                  </Link>
                 </li>
               ))}
               {siteConfig.notary && (
                 <li>
-                  <Link href="/services/notary/">
+                  <Link href="/services/notary/" prefetch={false}>
                     Notary services &amp; affidavits
                   </Link>
                 </li>
@@ -106,15 +118,16 @@ export function SiteFooter() {
           </nav>
           <div>
             <h2>Contact the practice</h2>
-            <EmailContact />
             <p>
               <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
                 {siteConfig.phone}
               </a>
               <br />
-              {siteConfig.address}
-              <br />
-              {siteConfig.hours}
+              {siteConfig.email && (
+                <a className="underline" href={`mailto:${siteConfig.email}`}>
+                  {siteConfig.email}
+                </a>
+              )}
             </p>
             <Link href="/contact/" className="text-link">
               All contact information <span aria-hidden="true">→</span>
@@ -127,8 +140,12 @@ export function SiteFooter() {
             client relationship. No outcome is guaranteed.
           </p>
           <div>
-            <Link href="/privacy/">Privacy</Link>
-            <Link href="/terms/">Terms</Link>
+            <Link href="/privacy/" prefetch={false}>
+              Privacy
+            </Link>
+            <Link href="/terms/" prefetch={false}>
+              Terms
+            </Link>
           </div>
         </div>
       </Container>
