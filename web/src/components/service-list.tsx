@@ -1,10 +1,14 @@
 import Link from "next/link";
-import { services } from "@/lib/services";
+import { practiceAreas, type Service } from "@/lib/services";
 
-export function ServiceList() {
+export function ServiceList({
+  items = practiceAreas,
+}: {
+  items?: readonly Service[];
+}) {
   return (
     <div className="service-grid">
-      {services.map((service, index) => (
+      {items.map((service, index) => (
         <Link
           className="service-card"
           key={service.slug}

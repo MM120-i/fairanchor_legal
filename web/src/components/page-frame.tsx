@@ -47,7 +47,9 @@ export function PageFrame({
 }
 
 export function DraftNotice() {
-  if (siteConfig.isPublic) return null;
+  if (siteConfig.isPublic) {
+    return null;
+  }
 
   return (
     <p className="notice">
@@ -64,8 +66,8 @@ export function ContactCTA() {
         <p className="eyebrow">Get in touch</p>
         <h2>Not sure where to start?</h2>
         <p>
-          Find our email address and ask about the service you need. Keep your
-          first message brief.
+          See our contact information and ask about the service you need. Keep
+          your first message brief.
         </p>
       </div>
       <ButtonLink href="/contact/">

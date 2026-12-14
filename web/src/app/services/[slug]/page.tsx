@@ -1,40 +1,46 @@
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { services } from "@/lib/services";
+import { services, practiceAreas, trafficServices } from "@/lib/services";
+import { ServiceList } from "@/components/service-list";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
+  return services.map(({ slug }) => ({ slug }));
 }
 
 export const dynamicParams = false;
 
-export async function generateMetadata({ params }: Props) {
+async function findService(params: Props["params"]) {
   const { slug } = await params;
-  const s = services.find((s) => s.slug === slug);
-
-  if (!s) {
-    notFound();
-  }
-
-  return pageMetadata(s.title, s.description, `/services/${s.slug}/`);
-}
-
-export default async function Page({ params }: Props) {
-  const { slug } = await params;
-  const service = services.find((s) => s.slug === slug);
+  const service = services.find((item) => item.slug === slug);
 
   if (!service) {
     notFound();
   }
 
+  return service;
+}
+
+export async function generateMetadata({ params }: Props) {
+  const service = await findService(params);
+
+  return pageMetadata(
+    service.title,
+    service.description,
+    `/services/${service.slug}/`,
+  );
+}
+
+export default async function Page({ params }: Props) {
+  const service = await findService(params);
+
   return (
     <PageFrame
       servicePage
-      eyebrow="Practice area / Draft"
+      eyebrow="Services"
       title={service.title}
       intro={service.intro}
     >
@@ -42,47 +48,60 @@ export default async function Page({ params }: Props) {
       <div className="split">
         <div className="prose-sections">
           <section>
-            <h2>Start with the facts.</h2>
+            <h2>About this service</h2>
             <p>{service.description}</p>
-            <p>
-              [Practitioner-approved explanation of this service and its scope
-              pending.]
-            </p>
           </section>
+          {service.sections.map((section) => (
+            <section key={section.title}>
+              <h2>{section.title}</h2>
+              <ul>
+                {section.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {service.group === "traffic" && (
+            <section>
+              <h2>How FairAnchor may help</h2>
+              <p>
+                Depending on the matter and agreed services, work may include
+                reviewing documents and available evidence, explaining
+                procedural options, preparing materials and representation in
+                permitted proceedings.
+              </p>
+            </section>
+          )}
           <section>
-            <h2>What the first discussion covers</h2>
-            <ul>
-              <li>The nature of the notice or allegation.</li>
-              <li>
-                Whether the matter fits the practice and any potential conflict.
-              </li>
-              <li>The proposed scope, communication arrangements and fees.</li>
-            </ul>
-          </section>
-          <section>
-            <h2>What to have ready</h2>
+            <h2>Before we begin</h2>
             <p>
-              Keep the notice, correspondence and relevant dates available for a
-              consultation. This website does not accept document uploads.
+              The practitioner checks scope, availability and potential
+              conflicts before accepting a matter. The work, fees and
+              responsibilities are agreed before representation begins.
             </p>
-          </section>
-          <section>
-            <h2>Fees and expectations</h2>
             <p>
-              [Service-specific fee and scope pending approval.] No result can
-              be guaranteed. An inquiry does not establish representation.
+              Keep relevant notices, correspondence and dates available. Please
+              do not send sensitive documents through the general inquiry form.
             </p>
+            <Link href="/fees/">Read about fees and additional costs →</Link>
           </section>
+          <p className="notice">
+            General information, not advice for your case. Outcomes are not
+            guaranteed. Contacting FairAnchor does not extend a deadline or
+            confirm representation.
+          </p>
         </div>
         <aside className="side-note">
           <nav className="service-sidebar" aria-label="Other services">
-            <h2>Browse services</h2>
+            <h2>Practice areas</h2>
             <ul>
-              {services.map((item) => (
+              {practiceAreas.map((item) => (
                 <li key={item.slug}>
                   <Link
                     href={`/services/${item.slug}/`}
-                    aria-current={item.slug === slug ? "page" : undefined}
+                    aria-current={
+                      item.slug === service.slug ? "page" : undefined
+                    }
                   >
                     {item.title}
                   </Link>
@@ -90,23 +109,19 @@ export default async function Page({ params }: Props) {
               ))}
             </ul>
           </nav>
-          <h2 className="text-2xl">Before you get in touch</h2>
+          <h2>Have a date coming up?</h2>
           <p>
-            Keep the first message brief. Avoid identification numbers, detailed
-            evidence or confidential documents.
-          </p>
-          <h3>Official information</h3>
-          <a
-            className="text-link"
-            href="https://www.ontariocourts.ca/ocj/provincial-offences/"
-          >
-            Ontario Court of Justice: provincial offences →
-          </a>
-          <p className="text-sm">
-            External resource. FairAnchor is not affiliated with the court.
+            Include the next deadline or appearance date in your brief inquiry.
+            Continue to follow the instructions on your documents.
           </p>
         </aside>
       </div>
+      {service.slug === "provincial-offences" && (
+        <section className="section">
+          <h2>Traffic topics</h2>
+          <ServiceList items={trafficServices} />
+        </section>
+      )}
       <ContactCTA />
     </PageFrame>
   );

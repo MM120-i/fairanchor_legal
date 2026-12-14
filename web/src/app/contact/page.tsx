@@ -15,7 +15,7 @@ export default function Page() {
     <PageFrame
       eyebrow="Contact"
       title="Contact us"
-      intro="Ask about a service, tell us the topic, and share a brief outline of your inquiry."
+      intro="Tell us the type of matter, your question and any upcoming deadline. Keep your first message brief."
     >
       <div className="split">
         <ContactForm />
@@ -29,7 +29,8 @@ export default function Page() {
           </p>
           <p>
             Sending an email does not establish a client relationship or confirm
-            that the practice can assist. No response time is promised here.
+            that the practice can assist. Contacting the practice does not
+            extend a deadline. No response time is promised here.
           </p>
           <h3>Practice information</h3>
           <dl>

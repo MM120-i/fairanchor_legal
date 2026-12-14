@@ -2,8 +2,9 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { ButtonLink, Container } from "@/components/ui";
 import { ContactCTA } from "@/components/page-frame";
-import { ServiceList } from "@/components/service-list";
-import { services } from "@/lib/services";
+import { ServiceCarousel } from "@/components/service-carousel";
+import { practiceAreas } from "@/lib/services";
+import { StockPhoto } from "@/components/stock-photo";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
@@ -40,15 +41,13 @@ export default function Home() {
               {siteConfig.serviceArea.join(" & ")} · Paralegal services
             </p>
             <h1>
-              Traffic tickets.
+              Clear guidance.
               <br />
-              Clear information.
-              <br />
-              <em>A place to start.</em>
+              <em>Practical next steps.</em>
             </h1>
             <p className="lead">
-              Find information about your ticket, learn about FairAnchor, and
-              see how to get in touch.
+              Paralegal services for traffic tickets, small claims disputes, and
+              landlord and tenant matters in Scarborough and Toronto.
             </p>
             <div className="hero-actions">
               <ButtonLink href="#services">
@@ -59,23 +58,7 @@ export default function Home() {
               </ButtonLink>
             </div>
           </div>
-          <aside className="service-finder" aria-labelledby="finder-title">
-            <p className="eyebrow">Find information quickly</p>
-            <h2 id="finder-title">What is your ticket for?</h2>
-            <ul>
-              {services.slice(0, 4).map((service) => (
-                <li key={service.slug}>
-                  <Link href={`/services/${service.slug}/`}>
-                    {service.title}
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href="/services/" className="finder-all">
-              View all services <span aria-hidden="true">→</span>
-            </Link>
-          </aside>
+          <StockPhoto photo="handshake" eager />
         </Container>
       </section>
       <div className="quick-links-band">
@@ -111,7 +94,13 @@ export default function Home() {
               practitioner approval.
             </p>
           </div>
-          <ServiceList />
+          <ServiceCarousel
+            items={practiceAreas.map(({ slug, title, intro }) => ({
+              slug,
+              title,
+              intro,
+            }))}
+          />
           <p className="section-footnote">
             Don’t see your situation listed?{" "}
             <Link href="/contact/">
@@ -122,21 +111,20 @@ export default function Home() {
       </section>
       <section className="section about-band">
         <Container className="about-preview">
+          <StockPhoto photo="meeting" />
           <div>
             <p className="eyebrow">About FairAnchor</p>
             <h2>
               A personal approach.
               <br />A clear conversation.
             </h2>
-          </div>
-          <div>
             <p className="lead">
-              FairAnchor is taking shape around careful listening,
-              straightforward explanations and thoughtful preparation.
+              We listen to your concerns, explain your options, and discuss the
+              work and fees before you decide how to proceed.
             </p>
             <p>
-              Learn about the practitioner and the proposed approach to working
-              with clients.
+              Meet Syed Monzur Ali and learn about the approach behind
+              FairAnchor.
             </p>
             <Link className="text-link" href="/about/">
               About the practice <span aria-hidden="true">→</span>
@@ -159,7 +147,7 @@ export default function Home() {
             {[
               [
                 "Get in touch",
-                "Send a brief email asking about the service you need.",
+                "Share the type of matter and any upcoming date. Keep sensitive details out of your first message.",
               ],
               [
                 "Discuss your situation",

@@ -33,13 +33,14 @@ export default function Page() {
         </div>
         <div className="profile-copy">
           <p className="eyebrow">The person behind the practice</p>
-          <h2>[Practitioner name pending]</h2>
+          <h2>Syed Monzur Ali, MBA</h2>
           <p className="profile-designation">
             [Verified professional designation and licence details pending]
           </p>
           <p>
-            [Practitioner-approved biography, background and experience
-            pending.]
+            Syed Monzur Ali is the proposed owner of FairAnchor. His approach
+            centres on careful listening, clear explanations and respectful
+            communication.
           </p>
           <p>
             FairAnchor is being developed around a simple principle: explain the
@@ -83,8 +84,9 @@ export default function Page() {
           service areas.
         </p>
         <p>
-          [Office location, appointment arrangements and language availability
-          pending confirmation.]
+          Appointments are proposed for Monday to Saturday, 9 am to 5 pm.
+          [Office address, hours and language availability awaiting
+          confirmation.]
         </p>
       </section>
       <ContactCTA />

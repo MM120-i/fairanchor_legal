@@ -1,3 +1,4 @@
+import { StockPhoto } from "@/components/stock-photo";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 
@@ -15,38 +16,49 @@ export default function Page() {
       intro="Understand the proposed steps before you decide whether to proceed."
     >
       <DraftNotice />
-      <div className="prose-sections">
-        <section>
-          <h2>1. Share the basics</h2>
-          <p>
-            Start with a brief email asking about services and availability.
-            Avoid sending identification, evidence or confidential documents
-            before arrangements have been agreed with the practitioner.
-          </p>
-        </section>
-        <section>
-          <h2>2. Initial review</h2>
-          <p>
-            The practitioner reviews scope, availability and potential
-            conflicts. An inquiry does not automatically become an accepted
-            matter.
-          </p>
-        </section>
-        <section>
-          <h2>3. Discuss the fit</h2>
-          <p>
-            If appropriate, a consultation can be arranged. [Consultation
-            duration, fee and booking arrangements pending approval.]
-          </p>
-        </section>
-        <section>
-          <h2>4. Agree in writing</h2>
-          <p>
-            The scope, fees and responsibilities are confirmed before
-            representation begins. No outcome is guaranteed.
-          </p>
-        </section>
+      <div className="process-with-photo">
+        <div className="prose-sections">
+          <section>
+            <h2>1. Share the basics</h2>
+            <p>
+              Share the type of matter, the notice or document received, and any
+              upcoming deadline. Avoid sending identification, evidence or
+              confidential documents before arrangements have been agreed with
+              the practitioner.
+            </p>
+          </section>
+          <section>
+            <h2>2. Initial review</h2>
+            <p>
+              The practitioner reviews scope, availability and potential
+              conflicts. An inquiry does not automatically become an accepted
+              matter.
+            </p>
+          </section>
+          <section>
+            <h2>3. Agree on scope and fees</h2>
+            <p>
+              If the matter can be accepted, the proposed work, fees, taxes,
+              additional costs and responsibilities are explained before you
+              agree. [Consultation pricing and arrangements awaiting
+              confirmation.]
+            </p>
+          </section>
+          <section>
+            <h2>4. Preparation and updates</h2>
+            <p>
+              After an engagement is agreed, work may include reviewing records,
+              preparing documents and representation within the agreed scope.
+              You are kept informed about material developments and next steps.
+            </p>
+          </section>
+        </div>
+        <StockPhoto photo="meeting" />
       </div>
+      <p className="notice">
+        An inquiry does not confirm representation or extend a deadline.
+        Continue to follow the dates and instructions on your documents.
+      </p>
       <ContactCTA />
     </PageFrame>
   );

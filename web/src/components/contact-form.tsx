@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+
 import {
   useEffect,
   useRef,
@@ -9,7 +10,7 @@ import {
   type FormEvent,
 } from "react";
 
-import { services } from "@/lib/services";
+import { serviceOptions as services } from "@/lib/service-options";
 
 import {
   contactLimits,

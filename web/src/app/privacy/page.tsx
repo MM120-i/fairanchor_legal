@@ -12,7 +12,7 @@ export default function Page() {
     <PageFrame
       eyebrow="Privacy"
       title="Your information deserves care."
-      intro="Draft privacy notice for an informational website with email contact."
+      intro="How this development preview handles information, and what still needs confirmation."
     >
       <DraftNotice />
       <div className="prose-sections">
@@ -28,10 +28,11 @@ export default function Page() {
         <section>
           <h2>Contact by email</h2>
           <p>
-            An email link opens your own email application. Messages are handled
-            by the email providers and the practice’s mailbox, rather than
-            stored by this website. Keep initial messages brief and avoid
-            confidential documents until suitable arrangements have been agreed.
+            When a confirmed email address is added, an email link will open
+            your own email application. Messages would be handled by the email
+            providers and the practice’s mailbox, rather than stored by this
+            website. Keep initial messages brief and avoid confidential
+            documents until suitable arrangements have been agreed.
           </p>
         </section>
         <section>
