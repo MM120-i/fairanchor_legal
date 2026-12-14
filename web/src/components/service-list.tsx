@@ -10,6 +10,7 @@ export function ServiceList({
     <div className="service-grid">
       {items.map((service, index) => (
         <Link
+          id={service.slug}
           className="service-card"
           key={service.slug}
           href={`/services/${service.slug}/`}

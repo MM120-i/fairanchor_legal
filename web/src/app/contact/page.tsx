@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { services } from "@/lib/services";
 import { PageFrame } from "@/components/page-frame";
 import { ContactForm } from "@/components/contact-form";
 import { EmailContact } from "@/components/email-contact";
@@ -65,14 +67,27 @@ export default function Page() {
             </a>
           </p>
           <p>{siteConfig.hours}.</p>
-          <p lang="bn">আমরা বাংলা ভাষায়ও কথা বলি।</p>
+          <p lang="bn">
+            আমরা বাংলা ভাষায়ও কথা বলি।{" "}
+            <Link href="/bengali/" className="underline">
+              বাংলায় সেবার তথ্য
+            </Link>
+          </p>
           <p>
             Keep your message brief. Leave out identification numbers,
             confidential documents and detailed evidence. Contacting us does not
             confirm representation or extend a deadline.
           </p>
         </aside>
-        <ContactForm />
+        <ContactForm
+          serviceOptions={[
+            ...services.map(({ slug, title }) => ({
+              value: slug,
+              label: title,
+            })),
+            { value: "general", label: "General inquiry / Not sure" },
+          ]}
+        />
       </div>
     </PageFrame>
   );

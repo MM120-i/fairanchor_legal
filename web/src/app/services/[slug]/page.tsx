@@ -10,6 +10,8 @@ import {
 } from "@/lib/services";
 
 import { ServiceList } from "@/components/service-list";
+import { QuestionList } from "@/components/question-list";
+import { siteConfig } from "@/lib/site-config";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -44,10 +46,12 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params }: Props) {
   const service = await findService(params);
   const related = relatedTrafficTopics(service.slug);
+  const isNotary = service.group === "notary";
 
   return (
     <PageFrame
       service={service}
+      showPhone={isNotary}
       eyebrow="Services"
       title={service.title}
       intro={service.intro}
@@ -56,7 +60,9 @@ export default async function Page({ params }: Props) {
       <div className="split">
         <div className="prose-sections">
           <section>
-            <h2>About this service</h2>
+            <h2>
+              {isNotary ? "Your notary in Scarborough" : "About this service"}
+            </h2>
             <p>{service.description}</p>
           </section>
           {service.sections.map((section) => (
@@ -73,27 +79,43 @@ export default async function Page({ params }: Props) {
             <section>
               <h2>How FairAnchor may help</h2>
               <p>
-                Depending on the matter and agreed services, work may include
-                reviewing documents and available evidence, explaining
-                procedural options, preparing materials and representation in
-                permitted proceedings.
+                We can review your records, explain your options and help
+                prepare documents. If you need representation, we’ll discuss
+                which proceedings we can attend and what the work would cost.
               </p>
             </section>
           )}
           <section>
-            <h2>Before we begin</h2>
-            <p>
-              The practitioner checks scope, availability and potential
-              conflicts before accepting a matter. The work, fees and
-              responsibilities are agreed before representation begins.
-            </p>
-            <p>
-              Keep relevant notices, correspondence and dates available. Please
-              do not send sensitive documents through the general inquiry form.
-            </p>
-            <Link href="/fees/">Read about fees and additional costs →</Link>
+            <h2>Common questions</h2>
+            <QuestionList questions={service.questions} />
+            {isNotary && (
+              <a
+                className="text-link"
+                href="https://www.ontario.ca/page/find-notary-public-or-commissioner-oaths-taking-affidavits"
+              >
+                Ontario’s guide to notaries and commissioners
+              </a>
+            )}
           </section>
-          <p className="notice">
+          {!isNotary && (
+            <section>
+              <h2>Before we begin</h2>
+              <p>
+                We check whether we can take your matter and whether there’s a
+                conflict of interest. We agree on the work and fees with you
+                before we start.
+              </p>
+              <p>
+                Keep relevant notices, correspondence and dates available.
+                Please do not send sensitive documents through the general
+                inquiry form.
+              </p>
+              <Link className="text-link" href="/fees/">
+                Read about fees and additional costs →
+              </Link>
+            </section>
+          )}
+          <p className="notice mt-6">
             General information, not advice for your case. Outcomes are not
             guaranteed. Contacting FairAnchor does not extend a deadline or
             confirm representation.
@@ -132,10 +154,28 @@ export default async function Page({ params }: Props) {
               </ul>
             </nav>
           )}
-          <h2>Have a date coming up?</h2>
+          {isNotary ? (
+            <>
+              <h2>Arrange an appointment</h2>
+              <p>{siteConfig.address}</p>
+              <p>{siteConfig.hours}.</p>
+              <Link className="text-link" href="/contact/">
+                More ways to contact us →
+              </Link>
+            </>
+          ) : (
+            <>
+              <h2>Have a date coming up?</h2>
+              <p>
+                Include the next deadline or appearance date in your brief
+                inquiry. Continue to follow the instructions on your documents.
+              </p>
+            </>
+          )}
           <p>
-            Include the next deadline or appearance date in your brief inquiry.
-            Continue to follow the instructions on your documents.
+            <Link className="text-link" href="/bengali/" lang="bn">
+              বাংলায় সেবার তথ্য →
+            </Link>
           </p>
         </aside>
       </div>
@@ -145,7 +185,7 @@ export default async function Page({ params }: Props) {
           <ServiceList items={trafficServices} />
         </section>
       )}
-      <ContactCTA />
+      {!isNotary && <ContactCTA />}
     </PageFrame>
   );
 }

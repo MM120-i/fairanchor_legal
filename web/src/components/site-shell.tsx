@@ -48,6 +48,9 @@ export function SiteHeader() {
       <Container className="header-inner">
         <SiteLogo eager />
         <div className="header-contact">
+          <Link href="/bengali/" className="text-link language-link" lang="bn">
+            বাংলায় সেবা
+          </Link>
           <p>
             <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
               {siteConfig.phone}
@@ -79,7 +82,9 @@ export function SiteFooter() {
             <p className="footer-area">
               {siteConfig.languages}
               <br />
-              <span lang="bn">আমরা বাংলা ভাষায়ও কথা বলি।</span>
+              <Link href="/bengali/" className="underline" lang="bn">
+                বাংলায় সেবা ও যোগাযোগ
+              </Link>
             </p>
           </div>
           <nav aria-label="Footer navigation">
@@ -90,6 +95,13 @@ export function SiteFooter() {
                   <Link href={href}>{label}</Link>
                 </li>
               ))}
+              {siteConfig.notary && (
+                <li>
+                  <Link href="/services/notary/">
+                    Notary services &amp; affidavits
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
           <div>

@@ -5,6 +5,7 @@ import { services } from "./services";
 export const sitePaths = [
   "/",
   "/about/",
+  "/bengali/",
   "/services/",
   "/how-it-works/",
   "/fees/",
@@ -19,6 +20,7 @@ export function pageMetadata(
   title: string,
   description: string,
   path: string,
+  locale: "en_CA" | "bn_CA" = "en_CA",
 ): Metadata {
   const url =
     siteConfig.isPublic && siteConfig.websiteUrl
@@ -32,7 +34,7 @@ export function pageMetadata(
     ...(url ? { alternates: { canonical: url } } : {}),
     openGraph: {
       type: "website",
-      locale: "en_CA",
+      locale,
       siteName: siteConfig.displayName,
       title: brandedTitle,
       description,

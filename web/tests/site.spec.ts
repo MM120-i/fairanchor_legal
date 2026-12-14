@@ -1,26 +1,17 @@
 import { test, expect } from "@playwright/test";
 import { services } from "../src/lib/services";
-
-const routes = [
-  "/",
-  "/about/",
-  "/services/",
-  "/how-it-works/",
-  "/fees/",
-  "/contact/",
-  "/faqs/",
-  "/privacy/",
-  "/terms/",
-  ...services.map((service) => `/services/${service.slug}/`),
-];
+import { sitePaths } from "../src/lib/seo";
 
 test("all draft pages render with unique metadata", async ({ page }) => {
   const titles = new Set<string>();
 
-  for (const route of routes) {
+  for (const route of sitePaths) {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveCount(1);
+    if (route.startsWith("/services/") && route !== "/services/") {
+      await expect(page.locator("main details summary").first()).toBeVisible();
+    }
 
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
@@ -43,7 +34,7 @@ test("all draft pages render with unique metadata", async ({ page }) => {
     titles.add(await page.title());
   }
 
-  expect(titles.size).toBe(routes.length);
+  expect(titles.size).toBe(sitePaths.length);
 });
 
 test("mobile layout and keyboard skip link", async ({ page }) => {
@@ -99,8 +90,18 @@ test("pages fit narrow phones and tablets", async ({ page }) => {
       "/services/",
       "/contact/",
       "/services/provincial-offences/",
+      "/services/notary/",
+      "/bengali/",
+      "/faqs/",
     ]) {
       await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      if (route === "/bengali/" && width === 320) {
+        await page.screenshot({
+          path: "test-results/bengali-mobile.png",
+          fullPage: true,
+        });
+      }
 
       expect(
         await page.evaluate(
@@ -110,6 +111,71 @@ test("pages fit narrow phones and tablets", async ({ page }) => {
       ).toBe(true);
     }
   }
+});
+
+test("Bengali services, contact links and notary FAQs work without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    await page.goto("http://127.0.0.1:3100/");
+    await page.locator("header a[lang=bn]").click();
+    await expect(page).toHaveURL(/\/bengali\/$/);
+    await expect(page.locator("h1:lang(bn)")).toContainText("বাংলায়");
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute(
+      "content",
+      "bn_CA",
+    );
+    const main = page.locator("main");
+    await expect(main.locator('a[href^="tel:"]')).toHaveAttribute(
+      "href",
+      "tel:+16473437382",
+    );
+    await expect(main.locator('a[href^="mailto:"]')).toHaveAttribute(
+      "href",
+      "mailto:info@fairanchor.ca",
+    );
+    for (const service of services.filter(({ group }) => group !== "traffic")) {
+      await expect(
+        main.locator(`a[href="/services/${service.slug}/"]`),
+      ).toBeVisible();
+    }
+    await main.locator('a[href="/services/notary/"]').click();
+    await expect(main.locator("h1")).toHaveText("Notary services & affidavits");
+    const question = main
+      .locator("details")
+      .filter({ hasText: "Do I need a notary or a commissioner?" });
+    await question.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(question.locator("p")).toBeVisible();
+    await expect(main).toContainText("by appointment only");
+  } finally {
+    await context.close();
+  }
+});
+
+test("the service directory, FAQs and inquiry options agree", async ({
+  page,
+}) => {
+  await page.goto("/services/#notary");
+  await expect(page.locator("main #notary")).toHaveAttribute(
+    "href",
+    "/services/notary/",
+  );
+  await page.goto("/faqs/");
+  await page.getByText("Can I walk in to have a document notarized?").click();
+  await page
+    .getByRole("link", { name: "See how to prepare for a notary appointment" })
+    .click();
+  await expect(page).toHaveURL(/\/services\/notary\/$/);
+  await page.getByRole("link", { name: "More ways to contact us" }).click();
+  const options = page.getByLabel("Service", { exact: true }).locator("option");
+  await expect(options).toHaveText([
+    "Choose a service",
+    ...services.map(({ title }) => title),
+    "General inquiry / Not sure",
+  ]);
 });
 
 test("confirmed contact options are available alongside the preview form", async ({
@@ -241,12 +307,14 @@ test("navigation identifies the current page and service section", async ({
   ).toBeVisible();
 });
 
-test("home and about layouts stay readable on desktop", async ({ page }) => {
+test("key pages stay readable on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   for (const [route, name] of [
     ["/", "home"],
     ["/about/", "about"],
+    ["/bengali/", "bengali"],
+    ["/services/notary/", "notary"],
   ]) {
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

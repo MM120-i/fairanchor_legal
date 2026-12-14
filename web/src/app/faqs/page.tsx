@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { QuestionList } from "@/components/question-list";
 import { siteConfig } from "@/lib/site-config";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
@@ -12,11 +13,20 @@ export const metadata = pageMetadata(
 const questions = [
   [
     "What kinds of matters does FairAnchor handle?",
-    "FairAnchor handles traffic tickets and provincial offences, eligible Small Claims Court disputes, and residential Landlord and Tenant Board matters. You can also ask about notary services and affidavits.",
+    <>
+      We help with traffic tickets and provincial offences, Small Claims Court
+      disputes and residential tenancy matters.{" "}
+      {siteConfig.notary &&
+        "We also offer notary appointments and help with affidavits. "}
+      <Link href="/services/" className="underline">
+        Explore our services
+      </Link>{" "}
+      to find the topic closest to your situation.
+    </>,
   ],
   [
     "Does contacting FairAnchor make me a client?",
-    "No. The practice must review the matter and agree to act under an accepted engagement. Sending an inquiry does not confirm representation.",
+    "No. We first check whether we can help, whether we have time and whether there’s a conflict of interest. We confirm the work and fees with you before we agree to act.",
   ],
   [
     "What should I include in my first inquiry?",
@@ -29,7 +39,8 @@ const questions = [
   [
     "How are fees calculated?",
     <>
-      We offer hourly billing or a flat fee agreed in advance.{" "}
+      Our hourly rate is {siteConfig.hourlyRate}. You can also ask for a flat
+      fee agreed in advance.{" "}
       <Link href="/fees/" className="underline">
         See rates, taxes and additional costs
       </Link>
@@ -44,8 +55,8 @@ const questions = [
     "Can I discuss my matter in Bengali?",
     <>
       Yes. All services are available in English and Bengali.{" "}
-      <Link href="/contact/" className="underline">
-        Arrange a consultation in Bengali
+      <Link href="/bengali/" className="underline" lang="bn">
+        বাংলায় সেবা ও যোগাযোগের তথ্য দেখুন
       </Link>
       .
     </>,
@@ -54,10 +65,55 @@ const questions = [
     "Can I upload documents or book online?",
     "There are no document uploads or online bookings. Ask the practitioner about a suitable way to share documents.",
   ],
+] as const;
+
+const serviceQuestions = [
   [
-    "Does the contact form send my inquiry?",
-    "Not yet. This development preview checks fictional entries in your browser only. It does not send or save inquiries. Call, text or email us directly using the Contact page.",
+    "Where do I start with a traffic ticket?",
+    <>
+      Check the charge, where the ticket was issued and the next date on it.{" "}
+      <Link className="underline" href="/services/provincial-offences/">
+        Find your traffic topic
+      </Link>{" "}
+      to see what to have ready. Contacting us does not extend a deadline.
+    </>,
   ],
+  [
+    "Can you help if someone is suing me?",
+    <>
+      We can review a claim against you and discuss a defence in an eligible{" "}
+      <Link className="underline" href="/services/small-claims/">
+        Small Claims Court matter
+      </Link>
+      . Tell us when you received the claim.
+    </>,
+  ],
+  [
+    "Do you help both tenants and landlords?",
+    <>
+      Yes. We assist tenants and landlords with{" "}
+      <Link className="underline" href="/services/landlord-tenant/">
+        residential tenancy disputes
+      </Link>
+      , including repairs, rent arrears and eviction notices. Tell us which side
+      you’re on and whether a hearing is scheduled.
+    </>,
+  ],
+  ...(siteConfig.notary
+    ? [
+        [
+          "Can I walk in to have a document notarized?",
+          <>
+            Visits are by appointment only. Call with the document name and any
+            instructions you received.{" "}
+            <Link href="/services/notary/" className="underline">
+              See how to prepare for a notary appointment
+            </Link>
+            .
+          </>,
+        ] as const,
+      ]
+    : []),
 ] as const;
 
 export default function Page() {
@@ -68,14 +124,22 @@ export default function Page() {
       intro="A few useful answers before you get in touch."
     >
       <DraftNotice />
-      <div className="faq-list">
-        {questions.map(([question, answer]) => (
-          <details key={question}>
-            <summary>{question}</summary>
-            <p>{answer}</p>
-          </details>
-        ))}
-      </div>
+      <section>
+        <h2>Consultations, fees and getting in touch</h2>
+        <QuestionList questions={questions} />
+        {!siteConfig.isPublic && (
+          <p className="notice mt-6">
+            The preview form does not send or save inquiries.{" "}
+            <Link href="/contact/" className="underline">
+              Call, text or email us directly.
+            </Link>
+          </p>
+        )}
+      </section>
+      <section className="mt-10">
+        <h2>Questions about our services</h2>
+        <QuestionList questions={serviceQuestions} />
+      </section>
       <ContactCTA />
     </PageFrame>
   );

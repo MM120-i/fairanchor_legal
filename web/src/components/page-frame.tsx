@@ -11,6 +11,8 @@ type PageFrameProps = {
   intro: string;
   children: ReactNode;
   service?: Service;
+  lang?: "en" | "bn";
+  showPhone?: boolean;
 };
 
 export function PageFrame({
@@ -19,18 +21,23 @@ export function PageFrame({
   intro,
   children,
   service,
+  lang = "en",
+  showPhone = false,
 }: PageFrameProps) {
   const label = service ? title : eyebrow;
 
   return (
     <>
       {eyebrow !== "404" && <PageData label={label} service={service} />}
-      <section className="page-hero">
+      <section className="page-hero" lang={lang}>
         <Container>
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
+          <nav
+            className="breadcrumbs"
+            aria-label={lang === "bn" ? "বর্তমান পৃষ্ঠা" : "Breadcrumb"}
+          >
             <ol>
               <li>
-                <Link href="/">Home</Link>
+                <Link href="/">{lang === "bn" ? "হোম" : "Home"}</Link>
               </li>
               {service && (
                 <li>
@@ -42,9 +49,18 @@ export function PageFrame({
           </nav>
           <h1>{title}</h1>
           <p className="lead">{intro}</p>
+          {showPhone && (
+            <a
+              className="button button-primary mt-5"
+              href={`tel:${siteConfig.phoneNumber}`}
+            >
+              {lang === "bn" ? "ফোন করুন" : "Call"}{" "}
+              <span className="whitespace-nowrap">{siteConfig.phone}</span>
+            </a>
+          )}
         </Container>
       </section>
-      <section className="section">
+      <section className="section" lang={lang}>
         <Container>{children}</Container>
       </section>
     </>

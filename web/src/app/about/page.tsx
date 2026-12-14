@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 import { ButtonLink } from "@/components/ui";
@@ -53,7 +54,10 @@ export default function Page() {
             <p>
               His appointment as a Notary Public took effect on November 24,
               2026. It is a lifetime appointment, subject to maintaining an
-              active licence in good standing with the Law Society of Ontario.
+              active licence in good standing with the Law Society of Ontario.{" "}
+              <Link href="/services/notary/" className="underline">
+                Learn about notary appointments.
+              </Link>
             </p>
           )}
           <ButtonLink href="/contact/" variant="secondary">
@@ -88,7 +92,11 @@ export default function Page() {
       </section>
       <section className="area-panel">
         <h2>Consultations in {siteConfig.languages}</h2>
-        <p lang="bn">আমরা বাংলা ভাষায়ও কথা বলি।</p>
+        <p lang="bn">
+          <Link href="/bengali/" className="underline">
+            বাংলায় আমাদের সেবাগুলো দেখুন
+          </Link>
+        </p>
         <p>
           Meet in person by appointment at {siteConfig.address}, by phone or
           virtually.

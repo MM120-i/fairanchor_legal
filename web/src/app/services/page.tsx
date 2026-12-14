@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { siteConfig } from "@/lib/site-config";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 import { trafficServices } from "@/lib/services";
@@ -21,19 +20,13 @@ export default function Page() {
       <DraftNotice />
       <h2 className="service-list-heading">Practice areas</h2>
       <ServiceList />
-      {siteConfig.notary && (
-        <section id="notary" className="area-panel">
-          <h2>Notary services & affidavits</h2>
-          <p>
-            Syed Monzur Ali is a Notary Public and Commissioner for Taking
-            Affidavits.{" "}
-            <Link className="text-link" href="/contact/">
-              Contact us about your document and arrange an appointment.
-            </Link>
-          </p>
-        </section>
-      )}
-      <h2 className="service-list-heading">
+      <p className="section-footnote">
+        Prefer Bengali?{" "}
+        <Link href="/bengali/" lang="bn">
+          বাংলায় আমাদের সেবাগুলো দেখুন
+        </Link>
+      </p>
+      <h2 className="service-list-heading mt-10">
         Traffic tickets & provincial offences
       </h2>
       <p>

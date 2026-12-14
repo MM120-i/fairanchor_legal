@@ -10,8 +10,6 @@ import {
   type FormEvent,
 } from "react";
 
-import { serviceOptions as services } from "@/lib/service-options";
-
 import {
   contactLimits,
   validateContact,
@@ -28,12 +26,6 @@ const emptyValues: ContactValues = {
   consent: false,
 };
 
-const serviceOptions = [
-  ...services.map(({ slug, title }) => ({ value: slug, label: title })),
-  { value: "notary", label: "Notary services & affidavits" },
-  { value: "general", label: "General inquiry / Not sure" },
-];
-
 const fieldLabels = {
   name: "Name",
   email: "Email",
@@ -48,7 +40,11 @@ const subscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
-export function ContactForm() {
+export function ContactForm({
+  serviceOptions,
+}: {
+  serviceOptions: { value: string; label: string }[];
+}) {
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [values, setValues] = useState<ContactValues>(emptyValues);
   const [errors, setErrors] = useState<ContactErrors>({});

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/noto-sans-bengali";
 
 @theme {
   --color-navy: #0a1f44;
@@ -48,6 +49,14 @@
   }
   h3 {
     font-size: 1.4rem;
+  }
+  :lang(bn) {
+    font-family: "Noto Sans Bengali Variable", sans-serif;
+    letter-spacing: normal;
+  }
+  :is(h1, h2, h3):lang(bn) {
+    line-height: 1.4;
+    font-weight: 600;
   }
   p {
     text-wrap: pretty;
@@ -221,6 +230,27 @@
   color: var(--color-muted);
   font-size: 0.8rem;
   font-weight: 400;
+}
+.header-contact .language-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  white-space: nowrap;
+}
+.bengali-services {
+  font-size: 1.075rem;
+  line-height: 1.8;
+}
+.bengali-services section + section {
+  border-top: 1px solid var(--color-line);
+  padding-top: 1.5rem;
+}
+.bengali-services a:lang(en) {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+}
+.bengali-services .side-note {
+  border-top: 3px solid var(--color-gold);
 }
 .navigation-bar {
   background: var(--color-navy);
@@ -557,6 +587,11 @@
 .page-hero .lead {
   margin-top: 0.8rem;
 }
+.page-hero .button {
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  padding-inline: 1rem;
+}
 .notice {
   border-left: 3px solid var(--color-gold);
   padding: 0.8rem 1.2rem;
@@ -845,6 +880,10 @@
 }
 
 @media (max-width: 640px) {
+  .header-contact {
+    flex-direction: column;
+    gap: 0;
+  }
   .header-inner {
     padding-block: 0.75rem;
     gap: 1rem;

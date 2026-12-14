@@ -85,15 +85,23 @@ export default function Home() {
             <p>Choose a practice area to see how we can help.</p>
           </div>
           <ServiceCarousel
-            items={practiceAreas.map(({ slug, title, intro }) => ({
-              slug,
-              title,
-              intro,
-            }))}
+            items={practiceAreas
+              .filter(({ group }) => group === "practice")
+              .map(({ slug, title, intro }) => ({
+                slug,
+                title,
+                intro,
+              }))}
           />
           <p className="section-footnote">
-            <Link href="/services/#notary">Notary services and affidavits</Link>
-            {" · "}
+            {siteConfig.notary && (
+              <>
+                <Link href="/services/notary/">
+                  Notary services and affidavits
+                </Link>
+                {" · "}
+              </>
+            )}
             <Link href="/services/">Browse all services</Link>
           </p>
         </Container>
