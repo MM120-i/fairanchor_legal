@@ -1,7 +1,14 @@
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { services, practiceAreas, trafficServices } from "@/lib/services";
+
+import {
+  services,
+  practiceAreas,
+  trafficServices,
+  relatedTrafficTopics,
+} from "@/lib/services";
+
 import { ServiceList } from "@/components/service-list";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 
@@ -28,18 +35,19 @@ export async function generateMetadata({ params }: Props) {
   const service = await findService(params);
 
   return pageMetadata(
-    service.title,
-    service.description,
+    service.searchTitle ?? `${service.title} in Ontario`,
+    service.searchDescription,
     `/services/${service.slug}/`,
   );
 }
 
 export default async function Page({ params }: Props) {
   const service = await findService(params);
+  const related = relatedTrafficTopics(service.slug);
 
   return (
     <PageFrame
-      servicePage
+      service={service}
       eyebrow="Services"
       title={service.title}
       intro={service.intro}
@@ -109,6 +117,21 @@ export default async function Page({ params }: Props) {
               ))}
             </ul>
           </nav>
+          {related.length > 0 && (
+            <nav
+              className="service-sidebar"
+              aria-label="Related traffic topics"
+            >
+              <h2>Related traffic topics</h2>
+              <ul>
+                {related.map((topic) => (
+                  <li key={topic.slug}>
+                    <Link href={`/services/${topic.slug}/`}>{topic.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
           <h2>Have a date coming up?</h2>
           <p>
             Include the next deadline or appearance date in your brief inquiry.

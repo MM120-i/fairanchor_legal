@@ -25,18 +25,19 @@ export function pageMetadata(
       ? new URL(path, siteConfig.websiteUrl).href
       : undefined;
 
+  const brandedTitle = `${title} | FairAnchor`;
   return {
-    title,
+    title: brandedTitle,
     description,
     ...(url ? { alternates: { canonical: url } } : {}),
     openGraph: {
       type: "website",
       locale: "en_CA",
       siteName: siteConfig.displayName,
-      title: `${title} | ${siteConfig.displayName}`,
+      title: brandedTitle,
       description,
       ...(url ? { url } : {}),
     },
-    twitter: { card: "summary", title, description },
+    twitter: { card: "summary", title: brandedTitle, description },
   };
 }

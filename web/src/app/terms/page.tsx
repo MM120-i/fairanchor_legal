@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 
@@ -62,8 +63,12 @@ export default function Page() {
           <h2>Questions and updates</h2>
           <p>
             For questions, contact FairAnchor Paralegal &amp; Notary Services
-            through our Contact page. [Effective date pending.] These terms do
-            not exclude obligations or rights that cannot lawfully be excluded.
+            through our{" "}
+            <Link className="underline" href="/contact/">
+              Contact page
+            </Link>
+            . [Effective date pending.] These terms do not exclude obligations
+            or rights that cannot lawfully be excluded.
           </p>
         </section>
       </div>

@@ -2,13 +2,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ButtonLink, Container } from "@/components/ui";
 import { siteConfig } from "@/lib/site-config";
+import type { Service } from "@/lib/services";
+import { PageData } from "./business-data";
 
 type PageFrameProps = {
   eyebrow: string;
   title: string;
   intro: string;
   children: ReactNode;
-  servicePage?: boolean;
+  service?: Service;
 };
 
 export function PageFrame({
@@ -16,10 +18,13 @@ export function PageFrame({
   title,
   intro,
   children,
-  servicePage = false,
+  service,
 }: PageFrameProps) {
+  const label = service ? title : eyebrow;
+
   return (
     <>
+      {eyebrow !== "404" && <PageData label={label} service={service} />}
       <section className="page-hero">
         <Container>
           <nav className="breadcrumbs" aria-label="Breadcrumb">
@@ -27,12 +32,12 @@ export function PageFrame({
               <li>
                 <Link href="/">Home</Link>
               </li>
-              {servicePage && (
+              {service && (
                 <li>
                   <Link href="/services/">Services</Link>
                 </li>
               )}
-              <li aria-current="page">{servicePage ? title : eyebrow}</li>
+              <li aria-current="page">{label}</li>
             </ol>
           </nav>
           <h1>{title}</h1>

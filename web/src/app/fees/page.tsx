@@ -3,7 +3,7 @@ import { siteConfig } from "@/lib/site-config";
 import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
-  "Fees & consultations",
+  "Paralegal fees and free initial consultation",
   "Compare hourly and flat fees, see which expenses are separate and arrange a free 15-minute initial consultation.",
   "/fees/",
 );

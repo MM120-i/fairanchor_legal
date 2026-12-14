@@ -12,6 +12,8 @@ if (errors.length > 0) {
   throw new Error(errors.join("\n"));
 }
 
+const office = rawConfig.address;
+
 export const siteConfig = {
   isPublic: process.env.SITE_RELEASE === "public",
   displayName: rawConfig.firm_name,
@@ -30,7 +32,8 @@ export const siteConfig = {
       : null,
   phone: rawConfig.business_phone,
   phoneNumber: rawConfig.business_phone.replace(/[^+0-9]/g, ""),
-  address: rawConfig.address,
+  postalAddress: office,
+  address: `${office.streetAddress}, ${office.addressLocality}, ${office.addressRegion} ${office.postalCode}`,
   hours: rawConfig.hours,
   languages: rawConfig.languages.join(" and "),
   consultationMinutes: rawConfig.consultation_minutes,

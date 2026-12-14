@@ -6,8 +6,8 @@ import { trafficServices } from "@/lib/services";
 import { ServiceList } from "@/components/service-list";
 
 export const metadata = pageMetadata(
-  "Services",
-  "Explore traffic tickets, Small Claims Court and Landlord and Tenant Board services.",
+  "Paralegal & Notary Services in Toronto and the GTA",
+  "Explore FairAnchor’s traffic ticket, Small Claims Court, Landlord and Tenant Board and notary services in English and Bengali.",
   "/services/",
 );
 
@@ -15,13 +15,14 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="Services"
-      title="Our services"
+      title="Paralegal and notary services"
       intro="Choose a practice area to learn how FairAnchor may help and what to have ready for an initial discussion."
     >
       <DraftNotice />
+      <h2 className="service-list-heading">Practice areas</h2>
       <ServiceList />
       {siteConfig.notary && (
-        <section className="area-panel">
+        <section id="notary" className="area-panel">
           <h2>Notary services & affidavits</h2>
           <p>
             Syed Monzur Ali is a Notary Public and Commissioner for Taking

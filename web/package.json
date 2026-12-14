@@ -13,6 +13,8 @@
     "test:e2e": "playwright test",
     "preview": "python -m http.server 3000 --bind 127.0.0.1 --directory out",
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
+    "check:seo": "python ../scripts/check_seo.py",
+    "check:seo:public": "python ../scripts/simulate_public_seo.py",
     "check:publication": "node --experimental-strip-types scripts/check-publication.mjs"
   },
   "dependencies": {

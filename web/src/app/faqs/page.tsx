@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
-  "Frequently asked questions",
-  "Answers about FairAnchor’s services, fees and getting in touch.",
+  "Paralegal services and consultation FAQs",
+  "Find answers about the free initial consultation, English and Bengali services, fees, documents and contacting FairAnchor.",
   "/faqs/",
 );
 
@@ -27,7 +28,13 @@ const questions = [
   ],
   [
     "How are fees calculated?",
-    "We offer hourly billing or a flat fee agreed in advance. See Fees & consultations for rates and separate costs, including applicable taxes and expenses.",
+    <>
+      We offer hourly billing or a flat fee agreed in advance.{" "}
+      <Link href="/fees/" className="underline">
+        See rates, taxes and additional costs
+      </Link>
+      .
+    </>,
   ],
   [
     "Is the first consultation free?",
@@ -35,7 +42,13 @@ const questions = [
   ],
   [
     "Can I discuss my matter in Bengali?",
-    "Yes. All services are available in English and Bengali.",
+    <>
+      Yes. All services are available in English and Bengali.{" "}
+      <Link href="/contact/" className="underline">
+        Arrange a consultation in Bengali
+      </Link>
+      .
+    </>,
   ],
   [
     "Can I upload documents or book online?",
@@ -45,7 +58,7 @@ const questions = [
     "Does the contact form send my inquiry?",
     "Not yet. This development preview checks fictional entries in your browser only. It does not send or save inquiries. Call, text or email us directly using the Contact page.",
   ],
-];
+] as const;
 
 export default function Page() {
   return (

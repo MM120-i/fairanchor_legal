@@ -9,6 +9,8 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   return {
+    // A single wildcard includes Googlebot, Bingbot, OAI-SearchBot and
+    // PerplexityBot. Keep search access independent of any future bot overrides.
     rules: { userAgent: "*", allow: "/" },
     sitemap: `${siteConfig.websiteUrl}/sitemap.xml`,
   };

@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { StockPhoto } from "@/components/stock-photo";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
-  "How it works",
+  "Your first consultation and next steps",
   "Start with a free 15-minute consultation in person, by phone or online. There’s no obligation to proceed.",
   "/how-it-works/",
 );
@@ -12,7 +13,7 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="How it works"
-      title="How it works"
+      title="How your first consultation works"
       intro="Start with a free 15-minute consultation in person, by phone or online. There’s no obligation to proceed."
     >
       <DraftNotice />
@@ -40,7 +41,11 @@ export default function Page() {
             <p>
               If the matter can be accepted, the proposed work, fees, taxes,
               additional costs and responsibilities are explained before you
-              agree.
+              agree.{" "}
+              <Link className="underline" href="/fees/">
+                Compare hourly and flat fees
+              </Link>
+              .
             </p>
           </section>
           <section>

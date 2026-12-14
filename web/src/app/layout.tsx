@@ -12,10 +12,7 @@ import {
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: {
-    default: siteConfig.displayName,
-    template: `%s | ${siteConfig.displayName}`,
-  },
+  title: siteConfig.displayName,
   description:
     "Learn about FairAnchor’s services and how to contact the practice.",
   ...(siteConfig.isPublic && siteConfig.websiteUrl

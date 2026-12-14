@@ -4,7 +4,7 @@ import { ButtonLink } from "@/components/ui";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
-  "About FairAnchor",
+  "Syed Monzur Ali, MBA – Scarborough Paralegal",
   "Meet Syed Monzur Ali, MBA, a licensed paralegal and notary public serving Toronto and the GTA.",
   "/about/",
 );
@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="About us"
-      title="About FairAnchor"
+      title="About FairAnchor Paralegal & Notary Services"
       intro="Based in Scarborough, FairAnchor serves Toronto and the Greater Toronto Area (GTA)."
     >
       <DraftNotice />
@@ -31,7 +31,7 @@ export default function Page() {
             <p>[Approved photograph pending]</p>
           </div>
         </div>
-        <div className="profile-copy">
+        <div className="profile-copy" id="syed-monzur-ali">
           <p className="eyebrow">The person behind the practice</p>
           <h2>Syed Monzur Ali, MBA</h2>
           <p className="profile-designation">

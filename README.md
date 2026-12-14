@@ -73,6 +73,32 @@ website does not send, receive or store messages. No fabricated email is linked.
 Replace or remove every placeholder before launch. Review the final copy, fee scope and practitioner portrait. A mailbox provider still handles email
 and needs an appropriate privacy/retention decision.
 
+## SEO checks
+
+Run these from the repository root after installing frontend dependencies.
+Use Python 3.12 as in CI.
+
+```powershell
+npm.cmd --prefix web run build
+npm.cmd --prefix web run check:seo
+npm.cmd --prefix web run check:seo:public
+```
+
+The first audit reads the exported HTML, including links available without
+JavaScript. It checks titles, descriptions, headings, social metadata, local
+images, fragments, reachability and preview indexing restrictions.
+
+The second builds a temporary copy under `web/.cache` with a test origin and
+simulated approvals. It verifies public crawler access, sitemap coverage,
+canonical URLs and JSON-LD for the practice, practitioner, breadcrumbs and
+services. The fixture is discarded and never deployed. It intentionally tests
+rendering only and does not certify form delivery or publication readiness.
+The real configuration and preview output are untouched.
+
+Both checks run in the Frontend job. Public robots rules allow search crawlers
+through the wildcard group. At launch, verify that host headers and firewall
+rules also permit access. No search engine is contacted during the audits.
+
 ## Preview and publication
 
 Normal builds use preview mode: noindex metadata, blocked crawling, no advertised

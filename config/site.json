@@ -4,7 +4,13 @@
   "website_url": null,
   "business_phone": "+1 647-343-7382",
   "business_email": "info@fairanchor.ca",
-  "address": "3205 Danforth Avenue, Scarborough, Ontario M1L 1B8",
+  "address": {
+    "streetAddress": "3205 Danforth Avenue",
+    "addressLocality": "Scarborough",
+    "addressRegion": "Ontario",
+    "postalCode": "M1L 1B8",
+    "addressCountry": "CA"
+  },
   "hours": "Monday–Sunday, 9 am–5 pm, by appointment only",
   "consultation_fee": 0,
   "service_area": [

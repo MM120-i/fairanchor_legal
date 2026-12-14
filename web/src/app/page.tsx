@@ -8,7 +8,7 @@ import { StockPhoto } from "@/components/stock-photo";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
-  "Paralegal & notary services in Scarborough and the GTA",
+  "Scarborough Paralegal & Notary Services",
   "FairAnchor serves Toronto and the GTA in English and Bengali. Ask about traffic tickets, small claims, tenancy disputes and notary services.",
   "/",
 );
@@ -33,15 +33,13 @@ export default function Home() {
       <section className="home-hero">
         <Container className="hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow">Scarborough · Toronto & the GTA</p>
+            <p className="eyebrow">Serving Toronto &amp; the GTA</p>
             <h1>
-              Clear guidance.
-              <br />
-              <em>Practical next steps.</em>
+              Paralegal &amp; notary services <em>in Scarborough</em>
             </h1>
             <p className="lead">
-              Paralegal services for traffic tickets, small claims disputes, and
-              landlord and tenant matters. All services are available in{" "}
+              Get help with traffic tickets, small claims and landlord and
+              tenant disputes. All services are available in{" "}
               {siteConfig.languages}.
             </p>
             <div className="hero-actions">
@@ -94,8 +92,9 @@ export default function Home() {
             }))}
           />
           <p className="section-footnote">
-            Need a notary or a commissioner for affidavits?{" "}
-            <Link href="/contact/">Ask about an appointment.</Link>
+            <Link href="/services/#notary">Notary services and affidavits</Link>
+            {" · "}
+            <Link href="/services/">Browse all services</Link>
           </p>
         </Container>
       </section>

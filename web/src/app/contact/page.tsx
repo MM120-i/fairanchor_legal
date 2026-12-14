@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site-config";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
-  "Contact FairAnchor",
+  "Contact our Scarborough office",
   "Call, text or email FairAnchor in Scarborough. Appointments are available daily in English and Bengali.",
   "/contact/",
 );
@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="Contact"
-      title="Contact us"
+      title="Contact FairAnchor in Scarborough"
       intro="Arrange a free 15-minute initial consultation in person, by phone or virtually. All services are available in English and Bengali."
     >
       <div className="split contact-layout">

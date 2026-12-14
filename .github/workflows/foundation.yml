@@ -83,9 +83,17 @@ jobs:
       - name: Build website
         run: npm run build
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python for SEO and browser checks
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
+
+      - name: SEO — check preview metadata, internal links and crawler restrictions
+        run: npm run check:seo
+
+      - name: SEO — verify public canonicals, sitemap and structured data in isolation
+        run: npm run check:seo:public
+
       - name: Prepare browser integration tests
         run: |
           npx playwright install --with-deps chromium

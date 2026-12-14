@@ -2,8 +2,8 @@ import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
-  "Privacy",
-  "How this informational website works, email contact, and privacy details awaiting approval.",
+  "Website privacy notice",
+  "How FairAnchor handles website visits, form entries and contact by email or messaging app.",
   "/privacy/",
 );
 
@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="Privacy"
-      title="Your information deserves care."
+      title="Website privacy notice"
       intro="How this development preview handles information, and what still needs confirmation."
     >
       <DraftNotice />
