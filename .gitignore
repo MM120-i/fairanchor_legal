@@ -10,6 +10,7 @@ accounts.md
 # Dependencies and generated files
 node_modules/
 .next/
+.netlify/
 out/
 .venv/
 __pycache__/

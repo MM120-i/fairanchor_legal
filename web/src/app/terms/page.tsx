@@ -1,45 +1,74 @@
+import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
-export const metadata = {
-  title: "Website terms",
-  description: "Draft website terms awaiting practitioner review.",
-};
+
+export const metadata = pageMetadata(
+  "Website terms",
+  "General information about using this website and contacting the practice.",
+  "/terms/",
+);
+
 export default function Page() {
   return (
     <PageFrame
       eyebrow="Website terms"
-      title="Clear boundaries from the start."
-      intro="Draft website terms awaiting practitioner review."
+      title="Website terms"
+      intro="General information about using this website and contacting the practice."
     >
       <DraftNotice />
       <div className="prose-sections">
         <section>
-          <h2>Information, not individual advice</h2>
+          <h2>General information</h2>
           <p>
-            The pages provide general information about the proposed practice.
-            They do not assess your circumstances or recommend a legal strategy.
+            This website provides general information, not advice tailored to
+            your circumstances. Information and procedures may change. The
+            practitioner must assess the facts before giving advice for a
+            particular matter.
           </p>
         </section>
         <section>
-          <h2>No automatic engagement</h2>
+          <h2>Contact and representation</h2>
           <p>
-            Visiting this website or submitting a preliminary inquiry does not
-            create a paralegal-client relationship. Representation requires an
-            agreed engagement.
+            Reading this website, sending a message or receiving an automated
+            acknowledgment does not automatically create a paralegal–client
+            relationship. The practice must review and accept the matter under
+            agreed terms.
           </p>
         </section>
         <section>
-          <h2>No guarantees</h2>
+          <h2>Deadlines and outcomes</h2>
           <p>
-            No result, response time or case outcome is promised by this
-            preview.
+            Contacting FairAnchor does not pause a response deadline or court
+            appearance. No outcome, insurance effect or response time is
+            guaranteed.
           </p>
         </section>
         <section>
-          <h2>Policies awaiting confirmation</h2>
+          <h2>Using the website</h2>
           <p>
-            [Approved website operator details, terms contact, engagement
-            conditions and review date pending.] This preview is not an
-            operational legal-service intake channel.
+            Use the site lawfully. Do not interfere with its security or send
+            harmful material. Avoid sending confidential documents or
+            unnecessary personal information through a general inquiry form.
+          </p>
+        </section>
+        <section>
+          <h2>Content and external links</h2>
+          <p>
+            Original content and third-party materials remain subject to their
+            respective ownership and usage terms. External websites have their
+            own terms and privacy practices, and their information may change.
+          </p>
+        </section>
+        <section>
+          <h2>Questions and updates</h2>
+          <p>
+            For questions, contact FairAnchor Paralegal &amp; Notary Services
+            through our{" "}
+            <Link className="underline" href="/contact/">
+              Contact page
+            </Link>
+            . [Effective date pending.] These terms do not exclude obligations
+            or rights that cannot lawfully be excluded.
           </p>
         </section>
       </div>

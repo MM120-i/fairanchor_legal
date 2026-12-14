@@ -1,86 +1,475 @@
 import { test, expect } from "@playwright/test";
 import { services } from "../src/lib/services";
-const routes = [
-  "/",
-  "/about",
-  "/services",
-  "/how-it-works",
-  "/fees",
-  "/contact",
-  "/faqs",
-  "/privacy",
-  "/terms",
-  ...services.map((s) => `/services/${s.slug}`),
-];
-test("all pages render and stay unindexed", async ({ page }) => {
-  for (const route of routes) {
+import { sitePaths } from "../src/lib/seo";
+
+// Keep CI independent of the Google Maps network and consent screens.
+test.beforeEach(async ({ page }) => {
+  await page.route("https://www.google.com/maps/embed**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<p>Map fixture</p>" }),
+  );
+});
+
+test("the office map loads on scroll and has a direct directions link", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/about/");
+  const office = page.getByRole("region", { name: "Our Scarborough office" });
+  const frame = office.locator("iframe");
+  await expect(frame).toHaveCount(0);
+  await page.getByRole("link", { name: /Based in Scarborough/ }).click();
+  await expect(office).toBeInViewport();
+  await expect(frame).toHaveAttribute("title", /3205 Danforth Avenue/);
+
+  await expect(frame).toHaveAttribute(
+    "src",
+    /^https:\/\/www\.google\.com\/maps\/embed\?pb=.*3205%20Danforth%20Ave/,
+  );
+
+  await expect(
+    office.getByRole("link", { name: "Open in Google Maps" }),
+  ).toHaveAttribute("href", /query=3205%20Danforth%20Avenue/);
+
+  await expect(frame.contentFrame().getByText("Map fixture")).toBeVisible();
+
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+});
+
+test("all draft pages render with unique metadata", async ({ page }) => {
+  const titles = new Set<string>();
+
+  for (const route of sitePaths) {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveCount(1);
+    if (route.startsWith("/services/") && route !== "/services/") {
+      await expect(page.locator("main details summary").first()).toBeVisible();
+    }
+
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
       /noindex/,
     );
+
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /\S+/,
+    );
+
+    await expect(page.locator("form")).toHaveCount(
+      route == "/contact/" ? 1 : 0,
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(
+      page.locator('script[type="application/ld+json"]'),
+    ).toHaveCount(0);
+
+    titles.add(await page.title());
   }
+
+  expect(titles.size).toBe(sitePaths.length);
 });
+
 test("mobile layout and keyboard skip link", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
-  await page.keyboard.press("Tab");
-  await expect(
-    page.getByText("Skip to content", { exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("main")).toBeFocused();
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
+
   await page.screenshot({
     path: "test-results/home-mobile.png",
     fullPage: true,
   });
-});
-test("real browser submission reaches Python", async ({ page }) => {
-  await page.goto("/contact");
-  await page.getByRole("checkbox").check();
-  const received = page.waitForResponse("**/api/inquiry");
-  await page.getByRole("button", { name: "Send test inquiry" }).click();
-  const response = await received;
-  expect(response.status(), await response.text()).toBe(202);
-  await expect(page.getByRole("status")).toContainText("Test inquiry saved.");
+
+  await page.keyboard.press("Tab");
+
   await expect(
-    page.getByRole("button", { name: "Test inquiry saved", exact: true }),
-  ).toBeDisabled();
+    page.getByText("Skip to content", { exact: true }),
+  ).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  const links = navigation.getByRole("link");
+  await expect(links).toHaveCount(6);
+
+  for (const link of await links.all()) {
+    await expect(link).toBeVisible();
+    const bounds = await link.boundingBox();
+    expect(bounds?.height).toBeGreaterThanOrEqual(44);
+  }
+
+  for (const route of ["/", "/contact/", "/services/"]) {
+    await page.goto(route);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+  }
+
+  await page.screenshot({
+    path: "test-results/services-mobile.png",
+    fullPage: true,
+  });
 });
-test("uncertain response retries the same submission ID", async ({ page }) => {
-  let firstKey = "";
-  let calls = 0;
-  await page.route("**/api/inquiry", async (route) => {
-    calls++;
-    const key = route.request().headers()["idempotency-key"];
-    if (calls === 1) {
-      firstKey = key;
-      await route.fulfill({ status: 503, json: { error: "unavailable" } });
-    } else {
-      expect(key).toBe(firstKey);
-      await route.continue();
+
+test("pages fit narrow phones and tablets", async ({ page }) => {
+  for (const width of [320, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+
+    for (const route of [
+      "/",
+      "/about/",
+      "/services/",
+      "/contact/",
+      "/services/provincial-offences/",
+      "/services/notary/",
+      "/bengali/",
+      "/faqs/",
+    ]) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      if (route === "/bengali/" && width === 320) {
+        await page.screenshot({
+          path: "test-results/bengali-mobile.png",
+          fullPage: true,
+        });
+      }
+
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+        `${route} should fit at ${width}px`,
+      ).toBe(true);
+    }
+  }
+});
+
+test("Bengali services, contact links and notary FAQs work without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    await page.goto("http://127.0.0.1:3100/");
+    await page.locator("header a[lang=bn]").click();
+    await expect(page).toHaveURL(/\/bengali\/$/);
+    await expect(page.locator("h1:lang(bn)")).toContainText("বাংলায়");
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute(
+      "content",
+      "bn_CA",
+    );
+    const main = page.locator("main");
+    await expect(main.locator('a[href^="tel:"]')).toHaveAttribute(
+      "href",
+      "tel:+16473437382",
+    );
+    await expect(main.locator('a[href^="mailto:"]')).toHaveAttribute(
+      "href",
+      "mailto:info@fairanchor.ca",
+    );
+    for (const service of services.filter(({ group }) => group !== "traffic")) {
+      await expect(
+        main.locator(`a[href="/services/${service.slug}/"]`),
+      ).toBeVisible();
+    }
+    await main.locator('a[href="/services/notary/"]').click();
+    await expect(main.locator("h1")).toHaveText("Notary services & affidavits");
+    const question = main
+      .locator("details")
+      .filter({ hasText: "Do I need a notary or a commissioner?" });
+    await question.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(question.locator("p")).toBeVisible();
+    await expect(main).toContainText("by appointment only");
+  } finally {
+    await context.close();
+  }
+});
+
+test("browsing service cards does not download every service page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const background = new Set<string>();
+
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/services\/[^/]+\/.+\.txt$/.test(path)) {
+      background.add(path);
     }
   });
-  await page.goto("/contact");
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Send test inquiry" }).click();
-  await expect(page.getByRole("status")).toContainText(
-    "Receipt could not be confirmed",
+
+  await page.goto("/services/");
+  const cards = page.locator("main .service-card");
+  await expect(cards).toHaveCount(services.length);
+  await cards.last().scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  expect([...background]).toEqual([]);
+  await cards.first().click();
+  await expect(page).toHaveURL(/\/services\/provincial-offences\/$/);
+});
+
+test("the service directory, FAQs and inquiry options agree", async ({
+  page,
+}) => {
+  await page.goto("/services/#notary");
+  await expect(page.locator("main #notary")).toHaveAttribute(
+    "href",
+    "/services/notary/",
   );
-  await page.getByRole("button", { name: "Retry same inquiry" }).click();
-  await expect(page.getByRole("status")).toContainText("Test inquiry saved.");
+  await page.goto("/faqs/");
+  await page.getByText("Can I walk in to have a document notarized?").click();
+  await page
+    .getByRole("link", { name: "See how to prepare for a notary appointment" })
+    .click();
+  await expect(page).toHaveURL(/\/services\/notary\/$/);
+  await page.getByRole("link", { name: "More ways to contact us" }).click();
+  const options = page.getByLabel("Service", { exact: true }).locator("option");
+  await expect(options).toHaveText([
+    "Choose a service",
+    ...services.map(({ title }) => title),
+    "General inquiry / Not sure",
+  ]);
 });
-test("missing origin is rejected", async ({ request }) => {
-  const result = await request.post("/api/inquiry", { data: {} });
-  expect(result.status()).toBe(403);
+
+test("confirmed contact options are available alongside the preview form", async ({
+  page,
+}) => {
+  await page.goto("/contact/");
+  const main = page.locator("main");
+
+  for (const email of ["info@fairanchor.ca", "kemsali@outlook.com"]) {
+    await expect(main.getByRole("link", { name: email })).toHaveAttribute(
+      "href",
+      `mailto:${email}`,
+    );
+  }
+
+  await expect(
+    main.getByRole("link", { name: "+1 647-343-7382" }),
+  ).toHaveAttribute("href", "tel:+16473437382");
+
+  await expect(main.getByRole("link", { name: "Send a text" })).toHaveAttribute(
+    "href",
+    "sms:+16473437382",
+  );
+
+  await expect(main.locator('[lang="bn"]')).toContainText("আমরা বাংলা");
+  await expect(main).toContainText("Monday–Sunday");
+  await expect(page.getByRole("textbox")).toHaveCount(4);
+
+  await page.screenshot({
+    path: "test-results/contact-desktop.png",
+    fullPage: true,
+  });
 });
-test("unknown service returns 404", async ({ page }) => {
-  expect((await page.goto("/services/does-not-exist"))?.status()).toBe(404);
+
+test("draft discovery files do not advertise unapproved content", async ({
+  request,
+}) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain("Disallow: /");
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  expect(await sitemap.text()).not.toContain("<loc>");
+});
+
+test("content and navigation work without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+
+  try {
+    await page.goto("http://127.0.0.1:3100/services/");
+
+    await page
+      .locator("main")
+      .getByRole("link", { name: /Speeding tickets/ })
+      .click();
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Speeding tickets",
+    );
+
+    await page
+      .locator("main")
+      .getByRole("link", { name: "Contact FairAnchor", exact: true })
+      .click();
+
+    await expect(
+      page.getByRole("heading", { name: "Email FairAnchor" }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test("navigation identifies the current page and service section", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+
+  await expect(
+    navigation.getByRole("link", { name: "Home", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+
+  await navigation.getByRole("link", { name: "Services", exact: true }).click();
+  await expect(page).toHaveURL(/\/services\/$/);
+
+  await expect(
+    navigation.getByRole("link", { name: "Services", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+
+  await expect(
+    navigation.getByRole("link", { name: "Home", exact: true }),
+  ).not.toHaveAttribute("aria-current");
+
+  await page
+    .locator("main")
+    .getByRole("link", { name: /Speeding tickets/ })
+    .click();
+
+  await expect(
+    navigation.getByRole("link", { name: "Services", exact: true }),
+  ).toHaveAttribute("aria-current", "true");
+
+  const breadcrumbs = page.getByRole("navigation", {
+    name: "Breadcrumb",
+    exact: true,
+  });
+
+  await expect(
+    breadcrumbs.getByRole("link", { name: "Home", exact: true }),
+  ).toHaveAttribute("href", "/");
+
+  await expect(
+    breadcrumbs.getByRole("link", { name: "Services", exact: true }),
+  ).toHaveAttribute("href", /\/services\/?$/);
+
+  await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText(
+    "Speeding tickets",
+  );
+
+  await navigation
+    .getByRole("link", { name: "Contact us", exact: true })
+    .click();
+
+  await expect(
+    page.getByRole("heading", { name: "Email FairAnchor" }),
+  ).toBeVisible();
+});
+
+test("key pages stay readable on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
+  for (const [route, name] of [
+    ["/", "home"],
+    ["/about/", "about"],
+    ["/bengali/", "bengali"],
+    ["/services/notary/", "notary"],
+  ]) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+
+    await page.screenshot({
+      path: `test-results/${name}-desktop.png`,
+      fullPage: true,
+    });
+  }
+});
+
+test("no inquiry endpoint is exported and unknown services return 404", async ({
+  request,
+}) => {
+  expect((await request.get("/api/inquiry/")).status()).toBe(404);
+  expect((await request.get("/services/does-not-exist/")).status()).toBe(404);
+});
+
+test("contact preview validates entries and never transmits them", async ({
+  page,
+}) => {
+  const submissions: string[] = [];
+
+  page.on("request", (request) => {
+    if (request.method() === "POST") {
+      submissions.push(request.url());
+    }
+  });
+
+  await page.goto("/contact/");
+  await page.getByRole("button", { name: "Check inquiry (preview)" }).click();
+  await expect(page.getByRole("status")).toBeFocused();
+  await expect(page.getByRole("status")).toContainText("Select a service.");
+
+  await expect(page.getByLabel("Name", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+
+  await page.getByLabel("Name", { exact: true }).fill("Fictional Example");
+
+  await page
+    .getByLabel("Email", { exact: true })
+    .fill("fictional@example.invalid");
+
+  await page
+    .getByLabel("Service", { exact: true })
+    .selectOption("speeding-tickets");
+
+  await page
+    .getByLabel("Subject / topic", { exact: true })
+    .fill("Fictional development test");
+
+  await page
+    .getByLabel("Your inquiry", { exact: true })
+    .fill("This is a fictional inquiry to test the development form.");
+
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Check inquiry (preview)" }).click();
+
+  await expect(page.getByRole("status")).toContainText(
+    "Validation passed. Nothing has been sent.",
+  );
+
+  expect(submissions).toEqual([]);
+  expect(page.url()).not.toContain("fictional");
+
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
+});
+
+test("contact preview cannot submit without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+
+  try {
+    const page = await context.newPage();
+    await page.goto("http://127.0.0.1:3100/contact/");
+
+    await expect(
+      page.getByRole("button", { name: "Check inquiry (preview)" }),
+    ).toBeDisabled();
+
+    await expect(
+      page.getByText("JavaScript is needed to test this preview form.", {
+        exact: false,
+      }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+  }
 });

@@ -1,95 +1,151 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui";
-const navigation = [
-  ["/services", "Services"],
-  ["/about", "About"],
-  ["/how-it-works", "How it works"],
-  ["/fees", "Fees"],
-  ["/faqs", "FAQs"],
+import { OfficeMap } from "./office-map";
+import { SiteNavigation } from "@/components/site-navigation";
+import { siteConfig } from "@/lib/site-config";
+
+const footerLinks = [
+  ["/", "Home"],
+  ["/services/", "Services"],
+  ["/about/", "About us"],
+  ["/how-it-works/", "How it works"],
+  ["/fees/", "Fees & consultations"],
+  ["/faqs/", "Frequently asked questions"],
 ];
-export function DevelopmentBanner() {
+
+function SiteLogo({ eager = false }: { eager?: boolean }) {
   return (
-    <div className="preview-banner">
-      <Container>
-        PREVIEW · Draft content and placeholders · Test inquiries only
-      </Container>
-    </div>
+    <Link
+      href="/"
+      prefetch={false}
+      className="wordmark"
+      aria-label="FairAnchor home"
+    >
+      {siteConfig.logo ? (
+        <Image
+          src={siteConfig.logo}
+          alt={siteConfig.displayName}
+          width={768}
+          height={768}
+          loading={eager ? "eager" : "lazy"}
+        />
+      ) : (
+        "FairAnchor Paralegal Services"
+      )}
+    </Link>
   );
 }
+
 export function SiteHeader() {
   return (
     <header className="site-header">
+      <div className="utility-bar">
+        <Container>
+          <p>
+            {siteConfig.isPublic
+              ? "Scarborough, Ontario · By appointment only"
+              : "Website preview · The inquiry form does not send messages"}
+          </p>
+          <a href={`tel:${siteConfig.phoneNumber}`}>{siteConfig.phone}</a>
+          <Link href="/bengali/" prefetch={false} lang="bn">
+            বাংলায় সেবা
+          </Link>
+        </Container>
+      </div>
       <Container className="header-inner">
-        <Link href="/" className="wordmark" aria-label="FairAnchor home">
-          Fair<span>Anchor</span>
-          <small>Clarity. Care. Direction.</small>
-        </Link>
-        <nav aria-label="Main navigation">
-          <ul>
-            {navigation.map(([href, label]) => (
-              <li key={href}>
-                <Link href={href}>{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <Link className="button button-primary" href="/contact">
-          Get in touch <span aria-hidden="true">↗</span>
+        <SiteLogo eager />
+        <SiteNavigation />
+        <Link className="button consultation-link" href="/contact/">
+          Free consultation <span aria-hidden="true">→</span>
         </Link>
       </Container>
     </header>
   );
 }
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <Container>
+        <section
+          className="office-row"
+          aria-labelledby="office-title"
+          id="location"
+        >
+          <div>
+            <p className="eyebrow">Visit FairAnchor</p>
+            <h2 id="office-title">Our Scarborough office</h2>
+            <address>{siteConfig.address}</address>
+            <p>{siteConfig.hours}.</p>
+            <a className="text-link" href={siteConfig.mapUrl}>
+              Open in Google Maps <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <OfficeMap />
+        </section>
         <div className="footer-grid">
           <div>
-            <Link href="/" className="wordmark">
-              Fair<span>Anchor</span>
+            <SiteLogo />
+            <p>Serving Toronto and the GTA in {siteConfig.languages}.</p>
+            <Link
+              href="/bengali/"
+              prefetch={false}
+              className="text-link"
+              lang="bn"
+            >
+              বাংলায় সেবা ও যোগাযোগ
             </Link>
-            <p>
-              Clear advice. Careful preparation.
-              <br />
-              Professional advocacy.
-            </p>
-            <p className="text-sm">
-              Scarborough / Toronto · Proposed service area
-            </p>
           </div>
-          <div>
-            <h2 className="text-xl">Explore</h2>
+          <nav aria-label="Footer navigation">
+            <h2>Useful links</h2>
             <ul>
-              {navigation.map(([href, label]) => (
+              {footerLinks.map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href}>{label}</Link>
+                  <Link href={href} prefetch={false}>
+                    {label}
+                  </Link>
                 </li>
               ))}
+              {siteConfig.notary && (
+                <li>
+                  <Link href="/services/notary/" prefetch={false}>
+                    Notary services &amp; affidavits
+                  </Link>
+                </li>
+              )}
             </ul>
-          </div>
+          </nav>
           <div>
-            <h2 className="text-xl">Contact</h2>
+            <h2>Contact the practice</h2>
             <p>
-              [Business phone pending]
+              <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
+                {siteConfig.phone}
+              </a>
               <br />
-              [Business email pending]
-              <br />
-              [Office and hours pending]
+              {siteConfig.email && (
+                <a className="underline" href={`mailto:${siteConfig.email}`}>
+                  {siteConfig.email}
+                </a>
+              )}
             </p>
-            <Link href="/contact" className="text-link">
-              Contact information →
+            <Link href="/contact/" className="text-link">
+              All contact information <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
         <div className="footer-bottom">
           <p>
-            General information only. No outcome is guaranteed. Submitting a
-            form does not establish a client relationship.
+            General information only. Sending an email does not establish a
+            client relationship. No outcome is guaranteed.
           </p>
           <div>
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
+            <Link href="/privacy/" prefetch={false}>
+              Privacy
+            </Link>
+            <Link href="/terms/" prefetch={false}>
+              Terms
+            </Link>
           </div>
         </div>
       </Container>

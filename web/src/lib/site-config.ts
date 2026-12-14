@@ -1,23 +1,48 @@
 import rawConfig from "../../../config/site.json";
 
-type SiteConfig = {
-  dummyData: boolean;
-  displayName: string;
-  serviceArea: readonly string[];
-};
+import {
+  isBusinessEmail,
+  publicOrigin,
+  validatePublication,
+} from "./publication";
 
-if (typeof rawConfig.dummy_data !== "boolean")
-  throw new Error("Site config requires a boolean dummy_data value.");
+const errors = validatePublication(rawConfig, process.env.SITE_RELEASE);
 
-if (
-  !Array.isArray(rawConfig.service_area) ||
-  !rawConfig.service_area.every((area) => typeof area === "string")
-) {
-  throw new Error("Site config requires a list of service areas");
+if (errors.length > 0) {
+  throw new Error(errors.join("\n"));
 }
 
-export const siteConfig: SiteConfig = {
-  dummyData: rawConfig.dummy_data,
-  displayName: "FairAnchor",
+const office = rawConfig.address;
+const address = `${office.streetAddress}, ${office.addressLocality}, ${office.addressRegion} ${office.postalCode}`;
+const notary = rawConfig.notary_enabled && rawConfig.notary_verified;
+
+export const siteConfig = {
+  isPublic: process.env.SITE_RELEASE === "public",
+  displayName: rawConfig.firm_name,
   serviceArea: rawConfig.service_area,
+  websiteUrl: publicOrigin(rawConfig.website_url),
+  // A draft address must not become a working link by accident.
+  email:
+    rawConfig.approvals.business_details &&
+    isBusinessEmail(rawConfig.business_email)
+      ? rawConfig.business_email
+      : null,
+  alternateEmail:
+    rawConfig.approvals.business_details &&
+    isBusinessEmail(rawConfig.alternate_email)
+      ? rawConfig.alternate_email
+      : null,
+  phone: rawConfig.business_phone,
+  phoneNumber: rawConfig.business_phone.replace(/[^+0-9]/g, ""),
+  postalAddress: office,
+  address,
+  mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
+  hours: rawConfig.hours,
+  languages: rawConfig.languages.join(" and "),
+  languageNames: rawConfig.languages,
+  consultationMinutes: rawConfig.consultation_minutes,
+  consultation: `Free ${rawConfig.consultation_minutes}-minute initial consultation`,
+  hourlyRate: `C$${rawConfig.fees.hourly_cad}`,
+  notary,
+  logo: notary ? "/images/fairanchor-logo.webp" : null,
 };

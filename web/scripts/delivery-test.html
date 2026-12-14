@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FairAnchor delivery test</title>
+  </head>
+  <body>
+    <main>
+      <h1>FairAnchor delivery test</h1>
+      <p>
+        This sends one fictional inquiry to Netlify Forms. If configured, Resend
+        will send a test alert to the practice. Check both dashboards and the
+        inbox to confirm delivery. Use once per deployment.
+      </p>
+      <form
+        name="fairanchor-test"
+        method="post"
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+      >
+        <p hidden>
+          <label>Leave empty <input name="bot-field" /></label>
+        </p>
+        <input type="hidden" name="test_id" value="TEST_UUID" />
+        <input type="hidden" name="name" value="Fictional Test" />
+        <input type="hidden" name="email" value="test@example.com" />
+        <input type="hidden" name="service" value="general" />
+        <input type="hidden" name="subject" value="Delivery check" />
+        <input
+          type="hidden"
+          name="message"
+          value="Fictional delivery test only."
+        />
+        <input type="hidden" name="consent" value="test-only" />
+        <button type="submit">Send fictional test</button>
+      </form>
+    </main>
+  </body>
+</html>

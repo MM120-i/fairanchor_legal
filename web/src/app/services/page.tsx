@@ -1,32 +1,40 @@
 import Link from "next/link";
-import { services } from "@/lib/services";
+import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
-export const metadata = {
-  title: "Services",
-  description:
-    "Explore FairAnchor’s proposed traffic and provincial offences practice areas.",
-};
+import { trafficServices } from "@/lib/services";
+import { ServiceList } from "@/components/service-list";
+
+export const metadata = pageMetadata(
+  "Paralegal & Notary Services in Toronto and the GTA",
+  "Explore FairAnchor’s traffic ticket, Small Claims Court, Landlord and Tenant Board and notary services in English and Bengali.",
+  "/services/",
+);
+
 export default function Page() {
   return (
     <PageFrame
       eyebrow="Services"
-      title="Focused support. Thoughtful preparation."
-      intro="Traffic and provincial offences are the proposed focus of the practice. Individual suitability is reviewed before an engagement."
+      banner="contracts"
+      title="Paralegal and notary services"
+      intro="FairAnchor serves Toronto and the GTA from Scarborough. Choose a service to see what we can help with and what to have ready when you call."
     >
       <DraftNotice />
-      <div className="service-grid">
-        {services.map((s) => (
-          <Link
-            className="service-card"
-            href={`/services/${s.slug}`}
-            key={s.slug}
-          >
-            <h2 className="text-2xl">{s.title}</h2>
-            <p>{s.description}</p>
-            <span aria-hidden="true">Explore →</span>
-          </Link>
-        ))}
-      </div>
+      <h2 className="service-list-heading">Practice areas</h2>
+      <ServiceList />
+      <p className="section-footnote">
+        Prefer Bengali?{" "}
+        <Link href="/bengali/" lang="bn">
+          বাংলায় আমাদের সেবাগুলো দেখুন
+        </Link>
+      </p>
+      <h2 className="service-list-heading mt-10">
+        Traffic tickets & provincial offences
+      </h2>
+      <p>
+        Find your traffic topic below. The practice reviews scope and
+        suitability before accepting a matter.
+      </p>
+      <ServiceList items={trafficServices} />
       <ContactCTA />
     </PageFrame>
   );

@@ -1,143 +1,136 @@
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import { ButtonLink, Container } from "@/components/ui";
 import { ContactCTA } from "@/components/page-frame";
-import { services } from "@/lib/services";
-export const metadata = {
-  title: "Paralegal services in Scarborough & Toronto",
-  description:
-    "FairAnchor: a thoughtful approach to traffic and provincial offences matters. Preview awaiting approval.",
-};
+import { ServiceCarousel } from "@/components/service-carousel";
+import { WebsiteData } from "@/components/business-data";
+import { Highlights } from "@/components/highlights";
+import { practiceAreas } from "@/lib/services";
+import { StockPhoto } from "@/components/stock-photo";
+import { siteConfig } from "@/lib/site-config";
+
+export const metadata = pageMetadata(
+  "Scarborough Paralegal & Notary Services",
+  "FairAnchor serves Toronto and the GTA in English and Bengali. Ask about traffic tickets, small claims, tenancy disputes and notary services.",
+  "/",
+);
+
 export default function Home() {
   return (
     <>
-      <section className="home-hero">
-        <Container className="hero-grid">
-          <div>
-            <p className="eyebrow">
-              Scarborough & Toronto / Paralegal services
-            </p>
+      <WebsiteData />
+      <section className="home-hero photo-hero">
+        <StockPhoto photo="handshake" banner eager />
+        <Container>
+          <div className="hero-copy">
+            <p className="eyebrow">Serving Toronto &amp; the GTA</p>
             <h1>
-              A steady hand.
-              <br />
-              <em>A clearer path.</em>
+              Paralegal &amp; notary services <em>in Scarborough</em>
             </h1>
             <p className="lead">
-              Legal questions can feel overwhelming. FairAnchor is being built
-              around a simple principle: we talk to you, not at you.
+              Get help with traffic tickets, small claims and landlord and
+              tenant disputes. All services are available in{" "}
+              {siteConfig.languages}.
             </p>
-            <div className="flex flex-wrap gap-3 mt-8">
-              <ButtonLink href="/contact">Request a consultation ↗</ButtonLink>
-              <ButtonLink href="/services" variant="secondary">
-                Explore our services
+            <div className="hero-actions">
+              <ButtonLink href="#services">
+                Find your service <span aria-hidden="true">↓</span>
+              </ButtonLink>
+              <ButtonLink href="/contact/" variant="secondary">
+                Free consultation
               </ButtonLink>
             </div>
-            <p className="text-sm text-muted mt-5">
-              Draft website · Not currently accepting real inquiries
-            </p>
           </div>
-          <aside className="hero-note">
-            <span className="editorial-number" aria-hidden="true">
-              FA.
-            </span>
-            <div>
-              <p className="eyebrow">The FairAnchor approach</p>
-              <h2>
-                Listen carefully.
-                <br />
-                Prepare thoughtfully.
-                <br />
-                Communicate clearly.
-              </h2>
-              <p>From the first question to the next step, clarity matters.</p>
-            </div>
-            <span className="gold-rule" />
-          </aside>
         </Container>
       </section>
-      <section className="trust-strip">
-        <Container>
-          <span>Personal attention</span>
-          <span>Clear communication</span>
-          <span>Considered preparation</span>
-        </Container>
-      </section>
-      <section className="section">
+      <Highlights page="home" />
+      <section
+        className="section services-section"
+        id="services"
+        aria-labelledby="services-title"
+      >
         <Container>
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Areas of focus</p>
-              <h2>
-                Help begins with understanding
-                <br />
-                your situation.
-              </h2>
+              <p className="eyebrow">Our services</p>
+              <h2 id="services-title">Find the service you need.</h2>
             </div>
-            <p>
-              Explore the proposed practice areas below. Every inquiry is
-              reviewed for scope before representation is discussed.
-            </p>
+            <p>Choose a practice area to see how we can help.</p>
           </div>
-          <div className="service-grid">
-            {services.map((s, i) => (
-              <Link
-                className="service-card"
-                key={s.slug}
-                href={`/services/${s.slug}`}
-              >
-                <span className="eyebrow">0{i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.intro}</p>
-                <span className="card-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </Link>
-            ))}
-          </div>
+          <ServiceCarousel
+            items={practiceAreas
+              .filter(({ group }) => group === "practice")
+              .map(({ slug, title, intro }) => ({
+                slug,
+                title,
+                intro,
+              }))}
+          />
+          <p className="section-footnote">
+            {siteConfig.notary && (
+              <>
+                <Link href="/services/notary/">
+                  Notary services and affidavits
+                </Link>
+                {" · "}
+              </>
+            )}
+            <Link href="/services/">Browse all services</Link>
+          </p>
         </Container>
       </section>
-      <section className="section bg-white border-y border-line">
-        <Container className="split">
+      <section className="section about-band">
+        <Container className="about-preview">
+          <StockPhoto photo="meeting" />
           <div>
-            <p className="eyebrow">A practice built around people</p>
-            <h2>
-              You deserve to understand
-              <br />
-              what comes next.
-            </h2>
-          </div>
-          <div>
+            <p className="eyebrow">About FairAnchor</p>
+            <h2>Meet Syed Monzur Ali, MBA</h2>
             <p className="lead">
-              A question should be met with a clear explanation. Our proposed
-              approach puts listening, preparation and straightforward
-              communication first.
+              Syed is a licensed paralegal
+              {siteConfig.notary && " and notary public"} serving Toronto and
+              the Greater Toronto Area from Scarborough.
             </p>
-            <Link className="text-link" href="/about">
-              Meet FairAnchor →
+            <p>
+              Meet by phone, online or by appointment at our{" "}
+              <Link className="underline" href="/contact/#office">
+                Danforth Avenue office
+              </Link>
+              . Consultations are available in {siteConfig.languages}.
+            </p>
+            <Link className="text-link" href="/about/">
+              About the practice <span aria-hidden="true">→</span>
             </Link>
           </div>
         </Container>
       </section>
       <section className="section">
         <Container>
-          <p className="eyebrow">How it works</p>
-          <h2 className="mt-4">One step at a time.</h2>
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Getting started</p>
+              <h2>What happens next?</h2>
+            </div>
+            <Link className="text-link" href="/how-it-works/">
+              Read the full process <span aria-hidden="true">→</span>
+            </Link>
+          </div>
           <ol className="steps">
             {[
               [
-                "Tell us the basics",
-                "A short preliminary inquiry starts the conversation.",
+                "Get in touch",
+                "Share the type of matter and any upcoming date. Keep sensitive details out of your first message.",
               ],
               [
-                "A personal review",
-                "Scope and conflicts are reviewed before moving forward.",
+                "Discuss your situation",
+                "The practitioner reviews whether the matter is suitable.",
               ],
               [
                 "Agree on the next step",
-                "Services and fees are discussed before any engagement.",
+                "Scope and fees are discussed before any engagement.",
               ],
-            ].map(([title, body], i) => (
+            ].map(([title, body], index) => (
               <li key={title}>
-                <span>0{i + 1}</span>
+                <span>{index + 1}</span>
                 <h3>{title}</h3>
                 <p>{body}</p>
               </li>

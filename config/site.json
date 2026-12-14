@@ -1,30 +1,39 @@
 {
-  "dummy_data": true,
+  "content_status": "draft",
   "firm_name": "FairAnchor Paralegal & Notary Services",
   "website_url": null,
-  "business_phone": null,
-  "business_email": null,
-  "address": null,
-  "hours": null,
-  "consultation_fee": null,
+  "business_phone": "+1 647-343-7382",
+  "business_email": "info@fairanchor.ca",
+  "address": {
+    "streetAddress": "3205 Danforth Avenue",
+    "addressLocality": "Scarborough",
+    "addressRegion": "Ontario",
+    "postalCode": "M1L 1B8",
+    "addressCountry": "CA"
+  },
+  "hours": "Monday–Sunday, 9 am–5 pm, by appointment only",
+  "consultation_fee": 0,
   "service_area": [
     "Scarborough",
-    "Toronto"
+    "Toronto",
+    "Greater Toronto Area"
   ],
   "languages": [
     "English",
     "Bengali"
   ],
-  "notary_enabled": false,
-  "notary_verified": false,
-  "fees": [],
+  "notary_enabled": true,
+  "notary_verified": true,
+  "fees": {
+    "hourly_cad": 100,
+    "flat_fee": true
+  },
   "approvals": {
-    "business_details": false,
+    "business_details": true,
     "content": false,
     "privacy": false,
-    "accounts": false,
-    "vendors": false,
-    "recovery": false,
     "deployment": false
-  }
+  },
+  "alternate_email": "kemsali@outlook.com",
+  "consultation_minutes": 15
 }

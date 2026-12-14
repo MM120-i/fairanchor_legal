@@ -4,15 +4,23 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && node scripts/check-export.mjs",
+    "build:netlify": "npm run build && node scripts/prepare-netlify.mjs",
+    "start": "python -m http.server 3000 --bind 127.0.0.1 --directory out",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write src tests playwright.config.ts next.config.ts",
-    "format:check": "prettier --check src tests playwright.config.ts next.config.ts",
-    "test:e2e": "playwright test"
+    "format": "prettier --write src tests scripts netlify playwright.config.ts next.config.ts",
+    "format:check": "prettier --check src tests scripts netlify playwright.config.ts next.config.ts",
+    "test:e2e": "playwright test",
+    "preview": "python -m http.server 3000 --bind 127.0.0.1 --directory out",
+    "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
+    "check:seo": "python ../scripts/check_seo.py",
+    "check:seo:public": "python ../scripts/simulate_public_seo.py",
+    "check:launch": "npm run build && node --experimental-strip-types scripts/check-export.mjs --preflight",
+    "check:publication": "node --experimental-strip-types scripts/check-publication.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-bengali": "^5.3.1",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

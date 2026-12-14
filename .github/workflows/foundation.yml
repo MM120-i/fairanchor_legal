@@ -1,4 +1,4 @@
-name: Foundation checks
+name: Static website checks
 
 on:
   push:
@@ -37,10 +37,7 @@ jobs:
       - name: Check Python syntax
         run: python -m compileall -q scripts tests
 
-      - name: Validate development configuration
-        run: python scripts/check_foundation.py
-
-      - name: Test production safeguards
+      - name: Test repository safeguards
         run: python -m unittest discover -s tests -v
 
       - name: Verify source restore
@@ -49,7 +46,8 @@ jobs:
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Allow time for slow Ubuntu mirrors during Playwright setup.
+    timeout-minutes: 20
 
     defaults:
       run:
@@ -74,71 +72,34 @@ jobs:
       - name: Check lint rules
         run: npm run lint
 
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Test publication safeguards
+        run: npm test
+
       - name: Check TypeScript
         run: npm run typecheck
 
-      - name: Build website
-        run: npm run build
+      - name: Build Netlify preview with static security headers
+        run: npm run build:netlify
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python for SEO and browser checks
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: Prepare browser integration tests
-        run: |
-          python -m pip install uv==0.11.29
-          uv sync --project ../api --locked --python 3.12
-          npx playwright install --with-deps chromium
-      - name: Test website and Python integration
+          python-version: "3.12"
+
+      - name: SEO — check preview metadata, internal links and crawler restrictions
+        run: npm run check:seo
+
+      - name: SEO — verify public canonicals, sitemap and structured data in isolation
+        run: npm run check:seo:public
+
+      - name: Install Chromium system dependencies
+        run: npx playwright install-deps chromium
+
+      - name: Install headless Chromium for Playwright
+        run: npx playwright install --only-shell chromium
+
+      - name: Test exported static website
         run: python ../scripts/test_website.py
-
-  api:
-    name: API (${{ matrix.database }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        database: [sqlite, postgres]
-
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: fairanchor_test
-          POSTGRES_PASSWORD: local-ci-only
-          POSTGRES_DB: fairanchor_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U fairanchor_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-
-    defaults:
-      run:
-        working-directory: api
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install locked Python tooling
-        run: python -m pip install uv==0.11.29
-      - name: Install backend dependencies
-        run: uv sync --locked --python 3.12
-      - name: Check Python code
-        run: |
-          uv run --locked ruff check .
-          uv run --locked ruff format --check .
-      - name: Test SQLite reliability and restore
-        if: matrix.database == 'sqlite'
-        run: uv run --locked pytest -q
-      - name: Test PostgreSQL persistence and concurrency
-        if: matrix.database == 'postgres'
-        env:
-          TEST_DATABASE_URL: postgresql+psycopg://fairanchor_test:local-ci-only@localhost:5432/fairanchor_test
-        run: uv run --locked pytest -q
