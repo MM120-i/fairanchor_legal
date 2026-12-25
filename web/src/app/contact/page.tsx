@@ -22,7 +22,17 @@ export default function Page() {
     >
       <div className="split contact-layout">
         <aside className="side-note">
-          <h2>Call or text</h2>
+          <h2>Before you send a message</h2>
+          <p>
+            Share only your contact details, the general topic and any upcoming
+            deadline. Keep confidential details and attachments out of email,
+            texts and messaging apps. Call first to ask how to share documents
+            securely.
+          </p>
+          <Link href="/disclaimer/" className="text-link">
+            Read the legal disclaimer
+          </Link>
+          <h2 className="mt-6">Call or text</h2>
           <p>
             <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
               {siteConfig.phone}
@@ -74,12 +84,11 @@ export default function Page() {
             </Link>
           </p>
           <p>
-            Keep your message brief. Leave out identification numbers,
-            confidential documents and detailed evidence. Contacting us does not
-            confirm representation or extend a deadline.
+            Contacting us does not confirm representation or extend a deadline.
           </p>
         </aside>
         <ContactForm
+          mode={siteConfig.contactMode}
           serviceOptions={[
             ...services.map(({ slug, title }) => ({
               value: slug,

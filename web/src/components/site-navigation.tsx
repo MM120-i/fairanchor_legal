@@ -2,6 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+export function LanguageSwitch({ className }: { className?: string }) {
+  const path = usePathname().replace(/\/?$/, "/");
+  const bengali = path === "/bengali/";
+  // The shared layout stays mounted during navigation. Direct visits to
+  // the Bengali overview can always return to the English home page.
+  const [englishPage, setEnglishPage] = useState("/");
+  if (!bengali && path !== englishPage && /^\/(?:[a-z0-9-]+\/)*$/.test(path)) {
+    setEnglishPage(path);
+  }
+
+  const language = bengali ? "en" : "bn";
+  return (
+    <Link
+      href={bengali ? englishPage : "/bengali/"}
+      prefetch={false}
+      className={className}
+      lang={language}
+      hrefLang={language}
+    >
+      <span aria-hidden="true">⇄</span> {bengali ? "English" : "বাংলা"}
+    </Link>
+  );
+}
 
 const navigation = [
   { href: "/", label: "Home" },

@@ -3,6 +3,7 @@
   command = "npm run build:netlify"
   publish = "out"
   functions = "netlify/functions"
+  edge_functions = "netlify/edge-functions"
 
 [build.environment]
   NODE_VERSION = "24"
@@ -11,8 +12,8 @@
 
 [context.deploy-preview.environment]
   SITE_RELEASE = "preview"
-  NETLIFY_FORM_TEST = "false"
+  CONTACT_MODE = "off"
 
 [context.branch-deploy.environment]
   SITE_RELEASE = "preview"
-  NETLIFY_FORM_TEST = "false"
+  CONTACT_MODE = "off"

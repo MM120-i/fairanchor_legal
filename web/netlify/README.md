@@ -15,41 +15,58 @@
    response for noindex and Content-Security-Policy. Check the browser console
    for blocked resources, including any host-injected scripts.
 
-## Optional fictional delivery test
+## Test delivery privately
 
-Check access first. The build knows the deploy context but cannot check
-dashboard visibility. The test registers a real Netlify form.
+The old test page is retired. Remove NETLIFY_FORM_TEST and RESEND_TEST_ALERTS.
+Leave SITE_RELEASE at preview. The production context is the main Netlify
+deployment, even when private.
 
-1. Enable [form detection](https://docs.netlify.com/manage/forms/setup/).
-   Set `NETLIFY_FORM_TEST=true` for production builds only.
-2. For alerts, verify `notify.fairanchor.ca` as a
+1. Enable [Netlify form detection](https://docs.netlify.com/manage/forms/setup/).
+   Leave built-in submission emails and webhooks off to keep details out of alerts.
+2. Check that info@fairanchor.ca receives mail. Verify notify.fairanchor.ca as a
    [Resend sending subdomain](https://resend.com/docs/dashboard/domains/introduction).
-   Add the requested records at your current DNS provider. Preserve existing
-   mailbox records. Verify `info@fairanchor.ca` receives mail. Create a
-   sending-only key restricted to the verified subdomain.
-3. In Netlify's environment settings add `RESEND_API_KEY` as a secret and
-   `RESEND_TEST_ALERTS=true` for production functions. Use the narrowest
-   available scope and allow only trusted deploys to access secrets. Never use
-   NEXT_PUBLIC_, Git, logs or chat for the key. Skip steps 2 and 3 for Forms alone.
-4. Redeploy. Confirm `fairanchor-test` appears under Forms and the
-   `test-alert` function deployed. Open `/delivery-test.html` on the private
-   primary URL and click once. Check verified and spam submissions, Resend's
-   delivery status and the mailbox separately. The fixed alert comes from
-   `alerts@notify.fairanchor.ca`. Repeating the same test on the same build
-   reuses its Resend idempotency key.
-5. Unset both test flags and remove or revoke the test key. Redeploy. Verify
-   the test page is gone. Delete the test submission and form from Netlify.
-   Keep old deploys private.
+   Add the records Resend supplies at your DNS provider. Preserve your existing
+   mailbox records. Create a sending-only key for that subdomain.
+3. In Netlify's production environment set CONTACT_MODE to test for builds and
+   functions, including edge functions. Set RESEND_API_KEY as a secret for
+   functions only where scopes are available. Keep it out of Git, public
+   variables, logs and chat. Restrict production deployments to trusted code.
+4. Deploy the reviewed changes. Confirm fairanchor-test appears in Forms,
+   inquiry-alert in Functions and contact and guard-forms in Edge Functions.
+   Check that the deploy log accepts the rate limit rule.
+5. On the signed-in primary site open /contact/. Check that the fictional
+   fields are locked, choose a service, acknowledge the notice and click
+   Send fictional test once. Check Forms including spam. Only verified
+   submissions trigger the alert. Check Resend delivery and the inbox
+   separately. Confirm the alert from alerts@notify.fairanchor.ca contains
+   no inquiry details.
+6. Delete test submissions and return CONTACT_MODE to off. Redeploy to
+   restore local validation. Keep the project private.
 
 ## Before public launch
 
-Run `npm run check:launch` in web. Resolve all pending copy and approvals,
-hide or replace the portrait placeholder and confirm the final HTTPS origin.
-Only change the production release setting once the checks are addressed.
-Keep other contexts in preview and confirm the live privacy settings separately.
+- Assign an authorized reviewer to check Forms regularly, including spam.
+  Confirm your dad has the required access. Agree on data handling, retention
+  and deletion. Review provider processing locations, Privacy and Terms.
+- Only after a successful hosted test, approve delivery in config/site.json.
+  Run npm run check:launch in web to identify blockers. The preview form
+  stays flagged until a live build. Resolve placeholders, confirm the
+  canonical HTTPS origin and obtain all approvals before publishing.
+- At launch set SITE_RELEASE to public under context.production.environment
+  in netlify.toml and CONTACT_MODE to live in Netlify for production only.
+  Verify fairanchor-live registration and test receipt with fictional data
+  on the canonical domain. Check alerts before promoting the site.
 
-The contact form currently validates locally. Before accepting real inquiries,
-implement and verify server-side validation, spam protection, rate limits,
-receipt and failure handling. Agree on access, retention and deletion with the
-practitioner. The test function only issues a fixed alert. Avoid notifications
-containing submission details. Git access does not authorize access to inquiries.
+## Operations
+
+Only /contact/submit/ accepts visitor POSTs. Review the guard before adding
+other endpoints. The configured limit is five attempts per minute per IP and
+domain. Netlify Forms stores submissions and screens spam. Netlify Blobs
+stores random IDs and receipt states per deploy. A pending ID blocks repeat
+forwarding after an uncertain result. New sessions or deploys can produce
+separate submissions. Check Forms manually if receipt is unclear.
+
+Forms is the inbox. Resend only sends a generic alert. Investigate failed alerts
+in both dashboards without asking visitors to resubmit stored inquiries.
+[Resend deduplicates retries](https://resend.com/docs/dashboard/emails/idempotency-keys)
+using the same key for 24 hours.

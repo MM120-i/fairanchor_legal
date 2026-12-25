@@ -31,6 +31,7 @@ function approvedConfig() {
       business_details: true,
       content: true,
       privacy: true,
+      delivery: true,
       deployment: true,
     },
   };

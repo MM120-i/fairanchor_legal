@@ -1,4 +1,5 @@
 import rawConfig from "../../../config/site.json";
+import type { ContactMode } from "./contact-validation";
 
 import {
   isBusinessEmail,
@@ -15,8 +16,15 @@ if (errors.length > 0) {
 const office = rawConfig.address;
 const address = `${office.streetAddress}, ${office.addressLocality}, ${office.addressRegion} ${office.postalCode}`;
 const notary = rawConfig.notary_enabled && rawConfig.notary_verified;
+const contactMode: ContactMode =
+  process.env.SITE_RELEASE === "public"
+    ? "live"
+    : process.env.CONTACT_MODE === "test"
+      ? "test"
+      : "off";
 
 export const siteConfig = {
+  contactMode,
   isPublic: process.env.SITE_RELEASE === "public",
   displayName: rawConfig.firm_name,
   serviceArea: rawConfig.service_area,

@@ -98,6 +98,13 @@ export default function BengaliPage() {
             প্রথম {minutes} মিনিটের পরামর্শ বিনামূল্যে। ফোনে, ভিডিও কলে বা আগে থেকে
             সময় নিয়ে অফিসে কথা বলতে পারেন।
           </p>
+          <p>
+            ইমেইল বা মেসেজে গোপন তথ্য, পরিচয়পত্রের নম্বর বা নথি পাঠাবেন না। কীভাবে
+            নিরাপদে নথি পাঠাবেন তা জানতে আগে ফোন করুন।
+          </p>
+          <Link className="text-link" href="/disclaimer/" lang="en">
+            Legal disclaimer (English) →
+          </Link>
           {siteConfig.email && (
             <a
               className="text-link"
@@ -124,8 +131,8 @@ export default function BengaliPage() {
         </aside>
       </div>
       <p className="notice mt-10">
-        প্রথম বার্তায় পরিচয়পত্রের নম্বর বা গোপন নথি পাঠাবেন না। শুধু যোগাযোগ করলেই
-        আমরা আপনার পক্ষে কাজ করার দায়িত্ব নিই না। কোনো সময়সীমাও বাড়ে না।
+        শুধু যোগাযোগ করলেই আমরা আপনার পক্ষে কাজ করার দায়িত্ব নিই না। কোনো সময়সীমাও
+        বাড়ে না।
       </p>
     </PageFrame>
   );

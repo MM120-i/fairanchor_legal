@@ -21,11 +21,13 @@
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-bengali": "^5.3.1",
+    "@netlify/blobs": "^11.1.13",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@netlify/edge-functions": "^5.0.0",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",

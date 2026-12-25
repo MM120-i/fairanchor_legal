@@ -76,9 +76,7 @@ test("reduced motion disables autoplay while manual controls and images work", a
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
-
   const carousel = page.getByRole("region", { name: "Featured services" });
-
   await carousel.scrollIntoViewIfNeeded();
 
   await expect(
@@ -92,6 +90,7 @@ test("reduced motion disables autoplay while manual controls and images work", a
   ]) {
     await carousel.getByRole("button", { name, exact: true }).click();
     await expect(carousel.getByRole("heading", { level: 3 })).toHaveText(name);
+
     await expect
       .poll(() =>
         carousel
@@ -118,6 +117,7 @@ test("all service cards remain available without JavaScript", async ({
   browser,
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
+
   try {
     const page = await context.newPage();
     await page.goto("http://127.0.0.1:3100/");

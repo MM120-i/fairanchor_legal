@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,7 +61,7 @@ export function securityHeaders(directory, preview) {
 
 export function prepareNetlify(directory, env) {
   const preview = (env.SITE_RELEASE || "preview") === "preview";
-  const test = env.NETLIFY_FORM_TEST === "true";
+  const mode = env.CONTACT_MODE || "off";
 
   if (
     !preview &&
@@ -70,9 +70,17 @@ export function prepareNetlify(directory, env) {
     throw new Error("Only a production deploy can publish an approved site.");
   }
 
-  if (test && (!preview || env.CONTEXT !== "production")) {
+  if (env.NETLIFY_FORM_TEST === "true") {
+    throw new Error("Remove the old NETLIFY_FORM_TEST flag before deploying.");
+  }
+
+  if (
+    (preview && !["off", "test"].includes(mode)) ||
+    (!preview && mode !== "live") ||
+    (mode !== "off" && env.CONTEXT !== "production")
+  ) {
     throw new Error(
-      "Delivery tests require a private production-context preview.",
+      "Invalid contact mode for this deploy context and release.",
     );
   }
 
@@ -82,18 +90,21 @@ export function prepareNetlify(directory, env) {
     }
   }
 
-  const testFile = join(directory, "delivery-test.html");
+  const definition = join(directory, "contact-definition.html");
 
-  if (existsSync(testFile))
+  if (existsSync(definition))
     throw new Error("Rebuild from a fresh export before preparing Netlify.");
 
-  if (test) {
+  if (mode !== "off") {
     const template = readFileSync(
-      new URL("./delivery-test.html", import.meta.url),
+      new URL("./contact-definition.html", import.meta.url),
       "utf8",
     );
 
-    writeFileSync(testFile, template.replace("TEST_UUID", randomUUID()));
+    writeFileSync(
+      definition,
+      template.replace("FORM_NAME", "fairanchor-" + mode),
+    );
   }
 
   writeFileSync(

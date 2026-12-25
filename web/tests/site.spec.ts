@@ -72,6 +72,32 @@ test("all draft pages render with unique metadata", async ({ page }) => {
   expect(titles.size).toBe(sitePaths.length);
 });
 
+test("the contact warning and footer lead to the legal disclaimer", async ({
+  page,
+}) => {
+  await page.goto("/contact/");
+  const main = page.locator("main");
+  await expect(main).toContainText("Keep confidential details and attachments");
+
+  await expect(main.locator("form")).toContainText(
+    "Do not paste documents or evidence",
+  );
+
+  await expect(
+    main.getByRole("link", { name: "Read the legal disclaimer" }),
+  ).toHaveAttribute("href", "/disclaimer/");
+
+  await page
+    .locator("footer")
+    .getByRole("link", { name: "Legal disclaimer" })
+    .click();
+
+  await expect(page).toHaveURL(/\/disclaimer\/$/);
+  await expect(main.locator("h1")).toHaveText("Legal disclaimer");
+  await expect(main).toContainText("Sharing documents safely");
+  await expect(main).toContainText("does not extend a deadline");
+});
+
 test("mobile layout and keyboard skip link", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
@@ -127,6 +153,7 @@ test("pages fit narrow phones and tablets", async ({ page }) => {
       "/services/provincial-offences/",
       "/services/notary/",
       "/bengali/",
+      "/disclaimer/",
       "/faqs/",
     ]) {
       await page.goto(route);
@@ -148,39 +175,79 @@ test("pages fit narrow phones and tablets", async ({ page }) => {
   }
 });
 
+test("the language switch returns to the previous English page", async ({
+  page,
+}) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/services/notary/");
+    const header = page.locator("header .language-switch");
+    await expect(header).toHaveAccessibleName("বাংলা");
+    await header.click();
+    await expect(page).toHaveURL(/\/bengali\/$/);
+    await expect(header).toHaveAccessibleName("English");
+    await expect(
+      page
+        .locator("footer")
+        .getByRole("link", { name: "English", exact: true }),
+    ).toHaveAttribute("href", "/services/notary/");
+    await header.press("Enter");
+    await expect(page).toHaveURL(/\/services\/notary\/$/);
+    await expect(header).toHaveAccessibleName("বাংলা");
+  }
+});
+
 test("Bengali services, contact links and notary FAQs work without JavaScript", async ({
   browser,
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
+
   try {
     await page.goto("http://127.0.0.1:3100/");
     await page.locator("header a[lang=bn]").click();
     await expect(page).toHaveURL(/\/bengali\/$/);
+
+    await expect(page.locator("header .language-switch")).toHaveAttribute(
+      "href",
+      "/",
+    );
+
+    await expect(page.locator("header .language-switch")).toHaveAccessibleName(
+      "English",
+    );
+
     await expect(page.locator("h1:lang(bn)")).toContainText("বাংলায়");
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute(
       "content",
       "bn_CA",
     );
+
     const main = page.locator("main");
+
     await expect(main.locator('a[href^="tel:"]')).toHaveAttribute(
       "href",
       "tel:+16473437382",
     );
+
     await expect(main.locator('a[href^="mailto:"]')).toHaveAttribute(
       "href",
       "mailto:info@fairanchor.ca",
     );
+
     for (const service of services.filter(({ group }) => group !== "traffic")) {
       await expect(
         main.locator(`a[href="/services/${service.slug}/"]`),
       ).toBeVisible();
     }
+
     await main.locator('a[href="/services/notary/"]').click();
     await expect(main.locator("h1")).toHaveText("Notary services & affidavits");
+
     const question = main
       .locator("details")
       .filter({ hasText: "Do I need a notary or a commissioner?" });
+
     await question.locator("summary").focus();
     await page.keyboard.press("Enter");
     await expect(question.locator("p")).toBeVisible();
@@ -198,6 +265,7 @@ test("browsing service cards does not download every service page", async ({
 
   page.on("request", (request) => {
     const path = new URL(request.url()).pathname;
+
     if (/^\/services\/[^/]+\/.+\.txt$/.test(path)) {
       background.add(path);
     }
@@ -217,18 +285,23 @@ test("the service directory, FAQs and inquiry options agree", async ({
   page,
 }) => {
   await page.goto("/services/#notary");
+
   await expect(page.locator("main #notary")).toHaveAttribute(
     "href",
     "/services/notary/",
   );
+
   await page.goto("/faqs/");
   await page.getByText("Can I walk in to have a document notarized?").click();
+
   await page
     .getByRole("link", { name: "See how to prepare for a notary appointment" })
     .click();
+
   await expect(page).toHaveURL(/\/services\/notary\/$/);
   await page.getByRole("link", { name: "More ways to contact us" }).click();
   const options = page.getByLabel("Service", { exact: true }).locator("option");
+
   await expect(options).toHaveText([
     "Choose a service",
     ...services.map(({ title }) => title),
@@ -274,7 +347,6 @@ test("draft discovery files do not advertise unapproved content", async ({
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toContain("Disallow: /");
-
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   expect(await sitemap.text()).not.toContain("<loc>");
@@ -400,6 +472,11 @@ test("no inquiry endpoint is exported and unknown services return 404", async ({
 test("contact preview validates entries and never transmits them", async ({
   page,
 }) => {
+  test.skip(
+    process.env.CONTACT_MODE === "test",
+    "Dedicated delivery test build",
+  );
+
   const submissions: string[] = [];
 
   page.on("request", (request) => {
@@ -461,7 +538,9 @@ test("contact preview cannot submit without JavaScript", async ({
     await page.goto("http://127.0.0.1:3100/contact/");
 
     await expect(
-      page.getByRole("button", { name: "Check inquiry (preview)" }),
+      page.getByRole("button", {
+        name: /Check inquiry \(preview\)|Send fictional test/,
+      }),
     ).toBeDisabled();
 
     await expect(

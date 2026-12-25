@@ -1,6 +1,5 @@
 import path from "node:path";
 import type { NextConfig } from "next";
-
 import rawConfig from "../config/site.json";
 import { validatePublication } from "./src/lib/publication";
 

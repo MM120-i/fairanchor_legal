@@ -103,3 +103,11 @@ jobs:
 
       - name: Test exported static website
         run: python ../scripts/test_website.py
+
+      - name: Exercise fictional delivery with simulated provider responses
+        env:
+          CONTACT_MODE: test
+          CONTEXT: production
+        run: |
+          npm run build:netlify
+          python ../scripts/test_website.py

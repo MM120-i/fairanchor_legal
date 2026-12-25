@@ -20,6 +20,7 @@ export type PublicSiteConfig = {
     business_details: boolean;
     content: boolean;
     privacy: boolean;
+    delivery: boolean;
     deployment: boolean;
   };
 };
@@ -149,6 +150,7 @@ export function validatePublication(
     "business_details",
     "content",
     "privacy",
+    "delivery",
     "deployment",
   ] as const) {
     if (config.approvals[approval] !== true)

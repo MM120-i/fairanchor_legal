@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { OfficeMap } from "./office-map";
-import { SiteNavigation } from "@/components/site-navigation";
+import { LanguageSwitch, SiteNavigation } from "@/components/site-navigation";
 import { siteConfig } from "@/lib/site-config";
 
 const footerLinks = [
@@ -45,12 +45,12 @@ export function SiteHeader() {
           <p>
             {siteConfig.isPublic
               ? "Scarborough, Ontario · By appointment only"
-              : "Website preview · The inquiry form does not send messages"}
+              : siteConfig.contactMode === "test"
+                ? "Website preview · Fictional delivery tests only"
+                : "Website preview · The inquiry form does not send messages"}
           </p>
           <a href={`tel:${siteConfig.phoneNumber}`}>{siteConfig.phone}</a>
-          <Link href="/bengali/" prefetch={false} lang="bn">
-            বাংলায় সেবা
-          </Link>
+          <LanguageSwitch className="language-switch" />
         </Container>
       </div>
       <Container className="header-inner">
@@ -88,14 +88,7 @@ export function SiteFooter() {
           <div>
             <SiteLogo />
             <p>Serving Toronto and the GTA in {siteConfig.languages}.</p>
-            <Link
-              href="/bengali/"
-              prefetch={false}
-              className="text-link"
-              lang="bn"
-            >
-              বাংলায় সেবা ও যোগাযোগ
-            </Link>
+            <LanguageSwitch className="text-link" />
           </div>
           <nav aria-label="Footer navigation">
             <h2>Useful links</h2>
@@ -136,8 +129,8 @@ export function SiteFooter() {
         </div>
         <div className="footer-bottom">
           <p>
-            General information only. Sending an email does not establish a
-            client relationship. No outcome is guaranteed.
+            General information only. Contacting us does not confirm
+            representation or extend a deadline. No outcome is guaranteed.
           </p>
           <div>
             <Link href="/privacy/" prefetch={false}>
@@ -145,6 +138,9 @@ export function SiteFooter() {
             </Link>
             <Link href="/terms/" prefetch={false}>
               Terms
+            </Link>
+            <Link href="/disclaimer/" prefetch={false}>
+              Legal disclaimer
             </Link>
           </div>
         </div>

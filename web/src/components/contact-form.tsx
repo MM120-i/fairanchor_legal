@@ -12,7 +12,9 @@ import {
 
 import {
   contactLimits,
+  fictionalContact,
   validateContact,
+  type ContactMode,
   type ContactErrors,
   type ContactValues,
 } from "@/lib/contact-validation";
@@ -40,33 +42,57 @@ const subscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
+const feedback = {
+  idle: "",
+  checked: "Validation passed. Nothing has been sent.",
+  sending: "Submitting your inquiry…",
+  received:
+    "Your inquiry was submitted for screening. This does not confirm representation. Do not wait for a reply if you have a deadline.",
+  limited: "Too many attempts. Wait a minute before trying again.",
+  rejected:
+    "Your message was not accepted. Check the fields or contact us by phone.",
+  uncertain:
+    "We could not confirm receipt. Please call to check before sending again.",
+};
+
 export function ContactForm({
   serviceOptions,
+  mode,
 }: {
+  mode: ContactMode;
   serviceOptions: { value: string; label: string }[];
 }) {
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
-  const [values, setValues] = useState<ContactValues>(emptyValues);
+  const testing = mode === "test";
+  const [values, setValues] = useState<ContactValues>(
+    testing ? { ...emptyValues, ...fictionalContact } : emptyValues,
+  );
   const [errors, setErrors] = useState<ContactErrors>({});
-  const [checked, setChecked] = useState(false);
+  const [status, setStatus] = useState<keyof typeof feedback>("idle");
+  const submissionId = useRef<string | null>(null);
+  const busy = useRef(false);
+  const locked =
+    status === "sending" || status === "received" || status === "uncertain";
   const feedbackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (checked || Object.keys(errors).length) {
+    if (status !== "idle" || Object.keys(errors).length) {
       feedbackRef.current?.focus();
     }
-  }, [errors, checked]);
+  }, [errors, status]);
 
   function change<K extends keyof ContactValues>(
     field: K,
     value: ContactValues[K],
   ) {
     setValues((current) => ({ ...current, [field]: value }));
-    setChecked(false);
+    setStatus("idle");
+    submissionId.current = null;
   }
 
-  function checkInquiry(event: FormEvent<HTMLFormElement>) {
+  async function checkInquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ready || locked || busy.current) return;
 
     const nextErrors = validateContact(
       values,
@@ -74,8 +100,47 @@ export function ContactForm({
     );
 
     setErrors(nextErrors);
-    setChecked(Object.keys(nextErrors).length === 0);
-    // Deliberately no network request, logs, URL parameters or browser storage.
+    if (Object.keys(nextErrors).length) return;
+    if (mode === "off") {
+      setStatus("checked");
+      return;
+    }
+    busy.current = true;
+    setStatus("sending");
+    try {
+      const form = new FormData(event.currentTarget);
+      submissionId.current ??= crypto.randomUUID();
+      const fields = testing ? fictionalContact : values;
+      const body = new URLSearchParams({
+        "form-name": "fairanchor-" + mode,
+        "bot-field": String(form.get("bot-field") ?? ""),
+        submission_id: submissionId.current,
+        name: fields.name.trim(),
+        email: fields.email.trim(),
+        service: values.service,
+        topic: fields.subject.trim(),
+        message: fields.message.trim(),
+        consent: values.consent ? "yes" : "no",
+      });
+      const response = await fetch("/contact/submit/", {
+        method: "POST",
+        body,
+        redirect: "error",
+        signal: AbortSignal.timeout(15000),
+      });
+      if (response.status === 429) setStatus("limited");
+      else if ([403, 413, 415, 422].includes(response.status))
+        setStatus("rejected");
+      else if (response.ok && (await response.json()).received === true) {
+        setStatus("received");
+        setValues(emptyValues);
+      } else setStatus("uncertain");
+    } catch {
+      // An interrupted request may have succeeded. Never retry automatically.
+      setStatus("uncertain");
+    } finally {
+      busy.current = false;
+    }
   }
 
   function fieldError(field: keyof ContactValues) {
@@ -88,36 +153,47 @@ export function ContactForm({
 
   return (
     <section aria-labelledby="inquiry-heading">
-      <h2 id="inquiry-heading">Inquiry form preview</h2>
+      <h2 id="inquiry-heading">
+        {mode === "live" ? "Send an inquiry" : "Inquiry form preview"}
+      </h2>
       <p className="notice contact-preview" id="contact-preview">
-        <strong>Development preview — nothing is sent.</strong> Use fictional
-        details to try the form. Delivery will be connected to a managed form
-        service before launch.
+        {testing
+          ? "Delivery test only. Choose a service and confirm the notice to send the fictional example below to Netlify Forms and trigger a test alert."
+          : mode === "live"
+            ? "Use this form for a brief initial inquiry. For an urgent matter, call the practice."
+            : "Development preview — nothing is sent. Use fictional details to try the form."}
       </p>
       <p className="contact-intro">
-        All fields are required. Please keep your message brief and do not
-        include confidential documents, identification numbers or detailed
-        evidence.
+        All fields are required. Leave out confidential details, names of other
+        people involved, identification numbers and financial or medical
+        information.
       </p>
       {!ready && (
         <p className="notice">
-          JavaScript is needed to test this preview form. You can use the email
-          contact information instead.
+          {mode === "live"
+            ? "JavaScript is needed to send this form."
+            : "JavaScript is needed to test this preview form."}{" "}
+          You can use the email contact information instead.
         </p>
       )}
       <form
+        data-contact-mode={mode}
         method="post"
         noValidate
         onSubmit={checkInquiry}
         aria-describedby="contact-preview"
       >
-        <fieldset disabled={!ready}>
+        <fieldset disabled={!ready || locked}>
           <legend className="sr-only">Inquiry details</legend>
+          <label hidden>
+            Leave blank
+            <input name="bot-field" autoComplete="off" tabIndex={-1} />
+          </label>
           <div
             ref={feedbackRef}
             tabIndex={-1}
             className={
-              checked || Object.keys(errors).length
+              status !== "idle" || Object.keys(errors).length
                 ? "form-feedback"
                 : undefined
             }
@@ -139,12 +215,11 @@ export function ContactForm({
                   ))}
                 </ul>
               </>
-            ) : checked ? (
-              <p>
-                <strong>Validation passed. Nothing has been sent.</strong> The
-                delivery service is not connected yet.
-              </p>
-            ) : null}
+            ) : testing && status === "received" ? (
+              "Fictional test submitted. Check Netlify Forms and the alert inbox separately."
+            ) : (
+              feedback[status]
+            )}
           </div>
           <div className="contact-fields">
             {(["name", "email"] as const).map((field) => (
@@ -153,6 +228,7 @@ export function ContactForm({
                 <input
                   id={`contact-${field}`}
                   name={field}
+                  readOnly={testing}
                   type={field === "email" ? "email" : "text"}
                   autoComplete={field}
                   maxLength={contactLimits[field]}
@@ -194,6 +270,7 @@ export function ContactForm({
               <input
                 id="contact-subject"
                 name="subject"
+                readOnly={testing}
                 type="text"
                 required
                 minLength={3}
@@ -212,6 +289,7 @@ export function ContactForm({
               <textarea
                 id="contact-message"
                 name="message"
+                readOnly={testing}
                 rows={6}
                 required
                 minLength={20}
@@ -222,8 +300,9 @@ export function ContactForm({
                 aria-describedby={`contact-message-help${errors.message ? " contact-message-error" : ""}`}
               />
               <p className="field-help" id="contact-message-help">
-                20–{contactLimits.message} characters. {values.message.length}{" "}
-                entered.
+                {mode !== "live" && "Use a fictional example only. "}Do not
+                paste documents or evidence. 20–{contactLimits.message}{" "}
+                characters. {values.message.length} entered.
               </p>
               {fieldError("message")}
             </div>
@@ -252,11 +331,20 @@ export function ContactForm({
             className="button button-primary contact-submit"
             type="submit"
           >
-            Check inquiry (preview)
+            {status === "sending"
+              ? "Sending…"
+              : status === "received"
+                ? "Submitted"
+                : testing
+                  ? "Send fictional test"
+                  : mode === "live"
+                    ? "Send inquiry"
+                    : "Check inquiry (preview)"}
           </button>
           <p className="field-help">
-            This preview checks your entries in this browser only. Do not use it
-            for real matters or deadlines.
+            {mode === "off" &&
+              "This preview checks your entries in this browser only. "}
+            Contacting us does not extend any deadline.
           </p>
         </fieldset>
       </form>

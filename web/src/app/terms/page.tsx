@@ -47,8 +47,12 @@ export default function Page() {
           <h2>Using the website</h2>
           <p>
             Use the site lawfully. Do not interfere with its security or send
-            harmful material. Avoid sending confidential documents or
-            unnecessary personal information through a general inquiry form.
+            harmful material. Keep confidential information and documents out of
+            initial inquiries. See the{" "}
+            <Link className="underline" href="/disclaimer/">
+              legal disclaimer
+            </Link>{" "}
+            for guidance on sharing information safely.
           </p>
         </section>
         <section>

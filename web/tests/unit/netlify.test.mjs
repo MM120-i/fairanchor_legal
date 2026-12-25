@@ -12,7 +12,7 @@ import {
 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import alerts from "../../netlify/functions/test-alert.mjs";
+import alerts from "../../netlify/functions/inquiry-alert.mjs";
 import { prepareNetlify } from "../../scripts/prepare-netlify.mjs";
 
 function fixture(t) {
@@ -29,7 +29,7 @@ function fixture(t) {
 test("preview keeps test delivery off and uses script hashes", (t) => {
   const dir = fixture(t);
   prepareNetlify(dir, {});
-  assert.equal(existsSync(join(dir, "delivery-test.html")), false);
+  assert.equal(existsSync(join(dir, "contact-definition.html")), false);
   const headers = readFileSync(join(dir, "_headers"), "utf8");
   assert.match(headers, /X-Robots-Tag: noindex, nofollow/);
   assert.match(headers, /script-src 'self' 'sha256-/);
@@ -47,32 +47,45 @@ test("a deploy preview cannot publish and a public deploy cannot enable the test
   );
 
   assert.throws(() =>
-    prepareNetlify(dir, { ...publicEnv, NETLIFY_FORM_TEST: "true" }),
+    prepareNetlify(dir, { ...publicEnv, CONTACT_MODE: "test" }),
   );
 
   assert.throws(() =>
     prepareNetlify(dir, {
       CONTEXT: "branch-deploy",
-      NETLIFY_FORM_TEST: "true",
+      CONTACT_MODE: "test",
     }),
   );
 
-  prepareNetlify(dir, publicEnv);
+  assert.throws(() => prepareNetlify(dir, publicEnv));
+
+  assert.throws(() =>
+    prepareNetlify(dir, { CONTEXT: "production", CONTACT_MODE: "live" }),
+  );
+
+  prepareNetlify(dir, { ...publicEnv, CONTACT_MODE: "live" });
+
+  assert.match(
+    readFileSync(join(dir, "contact-definition.html"), "utf8"),
+    /name="fairanchor-live"/,
+  );
+
   assert.doesNotMatch(readFileSync(join(dir, "_headers"), "utf8"), /noindex/);
 });
 
-test("only the fictional test reaches the fixed Resend inbox, with no form details", async (t) => {
+test("test and live Resend alerts contain no form details and use stable keys", async (t) => {
   const dir = fixture(t);
-  prepareNetlify(dir, { CONTEXT: "production", NETLIFY_FORM_TEST: "true" });
-  const form = readFileSync(join(dir, "delivery-test.html"), "utf8");
+  prepareNetlify(dir, { CONTEXT: "production", CONTACT_MODE: "test" });
+  const form = readFileSync(join(dir, "contact-definition.html"), "utf8");
+  assert.match(form, /name="fairanchor-test"/);
   assert.match(form, /data-netlify="true"/);
   assert.match(form, /netlify-honeypot="bot-field"/);
 
-  const data = Object.fromEntries(
-    [...form.matchAll(/name="(\w+)"\s+value="([^"]+)"/g)].map(
-      ([, name, value]) => [name, value],
-    ),
-  );
+  const data = {
+    consent: "yes",
+    submission_id: crypto.randomUUID(),
+    message: "private message",
+  };
 
   const request = t.mock.method(globalThis, "fetch", async () => ({
     ok: true,
@@ -86,10 +99,10 @@ test("only the fictional test reaches the fixed Resend inbox, with no form detai
 
   process.env = { RESEND_API_KEY: "mock" };
   await alerts.formSubmitted({ data });
-  process.env.RESEND_TEST_ALERTS = "true";
+  process.env.CONTACT_MODE = "test";
 
   await alerts.formSubmitted({
-    data: { ...data, message: "Unrelated inquiry" },
+    data: { ...data, submission_id: "invalid" },
   });
 
   assert.equal(request.mock.callCount(), 0);
@@ -104,16 +117,28 @@ test("only the fictional test reaches the fixed Resend inbox, with no form detai
 
   assert.equal(
     init.headers["Idempotency-Key"],
-    "fairanchor-test/" + data.test_id,
+    "fairanchor-test/" + data.submission_id,
   );
 
   assert.deepEqual(JSON.parse(init.body).to, ["info@fairanchor.ca"]);
 
   assert.doesNotMatch(
     init.body,
-    /other@example|private detail|Fictional delivery/,
+    /other@example|private detail|private message/,
   );
 
+  process.env.CONTACT_MODE = "live";
+  await alerts.formSubmitted({ data });
+  await alerts.formSubmitted({ data });
+  const live = request.mock.calls[1].arguments[1];
+
+  assert.equal(
+    live.headers["Idempotency-Key"],
+    "fairanchor-live/" + data.submission_id,
+  );
+
+  assert.deepEqual(live.headers, request.mock.calls[2].arguments[1].headers);
+  assert.doesNotMatch(live.body, /private message|delivery test/);
   request.mock.mockImplementation(async () => ({ ok: false, status: 429 }));
   await assert.rejects(alerts.formSubmitted({ data }), /429/);
 });

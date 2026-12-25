@@ -16,7 +16,16 @@ export type ContactValues = {
 
 export type ContactErrors = Partial<Record<keyof ContactValues, string>>;
 
-// Browser feedback only. The managed receiver must enforce these rules too.
+export type ContactMode = "off" | "test" | "live";
+
+export const fictionalContact = {
+  name: "Fictional Example",
+  email: "test@example.com",
+  subject: "Website delivery check",
+  message: "This is a fictional inquiry for the FairAnchor delivery test.",
+};
+
+// Shared by the contact page and the Netlify edge function.
 export function validateContact(
   values: ContactValues,
   services: readonly string[],
@@ -29,8 +38,13 @@ export function validateContact(
     if (!value) {
       errors[field] =
         `Enter your ${field === "subject" ? "subject or topic" : field}.`;
-    } else if (value.length > contactLimits[field]) {
+    } else if (values[field].length > contactLimits[field]) {
       errors[field] = `Use ${contactLimits[field]} characters or fewer.`;
+    } else if (
+      values[field].includes("\0") ||
+      (field !== "message" && /[\r\n]/.test(values[field]))
+    ) {
+      errors[field] = "Remove line breaks or invalid characters.";
     }
   }
 

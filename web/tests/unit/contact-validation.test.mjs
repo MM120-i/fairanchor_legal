@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+
 import {
   validateContact,
   contactLimits,
@@ -29,6 +30,7 @@ test("empty and whitespace-only entries are rejected", () => {
     },
     ["general"],
   );
+
   assert.equal(Object.keys(errors).length, 6);
 });
 

@@ -28,18 +28,25 @@ function inspect(directory) {
       count++;
       const html = readFileSync(path, "utf8");
 
-      if (/\/api\/inquiry/.test(html)) {
+      if (/\/api\/inquiry/.test(html))
         errors.push(`Unexpected intake form or endpoint in ${path}`);
-      }
 
       if (preflight || process.env.SITE_RELEASE === "public") {
         const page = relative(output, path);
 
-        if (/<form\b/i.test(html)) {
+        if (
+          /<form\b/i.test(html) &&
+          (page.replaceAll("\\", "/") !== "contact/index.html" ||
+            html.match(/<form\b/gi)?.length !== 1 ||
+            !/<form\b[^>]*data-contact-mode="live"/.test(html) ||
+            process.env.CONTACT_MODE !== "live" ||
+            process.env.CONTEXT !== "production")
+        ) {
           errors.push(
             `Contact delivery must be configured and verified before publishing ${page}`,
           );
         }
+
         // Catch known unfinished copy even if config approval flags were changed.
         const text = html
           .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
