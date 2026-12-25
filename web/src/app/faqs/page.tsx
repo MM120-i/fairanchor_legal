@@ -1,3 +1,4 @@
+import { T, BengaliLink } from "@/components/language";
 import Link from "next/link";
 import { QuestionList } from "@/components/question-list";
 import { siteConfig } from "@/lib/site-config";
@@ -14,36 +15,45 @@ const questions = [
   [
     "What kinds of matters does FairAnchor handle?",
     <>
-      We help with traffic tickets and provincial offences, Small Claims Court
-      disputes and residential tenancy matters.{" "}
-      {siteConfig.notary &&
-        "We also offer notary appointments and help with affidavits. "}
+      <T>
+        We help with traffic tickets and provincial offences, Small Claims Court
+        disputes and residential tenancy matters.
+      </T>{" "}
+      <T>
+        {siteConfig.notary &&
+          "We also offer notary appointments and help with affidavits. "}
+      </T>
       <Link href="/services/" className="underline">
-        Explore our services
+        <T>Explore our services</T>
       </Link>{" "}
-      to find the topic closest to your situation.
+      <T>to find the topic closest to your situation.</T>
     </>,
   ],
   [
     "Where is the Scarborough office? Can I walk in?",
     <>
-      Our office is at {siteConfig.address}. Visits are by appointment only.{" "}
+      <T>Our office is at</T> <T>{siteConfig.address}</T>
+      <T>. Visits are by appointment only.</T>{" "}
       <Link className="underline" href="/contact/#office">
-        Get directions and appointment details
+        <T>Get directions and appointment details</T>
       </Link>
-      .
+      <T>.</T>
     </>,
   ],
   [
     "Can I speak with a paralegal without travelling to Scarborough?",
     <>
-      Yes. FairAnchor offers phone and virtual consultations for clients in
-      Toronto and the Greater Toronto Area. Call{" "}
+      <T>
+        Yes. FairAnchor offers phone and virtual consultations for clients in
+        Toronto and the Greater Toronto Area. Call
+      </T>{" "}
       <a className="underline" href={`tel:${siteConfig.phoneNumber}`}>
         {siteConfig.phone}
       </a>{" "}
-      to arrange a time. For document services, check whether you need to attend
-      in person.
+      <T>
+        to arrange a time. For document services, check whether you need to
+        attend in person.
+      </T>
     </>,
   ],
   [
@@ -61,12 +71,12 @@ const questions = [
   [
     "How are fees calculated?",
     <>
-      Our hourly rate is {siteConfig.hourlyRate}. You can also ask for a flat
-      fee agreed in advance.{" "}
+      <T>Our hourly rate is</T> {siteConfig.hourlyRate}
+      <T>. You can also ask for a flat fee agreed in advance.</T>{" "}
       <Link href="/fees/" className="underline">
-        See rates, taxes and additional costs
+        <T>See rates, taxes and additional costs</T>
       </Link>
-      .
+      <T>.</T>
     </>,
   ],
   [
@@ -76,11 +86,11 @@ const questions = [
   [
     "Can I discuss my matter in Bengali?",
     <>
-      Yes. All services are available in English and Bengali.{" "}
-      <Link href="/bengali/" className="underline" lang="bn">
+      <T>Yes. All services are available in English and Bengali.</T>{" "}
+      <BengaliLink className="underline">
         বাংলায় সেবা ও যোগাযোগের তথ্য দেখুন
-      </Link>
-      .
+      </BengaliLink>
+      <T>.</T>
     </>,
   ],
   [
@@ -93,32 +103,40 @@ const serviceQuestions = [
   [
     "Where do I start with a traffic ticket?",
     <>
-      Check the charge, where the ticket was issued and the next date on it.{" "}
+      <T>
+        Check the charge, where the ticket was issued and the next date on it.
+      </T>{" "}
       <Link className="underline" href="/services/provincial-offences/">
-        Find your traffic topic
+        <T>Find your traffic topic</T>
       </Link>{" "}
-      to see what to have ready. Contacting us does not extend a deadline.
+      <T>
+        to see what to have ready. Contacting us does not extend a deadline.
+      </T>
     </>,
   ],
   [
     "Can you help if someone is suing me?",
     <>
-      We can review a claim against you and discuss a defence in an eligible{" "}
+      <T>
+        We can review a claim against you and discuss a defence in an eligible
+      </T>{" "}
       <Link className="underline" href="/services/small-claims/">
-        Small Claims Court matter
+        <T>Small Claims Court matter</T>
       </Link>
-      . Tell us when you received the claim.
+      <T>. Tell us when you received the claim.</T>
     </>,
   ],
   [
     "Do you help both tenants and landlords?",
     <>
-      Yes. We assist tenants and landlords with{" "}
+      <T>Yes. We assist tenants and landlords with</T>{" "}
       <Link className="underline" href="/services/landlord-tenant/">
-        residential tenancy disputes
+        <T>residential tenancy disputes</T>
       </Link>
-      , including repairs, rent arrears and eviction notices. Tell us which side
-      you’re on and whether a hearing is scheduled.
+      <T>
+        , including repairs, rent arrears and eviction notices. Tell us which
+        side you’re on and whether a hearing is scheduled.
+      </T>
     </>,
   ],
   ...(siteConfig.notary
@@ -126,12 +144,14 @@ const serviceQuestions = [
         [
           "Can I walk in to have a document notarized?",
           <>
-            Visits are by appointment only. Call with the document name and any
-            instructions you received.{" "}
+            <T>
+              Visits are by appointment only. Call with the document name and
+              any instructions you received.
+            </T>{" "}
             <Link href="/services/notary/" className="underline">
-              See how to prepare for a notary appointment
+              <T>See how to prepare for a notary appointment</T>
             </Link>
-            .
+            <T>.</T>
           </>,
         ] as const,
       ]
@@ -147,19 +167,23 @@ export default function Page() {
     >
       <DraftNotice />
       <section>
-        <h2>Consultations, fees and getting in touch</h2>
+        <h2>
+          <T>Consultations, fees and getting in touch</T>
+        </h2>
         <QuestionList questions={questions} />
         {!siteConfig.isPublic && (
           <p className="notice mt-6">
-            The preview form does not send or save inquiries.{" "}
+            <T>The preview form does not send or save inquiries.</T>{" "}
             <Link href="/contact/" className="underline">
-              Call, text or email us directly.
+              <T>Call, text or email us directly.</T>
             </Link>
           </p>
         )}
       </section>
       <section className="mt-10">
-        <h2>Questions about our services</h2>
+        <h2>
+          <T>Questions about our services</T>
+        </h2>
         <QuestionList questions={serviceQuestions} />
       </section>
       <ContactCTA />

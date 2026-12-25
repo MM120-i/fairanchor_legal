@@ -184,7 +184,8 @@
   font-size: 0.8rem;
   color: #e1e9f5;
 }
-.utility-bar a {
+.utility-bar a,
+.utility-bar .language-switch {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -200,7 +201,8 @@
   font-family: var(--font-sans);
   margin-right: 0.45rem;
 }
-.utility-bar a:hover {
+.utility-bar a:hover,
+.language-switch:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }

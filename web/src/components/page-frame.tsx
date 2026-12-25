@@ -1,3 +1,4 @@
+import { T, LocalizedSection, LocalizedNav } from "@/components/language";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ButtonLink, Container } from "@/components/ui";
@@ -12,7 +13,7 @@ type PageFrameProps = {
   intro: string;
   children: ReactNode;
   service?: Service;
-  lang?: "en" | "bn";
+
   showPhone?: boolean;
   banner?: PhotoName;
   highlights?: ReactNode;
@@ -24,7 +25,7 @@ export function PageFrame({
   intro,
   children,
   service,
-  lang = "en",
+
   showPhone = false,
   banner,
   highlights,
@@ -34,45 +35,51 @@ export function PageFrame({
   return (
     <>
       {eyebrow !== "404" && <PageData label={label} service={service} />}
-      <section
+      <LocalizedSection
         className={banner ? "page-hero photo-hero" : "page-hero"}
-        lang={lang}
       >
         {banner && <StockPhoto photo={banner} banner eager />}
         <Container>
-          <nav
-            className="breadcrumbs"
-            aria-label={lang === "bn" ? "বর্তমান পৃষ্ঠা" : "Breadcrumb"}
-          >
+          <LocalizedNav className="breadcrumbs" aria-label="Breadcrumb">
             <ol>
               <li>
-                <Link href="/">{lang === "bn" ? "হোম" : "Home"}</Link>
+                <Link href="/">
+                  <T>Home</T>
+                </Link>
               </li>
               {service && (
                 <li>
-                  <Link href="/services/">Services</Link>
+                  <Link href="/services/">
+                    <T>Services</T>
+                  </Link>
                 </li>
               )}
-              <li aria-current="page">{label}</li>
+              <li aria-current="page">
+                <T>{label}</T>
+              </li>
             </ol>
-          </nav>
-          <h1>{title}</h1>
-          <p className="lead">{intro}</p>
+          </LocalizedNav>
+          <h1>
+            <T>{title}</T>
+          </h1>
+          <p className="lead">
+            <T>{intro}</T>
+          </p>
           {showPhone && (
             <a
               className="button button-primary mt-5"
               href={`tel:${siteConfig.phoneNumber}`}
             >
-              {lang === "bn" ? "ফোন করুন" : "Call"}{" "}
+              <T>Call</T>{" "}
               <span className="whitespace-nowrap">{siteConfig.phone}</span>
             </a>
           )}
         </Container>
-      </section>
+      </LocalizedSection>
       {highlights}
-      <section className="section" lang={lang}>
+      <LocalizedSection className="section">
         <Container>{children}</Container>
-      </section>
+      </LocalizedSection>
     </>
   );
 }
@@ -84,7 +91,10 @@ export function DraftNotice() {
 
   return (
     <p className="notice">
-      <strong>Preview.</strong> Final website review is in progress.
+      <strong>
+        <T>Preview.</T>
+      </strong>{" "}
+      <T>Final website review is in progress.</T>
     </p>
   );
 }
@@ -93,15 +103,22 @@ export function ContactCTA() {
   return (
     <aside className="contact-panel">
       <div>
-        <p className="eyebrow">Get in touch</p>
-        <h2>{siteConfig.consultation}</h2>
+        <p className="eyebrow">
+          <T>Get in touch</T>
+        </p>
+        <h2>
+          <T>{siteConfig.consultation}</T>
+        </h2>
         <p>
-          Arrange a time in person, by phone or online. There’s no obligation to
-          proceed.
+          <T>
+            {
+              "Arrange a time in person, by phone or online. There’s no obligation to proceed."
+            }
+          </T>
         </p>
       </div>
       <ButtonLink href="/contact/">
-        Contact FairAnchor <span aria-hidden="true">→</span>
+        <T>Contact FairAnchor</T> <span aria-hidden="true">→</span>
       </ButtonLink>
     </aside>
   );

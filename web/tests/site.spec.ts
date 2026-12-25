@@ -175,25 +175,74 @@ test("pages fit narrow phones and tablets", async ({ page }) => {
   }
 });
 
-test("the language switch returns to the previous English page", async ({
+test("switching languages keeps the page, open FAQs and saved preference", async ({
   page,
 }) => {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 812 });
     await page.goto("/services/notary/");
-    const header = page.locator("header .language-switch");
+    const header = page.locator("header button.language-switch");
+    const answer = page.locator("details p").first();
+    await page.locator("summary").first().click();
     await expect(header).toHaveAccessibleName("বাংলা");
     await header.click();
-    await expect(page).toHaveURL(/\/bengali\/$/);
-    await expect(header).toHaveAccessibleName("English");
-    await expect(
-      page
-        .locator("footer")
-        .getByRole("link", { name: "English", exact: true }),
-    ).toHaveAttribute("href", "/services/notary/");
-    await header.press("Enter");
     await expect(page).toHaveURL(/\/services\/notary\/$/);
-    await expect(header).toHaveAccessibleName("বাংলা");
+    await expect(header).toHaveAccessibleName("English");
+    await expect(answer).toBeVisible();
+    await expect(answer).toHaveText(/[\u0980-\u09ff]/);
+    await expect(page.locator("h1")).toHaveText(/[\u0980-\u09ff]/);
+    await page.locator('header nav a[href="/contact/"]').click();
+    await expect(page).toHaveURL(/\/contact\/$/);
+    await expect(page.locator("h1")).toHaveText(/[\u0980-\u09ff]/);
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+    const name = page.locator("#contact-name");
+    await name.fill("Example");
+    await page.locator("form button[type=submit]").click();
+    await expect(page.locator("#contact-service-error")).toHaveText(
+      /[\u0980-\u09ff]/,
+    );
+    await page
+      .locator("footer")
+      .getByRole("button", { name: "English" })
+      .press("Enter");
+    await expect(page).toHaveURL(/\/contact\/$/);
+    await expect(name).toHaveValue("Example");
+    await expect(page.locator("#contact-service-error")).toHaveText(
+      "Select a service.",
+    );
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  }
+});
+
+test("Bengali pages fit narrow screens and include translated FAQ answers", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  await page.locator("header button.language-switch").click();
+  for (const route of sitePaths) {
+    await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+    await expect(page.locator("h1")).toHaveText(/[\u0980-\u09ff]/);
+    const untranslated = await page.locator("main").evaluate((main) => {
+      const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+      const missing = [];
+      while (walker.nextNode()) {
+        const text = walker.currentNode.textContent?.trim() ?? "";
+        if (
+          /[a-z]{3}/i.test(text) &&
+          !/[\u0980-\u09ff]|@|^WhatsApp$/.test(text)
+        )
+          missing.push(text);
+      }
+      return missing;
+    });
+    expect(untranslated, route).toEqual([]);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      route,
+    ).toBeLessThanOrEqual(320);
   }
 });
 
@@ -331,7 +380,7 @@ test("confirmed contact options are available alongside the preview form", async
     "sms:+16473437382",
   );
 
-  await expect(main.locator('[lang="bn"]')).toContainText("আমরা বাংলা");
+  await expect(main.locator('p[lang="bn"]')).toContainText("আমরা বাংলা");
   await expect(main).toContainText("Monday–Sunday");
   await expect(page.getByRole("textbox")).toHaveCount(4);
 

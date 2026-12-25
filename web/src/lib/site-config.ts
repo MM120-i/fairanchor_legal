@@ -1,4 +1,4 @@
-import rawConfig from "../../../config/site.json";
+import rawConfig from "../../config/site.json";
 import type { ContactMode } from "./contact-validation";
 
 import {
@@ -16,6 +16,7 @@ if (errors.length > 0) {
 const office = rawConfig.address;
 const address = `${office.streetAddress}, ${office.addressLocality}, ${office.addressRegion} ${office.postalCode}`;
 const notary = rawConfig.notary_enabled && rawConfig.notary_verified;
+
 const contactMode: ContactMode =
   process.env.SITE_RELEASE === "public"
     ? "live"

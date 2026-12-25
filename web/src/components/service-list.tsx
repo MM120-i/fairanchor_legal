@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { practiceAreas, type Service } from "@/lib/services";
 
@@ -20,10 +21,14 @@ export function ServiceList({
             {String(index + 1).padStart(2, "0")}
           </span>
           <div>
-            <h3>{service.title}</h3>
-            <p>{service.intro}</p>
+            <h3>
+              <T>{service.title}</T>
+            </h3>
+            <p>
+              <T>{service.intro}</T>
+            </p>
             <span className="service-read">
-              Read about this service <span aria-hidden="true">→</span>
+              <T>Read about this service</T> <span aria-hidden="true">→</span>
             </span>
           </div>
         </Link>

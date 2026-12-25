@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
@@ -18,61 +19,87 @@ export default function Page() {
       <DraftNotice />
       <div className="prose-sections">
         <section>
-          <h2>General information</h2>
+          <h2>
+            <T>General information</T>
+          </h2>
           <p>
-            This website provides general information, not advice tailored to
-            your circumstances. Information and procedures may change. The
-            practitioner must assess the facts before giving advice for a
-            particular matter.
+            <T>
+              This website provides general information, not advice tailored to
+              your circumstances. Information and procedures may change. The
+              practitioner must assess the facts before giving advice for a
+              particular matter.
+            </T>
           </p>
         </section>
         <section>
-          <h2>Contact and representation</h2>
+          <h2>
+            <T>Contact and representation</T>
+          </h2>
           <p>
-            Reading this website, sending a message or receiving an automated
-            acknowledgment does not automatically create a paralegal–client
-            relationship. The practice must review and accept the matter under
-            agreed terms.
+            <T>
+              Reading this website, sending a message or receiving an automated
+              acknowledgment does not automatically create a paralegal–client
+              relationship. The practice must review and accept the matter under
+              agreed terms.
+            </T>
           </p>
         </section>
         <section>
-          <h2>Deadlines and outcomes</h2>
+          <h2>
+            <T>Deadlines and outcomes</T>
+          </h2>
           <p>
-            Contacting FairAnchor does not pause a response deadline or court
-            appearance. No outcome, insurance effect or response time is
-            guaranteed.
+            <T>
+              Contacting FairAnchor does not pause a response deadline or court
+              appearance. No outcome, insurance effect or response time is
+              guaranteed.
+            </T>
           </p>
         </section>
         <section>
-          <h2>Using the website</h2>
+          <h2>
+            <T>Using the website</T>
+          </h2>
           <p>
-            Use the site lawfully. Do not interfere with its security or send
-            harmful material. Keep confidential information and documents out of
-            initial inquiries. See the{" "}
+            <T>
+              Use the site lawfully. Do not interfere with its security or send
+              harmful material. Keep confidential information and documents out
+              of initial inquiries. See the
+            </T>{" "}
             <Link className="underline" href="/disclaimer/">
-              legal disclaimer
+              <T>legal disclaimer</T>
             </Link>{" "}
-            for guidance on sharing information safely.
+            <T>for guidance on sharing information safely.</T>
           </p>
         </section>
         <section>
-          <h2>Content and external links</h2>
+          <h2>
+            <T>Content and external links</T>
+          </h2>
           <p>
-            Original content and third-party materials remain subject to their
-            respective ownership and usage terms. External websites have their
-            own terms and privacy practices, and their information may change.
+            <T>
+              Original content and third-party materials remain subject to their
+              respective ownership and usage terms. External websites have their
+              own terms and privacy practices, and their information may change.
+            </T>
           </p>
         </section>
         <section>
-          <h2>Questions and updates</h2>
+          <h2>
+            <T>Questions and updates</T>
+          </h2>
           <p>
-            For questions, contact FairAnchor Paralegal &amp; Notary Services
-            through our{" "}
+            <T>
+              For questions, contact FairAnchor Paralegal &amp; Notary Services
+              through our
+            </T>{" "}
             <Link className="underline" href="/contact/">
-              Contact page
+              <T>Contact page</T>
             </Link>
-            . [Effective date pending.] These terms do not exclude obligations
-            or rights that cannot lawfully be excluded.
+            <T>
+              . [Effective date pending.] These terms do not exclude obligations
+              or rights that cannot lawfully be excluded.
+            </T>
           </p>
         </section>
       </div>

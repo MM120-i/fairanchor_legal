@@ -52,7 +52,7 @@ class Page(HTMLParser):
 
 
 def audit(output: Path, origin: str | None = None) -> None:
-    config = json.loads((ROOT / "config/site.json").read_text(encoding="utf-8"))
+    config = json.loads((ROOT / "web/config/site.json").read_text(encoding="utf-8"))
     pages = {}
     for file in output.rglob("index.html"):
         path = "/" + file.relative_to(output).as_posix().removesuffix("index.html")
@@ -270,5 +270,5 @@ def check_schema(page, origin, path, output, config):
 
 if __name__ == "__main__":
     public = os.environ.get("SITE_RELEASE") == "public"
-    config = json.loads((ROOT / "config/site.json").read_text(encoding="utf-8"))
+    config = json.loads((ROOT / "web/config/site.json").read_text(encoding="utf-8"))
     audit(ROOT / "web/out", config["website_url"].rstrip("/") if public else None)

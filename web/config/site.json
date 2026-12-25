@@ -13,15 +13,8 @@
   },
   "hours": "Monday–Sunday, 9 am–5 pm, by appointment only",
   "consultation_fee": 0,
-  "service_area": [
-    "Scarborough",
-    "Toronto",
-    "Greater Toronto Area"
-  ],
-  "languages": [
-    "English",
-    "Bengali"
-  ],
+  "service_area": ["Scarborough", "Toronto", "Greater Toronto Area"],
+  "languages": ["English", "Bengali"],
   "notary_enabled": true,
   "notary_verified": true,
   "fees": {

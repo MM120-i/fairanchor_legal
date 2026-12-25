@@ -1,3 +1,4 @@
+import { T, LocalizedNav } from "@/components/language";
 import Link from "next/link";
 import { Container } from "./ui";
 import { siteConfig } from "@/lib/site-config";
@@ -79,7 +80,7 @@ export function Highlights({ page }: { page: "home" | "about" }) {
   return (
     <div className="highlights">
       <Container>
-        <nav aria-label="Helpful information">
+        <LocalizedNav aria-label="Helpful information">
           {(page === "about" ? about : home).map(
             ([icon, title, copy, href]) => (
               <Link href={href} key={href} prefetch={false}>
@@ -97,13 +98,17 @@ export function Highlights({ page }: { page: "home" | "about" }) {
                   {icons[icon]}
                 </svg>
                 <div>
-                  <strong>{title}</strong>
-                  <span>{copy}</span>
+                  <strong>
+                    <T>{title}</T>
+                  </strong>
+                  <span>
+                    <T>{copy}</T>
+                  </span>
                 </div>
               </Link>
             ),
           )}
-        </nav>
+        </LocalizedNav>
       </Container>
     </div>
   );

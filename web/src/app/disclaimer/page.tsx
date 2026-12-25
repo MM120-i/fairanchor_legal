@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { DraftNotice, PageFrame } from "@/components/page-frame";
 import { pageMetadata } from "@/lib/seo";
@@ -19,63 +20,90 @@ export default function DisclaimerPage() {
       <DraftNotice />
       <div className="prose-sections">
         <section>
-          <h2>What to share in your first message</h2>
+          <h2>
+            <T>What to share in your first message</T>
+          </h2>
           <p>
-            Give your name, a way to reach you, the general topic and any
-            upcoming deadline. For example, “I received a traffic ticket and
-            have a response deadline next week. Could we arrange a call?”
+            <T>
+              {
+                "Give your name, a way to reach you, the general topic and any upcoming deadline. For example, “I received a traffic ticket and have a response deadline next week. Could we arrange a call?”"
+              }
+            </T>
           </p>
           <p>
             <strong>
-              Keep confidential details and documents out of your first message.
+              <T>
+                {
+                  "Keep confidential details and documents out of your first message."
+                }
+              </T>
             </strong>{" "}
-            Leave out identification numbers, financial or medical records,
-            names of other people involved and detailed accounts of events.
+            <T>
+              {
+                "Leave out identification numbers, financial or medical records, names of other people involved and detailed accounts of events."
+              }
+            </T>
           </p>
         </section>
         <section>
-          <h2>Sharing documents safely</h2>
+          <h2>
+            <T>Sharing documents safely</T>
+          </h2>
           <p>
-            Emails, texts and app messages can reach the wrong person or be seen
-            by someone with access to a shared device. Before sending documents
-            or evidence, call{" "}
+            <T>
+              {
+                "Emails, texts and app messages can reach the wrong person or be seen by someone with access to a shared device. Before sending documents or evidence, call"
+              }
+            </T>{" "}
             <a className="underline" href={`tel:${siteConfig.phoneNumber}`}>
               {siteConfig.phone}
             </a>{" "}
-            to ask what FairAnchor needs and how to share it securely.
+            <T>
+              {"to ask what FairAnchor needs and how to share it securely."}
+            </T>
           </p>
         </section>
         <section>
-          <h2>When FairAnchor acts for you</h2>
+          <h2>
+            <T>When FairAnchor acts for you</T>
+          </h2>
           <p>
-            An inquiry or an automatic reply does not confirm that FairAnchor
-            has agreed to represent you. Before relying on the practice to act,
-            confirm that the practitioner has accepted your matter and agreed
-            with you on the work to be done.
+            <T>
+              {
+                "An inquiry or an automatic reply does not confirm that FairAnchor has agreed to represent you. Before relying on the practice to act, confirm that the practitioner has accepted your matter and agreed with you on the work to be done."
+              }
+            </T>
           </p>
         </section>
         <section>
-          <h2>Deadlines and outcomes</h2>
+          <h2>
+            <T>Deadlines and outcomes</T>
+          </h2>
           <p>
-            Contacting FairAnchor does not extend a deadline or change a hearing
-            date. If a deadline is near, seek prompt legal help. Do not wait for
-            a reply before taking steps to meet it.
+            <T>
+              {
+                "Contacting FairAnchor does not extend a deadline or change a hearing date. If a deadline is near, seek prompt legal help. Do not wait for a reply before taking steps to meet it."
+              }
+            </T>
           </p>
           <p>
-            Laws and procedures can change. Each matter depends on its facts,
-            and FairAnchor cannot guarantee a particular result.
+            <T>
+              {
+                "Laws and procedures can change. Each matter depends on its facts, and FairAnchor cannot guarantee a particular result."
+              }
+            </T>
           </p>
         </section>
         <p className="mt-8">
-          Read our{" "}
+          <T>Read our</T>{" "}
           <Link className="underline" href="/privacy/">
-            privacy notice
+            <T>privacy notice</T>
           </Link>{" "}
-          and{" "}
+          <T>and</T>{" "}
           <Link className="underline" href="/terms/">
-            website terms
+            <T>website terms</T>
           </Link>
-          .
+          <T>.</T>
         </p>
       </div>
     </PageFrame>

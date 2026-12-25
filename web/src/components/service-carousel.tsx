@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/language";
 import { StockPhoto } from "./stock-photo";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -21,6 +22,7 @@ const photos = ["traffic", "contracts", "housing"] as const;
 type ServiceSummary = { slug: string; title: string; intro: string };
 
 export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
+  const { t } = useLanguage();
   const ready = useSyncExternalStore(subscribeReady, clientReady, serverReady);
 
   const reduceMotion = useSyncExternalStore(
@@ -82,8 +84,8 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
       className="service-carousel"
       data-enhanced={ready}
       role="region"
-      aria-roledescription={ready ? "carousel" : undefined}
-      aria-label="Featured services"
+      aria-roledescription={ready ? t("carousel") : undefined}
+      aria-label={t("Featured services")}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setPlaying(false)}
@@ -104,28 +106,32 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
               pointerPlaying.current = null;
             }}
           >
-            {reduceMotion
-              ? "Automatic slides off"
-              : playing
-                ? "Pause slideshow"
-                : "Play slideshow"}
+            {t(
+              reduceMotion
+                ? "Automatic slides off"
+                : playing
+                  ? "Pause slideshow"
+                  : "Play slideshow",
+            )}
           </button>
           <span>
-            {reduceMotion
-              ? "Reduced motion enabled"
-              : "Automatic slides every 7 seconds"}
+            {t(
+              reduceMotion
+                ? "Reduced motion enabled"
+                : "Automatic slides every 7 seconds",
+            )}
           </span>
           <div className="carousel-arrows">
             <button
               type="button"
-              aria-label="Previous service"
+              aria-label={t("Previous service")}
               onClick={() => select(active - 1)}
             >
               ←
             </button>
             <button
               type="button"
-              aria-label="Next service"
+              aria-label={t("Next service")}
               onClick={() => select(active + 1)}
             >
               →
@@ -146,18 +152,20 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
               className="service-slide"
               hidden={ready && active !== index}
               role="group"
-              aria-roledescription={ready ? "slide" : undefined}
-              aria-label={`${index + 1} of ${items.length}: ${service.title}`}
+              aria-roledescription={ready ? t("slide") : undefined}
+              aria-label={`${index + 1} ${t("of")} ${items.length}: ${t(service.title)}`}
             >
               <StockPhoto photo={photo} />
               <div className="service-slide-copy">
                 <p className="eyebrow">
-                  Our services / {String(index + 1).padStart(2, "0")}
+                  {t("Our services / ")}
+                  {String(index + 1).padStart(2, "0")}
                 </p>
-                <h3>{service.title}</h3>
-                <p>{service.intro}</p>
+                <h3>{t(service.title)}</h3>
+                <p>{t(service.intro)}</p>
                 <Link className="text-link" href={`/services/${service.slug}/`}>
-                  Explore this service <span aria-hidden="true">→</span>
+                  {t("Explore this service ")}
+                  <span aria-hidden="true">→</span>
                 </Link>
               </div>
             </div>
@@ -168,7 +176,7 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
         <div
           className="carousel-picker"
           role="group"
-          aria-label="Choose a service"
+          aria-label={t("Choose a service")}
         >
           {items.map((service, index) => (
             <button
@@ -182,7 +190,7 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
               <span aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              {service.title}
+              {t(service.title)}
             </button>
           ))}
         </div>

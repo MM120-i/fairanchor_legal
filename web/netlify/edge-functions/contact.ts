@@ -1,6 +1,6 @@
 import type { Config, Context } from "@netlify/edge-functions";
 import { getDeployStore } from "@netlify/blobs";
-import site from "../../../config/site.json" with { type: "json" };
+import site from "../../config/site.json" with { type: "json" };
 
 import {
   publicOrigin,

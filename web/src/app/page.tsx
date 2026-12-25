@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { ButtonLink, Container } from "@/components/ui";
@@ -23,21 +24,30 @@ export default function Home() {
         <StockPhoto photo="handshake" banner eager />
         <Container>
           <div className="hero-copy">
-            <p className="eyebrow">Serving Toronto &amp; the GTA</p>
+            <p className="eyebrow">
+              <T>Serving Toronto &amp; the GTA</T>
+            </p>
             <h1>
-              Paralegal &amp; notary services <em>in Scarborough</em>
+              <T>Paralegal &amp; notary services</T>{" "}
+              <em>
+                <T>in Scarborough</T>
+              </em>
             </h1>
             <p className="lead">
-              Get help with traffic tickets, small claims and landlord and
-              tenant disputes. All services are available in{" "}
-              {siteConfig.languages}.
+              <T>
+                {
+                  "Get help with traffic tickets, small claims and landlord and tenant disputes. All services are available in"
+                }
+              </T>{" "}
+              <T>{siteConfig.languages}</T>
+              <T>.</T>
             </p>
             <div className="hero-actions">
               <ButtonLink href="#services">
-                Find your service <span aria-hidden="true">↓</span>
+                <T>Find your service</T> <span aria-hidden="true">↓</span>
               </ButtonLink>
               <ButtonLink href="/contact/" variant="secondary">
-                Free consultation
+                <T>Free consultation</T>
               </ButtonLink>
             </div>
           </div>
@@ -52,10 +62,16 @@ export default function Home() {
         <Container>
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Our services</p>
-              <h2 id="services-title">Find the service you need.</h2>
+              <p className="eyebrow">
+                <T>Our services</T>
+              </p>
+              <h2 id="services-title">
+                <T>Find the service you need.</T>
+              </h2>
             </div>
-            <p>Choose a practice area to see how we can help.</p>
+            <p>
+              <T>Choose a practice area to see how we can help.</T>
+            </p>
           </div>
           <ServiceCarousel
             items={practiceAreas
@@ -70,12 +86,14 @@ export default function Home() {
             {siteConfig.notary && (
               <>
                 <Link href="/services/notary/">
-                  Notary services and affidavits
-                </Link>
-                {" · "}
+                  <T>Notary services and affidavits</T>
+                </Link>{" "}
+                <T>·</T>{" "}
               </>
             )}
-            <Link href="/services/">Browse all services</Link>
+            <Link href="/services/">
+              <T>Browse all services</T>
+            </Link>
           </p>
         </Container>
       </section>
@@ -83,22 +101,32 @@ export default function Home() {
         <Container className="about-preview">
           <StockPhoto photo="meeting" />
           <div>
-            <p className="eyebrow">About FairAnchor</p>
-            <h2>Meet Syed Monzur Ali, MBA</h2>
+            <p className="eyebrow">
+              <T>About FairAnchor</T>
+            </p>
+            <h2>
+              <T>Meet Syed Monzur Ali, MBA</T>
+            </h2>
             <p className="lead">
-              Syed is a licensed paralegal
-              {siteConfig.notary && " and notary public"} serving Toronto and
-              the Greater Toronto Area from Scarborough.
+              <T>Syed is a licensed paralegal</T>
+              <T>{siteConfig.notary && " and notary public"}</T>
+              <T>
+                {
+                  " serving Toronto and the Greater Toronto Area from Scarborough."
+                }
+              </T>
             </p>
             <p>
-              Meet by phone, online or by appointment at our{" "}
+              <T>Meet by phone, online or by appointment at our</T>{" "}
               <Link className="underline" href="/contact/#office">
-                Danforth Avenue office
+                <T>Danforth Avenue office</T>
               </Link>
-              . Consultations are available in {siteConfig.languages}.
+              <T>. Consultations are available in</T>{" "}
+              <T>{siteConfig.languages}</T>
+              <T>.</T>
             </p>
             <Link className="text-link" href="/about/">
-              About the practice <span aria-hidden="true">→</span>
+              <T>About the practice</T> <span aria-hidden="true">→</span>
             </Link>
           </div>
         </Container>
@@ -107,11 +135,15 @@ export default function Home() {
         <Container>
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Getting started</p>
-              <h2>What happens next?</h2>
+              <p className="eyebrow">
+                <T>Getting started</T>
+              </p>
+              <h2>
+                <T>What happens next?</T>
+              </h2>
             </div>
             <Link className="text-link" href="/how-it-works/">
-              Read the full process <span aria-hidden="true">→</span>
+              <T>Read the full process</T> <span aria-hidden="true">→</span>
             </Link>
           </div>
           <ol className="steps">
@@ -131,8 +163,12 @@ export default function Home() {
             ].map(([title, body], index) => (
               <li key={title}>
                 <span>{index + 1}</span>
-                <h3>{title}</h3>
-                <p>{body}</p>
+                <h3>
+                  <T>{title}</T>
+                </h3>
+                <p>
+                  <T>{body}</T>
+                </p>
               </li>
             ))}
           </ol>

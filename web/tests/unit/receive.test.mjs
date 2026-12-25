@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { receive, config } from "../../netlify/edge-functions/contact.ts";
 import { config as guard } from "../../netlify/edge-functions/guard-forms.ts";
 import { fictionalContact } from "../../src/lib/contact-validation.ts";
-import site from "../../../config/site.json" with { type: "json" };
+import site from "../../config/site.json" with { type: "json" };
 
 const origin = "https://fixture-practice.ca";
 

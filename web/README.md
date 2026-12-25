@@ -19,6 +19,6 @@ Checks: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`.
 Browser checks run through `python ../scripts/test_website.py` after a build.
 `npm run test:e2e` alone expects that static test server already on port 3100.
 
-Business details live in `../config/site.json`. Builds default to an unindexed
+Business details live in `config/site.json`. Builds default to an unindexed
 preview. See the [root README](../README.md) for the public-build gate, email
 contact behavior, hosting requirements and deferred API work.

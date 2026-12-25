@@ -1,3 +1,4 @@
+import { T } from "@/components/language";
 import Link from "next/link";
 import { PageFrame } from "@/components/page-frame";
 import { pageMetadata } from "@/lib/seo";
@@ -10,129 +11,158 @@ export const metadata = pageMetadata(
   "bn_CA",
 );
 
-const minutes = siteConfig.consultationMinutes.toLocaleString("bn");
+const minutes = siteConfig.consultationMinutes.toString();
 
 export default function BengaliPage() {
   return (
     <PageFrame
-      lang="bn"
       showPhone
-      eyebrow="বাংলায় সেবা"
+      eyebrow="Services in Bengali"
       title={
         siteConfig.notary
-          ? "বাংলায় প্যারালিগাল ও নোটারি সেবা"
-          : "বাংলায় প্যারালিগাল সেবা"
+          ? "Paralegal and notary services in Bengali"
+          : "Paralegal services in Bengali"
       }
-      intro="স্কারবোরো, টরন্টো ও গ্রেটার টরন্টো এলাকায় আমরা বাংলা ও ইংরেজিতে সেবা দিই। আপনার বিষয়টি নিয়ে লাইসেন্সপ্রাপ্ত প্যারালিগাল সৈয়দ মনজুর আলীর সঙ্গে বাংলায় কথা বলতে পারেন।"
+      intro="We serve Scarborough, Toronto and the GTA in Bengali and English. Discuss your matter in Bengali with licensed paralegal Syed Monzur Ali."
     >
       {!siteConfig.isPublic && (
         <p className="notice">
-          সাইটটি এখনো পরীক্ষামূলক পর্যায়ে আছে। ফর্ম দিয়ে বার্তা পাঠানো যায় না। সরাসরি
-          ফোন বা ইমেইল করুন।
+          <T>
+            {
+              "This site is in preview. The form does not send messages. Please call or email directly."
+            }
+          </T>
         </p>
       )}
       <div className="split bengali-services">
         <div className="prose-sections">
           <section>
-            <h2>ট্রাফিক টিকিট ও প্রাদেশিক আইন লঙ্ঘনের অভিযোগ</h2>
+            <h2>
+              <T>Traffic tickets and provincial offences</T>
+            </h2>
             <p>
-              অতিরিক্ত গতিতে গাড়ি চালানো, লাল বাতি অমান্য করা বা লাইসেন্স ও বীমা
-              সংক্রান্ত অভিযোগ নিয়ে কথা বলতে পারেন। টিকিটে কী অভিযোগ লেখা আছে এবং
-              পরবর্তী তারিখ কবে, তা দেখে রাখুন।
+              <T>
+                {
+                  "Ask about speeding, red lights, licensing or insurance charges. Check your ticket for the charge and next date."
+                }
+              </T>
             </p>
-            <Link
-              className="text-link"
-              href="/services/provincial-offences/"
-              lang="en"
-            >
-              Traffic tickets &amp; provincial offences (English) →
+            <Link className="text-link" href="/services/provincial-offences/">
+              <T>Traffic tickets &amp; provincial offences →</T>
             </Link>
           </section>
           <section>
-            <h2>পাওনা টাকা ও ব্যক্তিগত সম্পত্তির দাবি</h2>
+            <h2>
+              <T>Claims for money and personal property</T>
+            </h2>
             <p>
-              কাজের টাকা বাকি আছে, চুক্তি নিয়ে বিরোধ হয়েছে বা আপনার বিরুদ্ধে দাবি
-              করা হয়েছে? স্মল ক্লেইমস কোর্টে দাবি করা বা তার জবাব দেওয়ার বিষয়ে আমরা
-              কীভাবে সাহায্য করতে পারি তা নিয়ে আলোচনা করুন।
+              <T>
+                {
+                  "Unpaid for work, facing a contract dispute or responding to a claim? Discuss how we can help you file or defend a Small Claims Court claim."
+                }
+              </T>
             </p>
-            <Link
-              className="text-link"
-              href="/services/small-claims/"
-              lang="en"
-            >
-              Small Claims Court (English) →
+            <Link className="text-link" href="/services/small-claims/">
+              <T>Small Claims Court →</T>
             </Link>
           </section>
           <section>
-            <h2>বাড়িওয়ালা ও ভাড়াটিয়ার মধ্যে বিরোধ</h2>
+            <h2>
+              <T>Disputes between landlords and tenants</T>
+            </h2>
             <p>
-              বকেয়া ভাড়া, মেরামত বা উচ্ছেদের নোটিশ নিয়ে বাড়িওয়ালা ও ভাড়াটিয়া
-              উভয়েই যোগাযোগ করতে পারেন। শুনানির তারিখ ঠিক হয়ে থাকলে প্রথমবার কথা
-              বলার সময়ই তা জানান।
+              <T>
+                {
+                  "Landlords and tenants can ask about rent arrears, repairs or eviction notices. Mention any hearing date when we first speak."
+                }
+              </T>
             </p>
-            <Link
-              className="text-link"
-              href="/services/landlord-tenant/"
-              lang="en"
-            >
-              Landlord &amp; Tenant Board (English) →
+            <Link className="text-link" href="/services/landlord-tenant/">
+              <T>Landlord &amp; Tenant Board →</T>
             </Link>
           </section>
           {siteConfig.notary && (
             <section>
-              <h2>নোটারি ও হলফনামা</h2>
+              <h2>
+                <T>Notarization and affidavits</T>
+              </h2>
               <p>
-                কোনো নথি নোটারি করাতে বা হলফনামার জন্য সাহায্য লাগলে আগে ফোন করুন।
-                নথির নাম এবং যে প্রতিষ্ঠান নথিটি চেয়েছে তাদের নির্দেশনা জানান। কী
-                সঙ্গে আনতে হবে এবং ফি কত, তা জেনে নিন।
+                <T>
+                  {
+                    "Call ahead for help with notarization or an affidavit. Tell us the document name and the requesting organization’s instructions. Ask what to bring and how much it will cost."
+                  }
+                </T>
               </p>
-              <Link className="text-link" href="/services/notary/" lang="en">
-                Notary services &amp; affidavits (English) →
+              <Link className="text-link" href="/services/notary/">
+                <T>Notary services &amp; affidavits →</T>
               </Link>
             </section>
           )}
         </div>
         <aside className="side-note">
-          <h2>বাংলায় কথা বলতে চান?</h2>
+          <h2>
+            <T>Would you like to speak Bengali?</T>
+          </h2>
           <p>
-            প্রথম {minutes} মিনিটের পরামর্শ বিনামূল্যে। ফোনে, ভিডিও কলে বা আগে থেকে
-            সময় নিয়ে অফিসে কথা বলতে পারেন।
+            <T>Your first</T> <T>{minutes}</T>
+            <T>
+              {
+                " minutes of consultation are free. Speak by phone, video call or in our office by appointment."
+              }
+            </T>
           </p>
           <p>
-            ইমেইল বা মেসেজে গোপন তথ্য, পরিচয়পত্রের নম্বর বা নথি পাঠাবেন না। কীভাবে
-            নিরাপদে নথি পাঠাবেন তা জানতে আগে ফোন করুন।
+            <T>
+              {
+                "Do not send confidential information, identification numbers or documents by email or message. Call first to discuss secure sharing."
+              }
+            </T>
           </p>
-          <Link className="text-link" href="/disclaimer/" lang="en">
-            Legal disclaimer (English) →
+          <Link className="text-link" href="/disclaimer/">
+            <T>Legal disclaimer →</T>
           </Link>
           {siteConfig.email && (
             <a
               className="text-link"
-              lang="en"
+
               href={`mailto:${siteConfig.email}`}
             >
               {siteConfig.email}
             </a>
           )}
-          <h3>অফিসের ঠিকানা ও সময়</h3>
-          <p lang="en">{siteConfig.address}</p>
+          <h3>
+            <T>Office address and hours</T>
+          </h3>
           <p>
-            প্রতিদিন সকাল ৯টা থেকে বিকেল ৫টা পর্যন্ত। আসার আগে সময় ঠিক করে নিন।
+            <T>{siteConfig.address}</T>
           </p>
-          <h3>ফি কত?</h3>
           <p>
-            আমাদের ফি প্রতি ঘণ্টায় {siteConfig.hourlyRate}। চাইলে কাজ শুরুর আগেই পুরো
-            কাজের জন্য একটি নির্দিষ্ট ফি ঠিক করে নিতে পারেন। প্রযোজ্য কর ও অন্যান্য খরচ
-            আলাদা।
+            <T>
+              {
+                "Daily from 9 am to 5 pm. Arrange an appointment before visiting."
+              }
+            </T>
           </p>
-          <Link className="text-link" href="/fees/" lang="en">
-            Fees and expenses (English) →
+          <h3>
+            <T>What are the fees?</T>
+          </h3>
+          <p>
+            <T>Our rate per hour is</T> {siteConfig.hourlyRate}
+            <T>
+              {
+                ". You can also agree on a fixed fee before work starts. Applicable taxes and expenses are separate."
+              }
+            </T>
+          </p>
+          <Link className="text-link" href="/fees/">
+            <T>Fees and expenses →</T>
           </Link>
         </aside>
       </div>
       <p className="notice mt-10">
-        শুধু যোগাযোগ করলেই আমরা আপনার পক্ষে কাজ করার দায়িত্ব নিই না। কোনো সময়সীমাও
-        বাড়ে না।
+        <T>
+          {"Contact alone does not confirm representation or extend deadlines."}
+        </T>
       </p>
     </PageFrame>
   );

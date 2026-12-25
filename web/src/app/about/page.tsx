@@ -1,3 +1,4 @@
+import { T, BengaliLink } from "@/components/language";
 import Link from "next/link";
 import { Highlights } from "@/components/highlights";
 import { pageMetadata } from "@/lib/seo";
@@ -22,89 +23,128 @@ export default function Page() {
     >
       <DraftNotice />
       <div className="about-profile">
-        <div
-          className="portrait-placeholder"
-          role="img"
-          aria-label="Practitioner portrait pending"
-        >
+        <div className="portrait-placeholder">
           <span className="portrait-monogram" aria-hidden="true">
             FA
           </span>
           <div>
-            <strong>Meet your practitioner</strong>
-            <p>[Approved photograph pending]</p>
+            <strong>
+              <T>Meet your practitioner</T>
+            </strong>
+            <p>
+              <T>[Approved photograph pending]</T>
+            </p>
           </div>
         </div>
         <div className="profile-copy" id="syed-monzur-ali">
-          <p className="eyebrow">The person behind the practice</p>
-          <h2>Syed Monzur Ali, MBA</h2>
+          <p className="eyebrow">
+            <T>The person behind the practice</T>
+          </p>
+          <h2>
+            <T>Syed Monzur Ali, MBA</T>
+          </h2>
           <p className="profile-designation">
-            Licensed Paralegal · Notary Public · Commissioner for Taking
-            Affidavits
+            <T>
+              {
+                "Licensed Paralegal · Notary Public · Commissioner for Taking Affidavits"
+              }
+            </T>
           </p>
           <p>
-            Syed Monzur Ali leads FairAnchor and is a licensed paralegal and
-            member of the Law Society of Ontario (LSO). He helps clients with
-            provincial offences, including traffic tickets and Highway Traffic
-            Act matters, as well as Small Claims Court and Landlord and Tenant
-            Board disputes.
+            <T>
+              {
+                "Syed Monzur Ali leads FairAnchor and is a licensed paralegal and member of the Law Society of Ontario (LSO). He helps clients with provincial offences, including traffic tickets and Highway Traffic Act matters, as well as Small Claims Court and Landlord and Tenant Board disputes."
+              }
+            </T>
           </p>
           <p>
-            He listens to your concerns and explains your options in plain
-            language so you can make informed decisions.
+            <T>
+              {
+                "He listens to your concerns and explains your options in plain language so you can make informed decisions."
+              }
+            </T>
           </p>
           {siteConfig.notary && (
             <p>
-              His appointment as a Notary Public took effect on November 24,
-              2026. It is a lifetime appointment, subject to maintaining an
-              active licence in good standing with the Law Society of Ontario.{" "}
+              <T>
+                {
+                  "His appointment as a Notary Public took effect on November 24, 2026. It is a lifetime appointment, subject to maintaining an active licence in good standing with the Law Society of Ontario."
+                }
+              </T>{" "}
               <Link href="/services/notary/" className="underline">
-                Learn about notary appointments.
+                <T>Learn about notary appointments.</T>
               </Link>
             </p>
           )}
           <ButtonLink href="/contact/" variant="secondary">
-            Contact the practice
+            <T>Contact the practice</T>
           </ButtonLink>
         </div>
       </div>
       <section className="approach-section" aria-labelledby="approach-title">
-        <p className="eyebrow">Our approach</p>
-        <h2 id="approach-title">What matters to FairAnchor</h2>
+        <p className="eyebrow">
+          <T>Our approach</T>
+        </p>
+        <h2 id="approach-title">
+          <T>What matters to FairAnchor</T>
+        </h2>
         <div className="principles-grid">
           <div>
             <span aria-hidden="true">01</span>
-            <h3>Listening first</h3>
+            <h3>
+              <T>Listening first</T>
+            </h3>
             <p>
-              Taking the time to understand the question and the circumstances.
+              <T>
+                {
+                  "Taking the time to understand the question and the circumstances."
+                }
+              </T>
             </p>
           </div>
           <div>
             <span aria-hidden="true">02</span>
-            <h3>Clear explanations</h3>
+            <h3>
+              <T>Clear explanations</T>
+            </h3>
             <p>
-              Discussing the process, scope and expectations in plain language.
+              <T>
+                {
+                  "Discussing the process, scope and expectations in plain language."
+                }
+              </T>
             </p>
           </div>
           <div>
             <span aria-hidden="true">03</span>
-            <h3>Thoughtful preparation</h3>
-            <p>A considered approach to the work agreed with each client.</p>
+            <h3>
+              <T>Thoughtful preparation</T>
+            </h3>
+            <p>
+              <T>
+                {"A considered approach to the work agreed with each client."}
+              </T>
+            </p>
           </div>
         </div>
       </section>
       <section className="area-panel">
-        <h2>Consultations in {siteConfig.languages}</h2>
+        <h2>
+          <T>Consultations in</T> <T>{siteConfig.languages}</T>
+        </h2>
         <p lang="bn">
-          <Link href="/bengali/" className="underline">
+          <BengaliLink className="underline">
             বাংলায় আমাদের সেবাগুলো দেখুন
-          </Link>
+          </BengaliLink>
         </p>
         <p>
-          Meet in person by appointment at {siteConfig.address}, by phone or
-          virtually.
+          <T>Meet in person by appointment at</T> <T>{siteConfig.address}</T>
+          <T>, by phone or virtually.</T>
         </p>
-        <p>{siteConfig.hours}.</p>
+        <p>
+          <T>{siteConfig.hours}</T>
+          <T>.</T>
+        </p>
       </section>
       <ContactCTA />
     </PageFrame>

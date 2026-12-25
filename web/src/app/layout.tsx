@@ -1,3 +1,4 @@
+import { T, LanguageProvider } from "@/components/language";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { siteConfig } from "@/lib/site-config";
@@ -26,15 +27,17 @@ const RootLayout = ({ children }: RootLayoutProps) => {
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col antialiased">
-        <BusinessData />
-        <a href="#main-content" className="skip-link">
-          Skip to content
-        </a>
-        <SiteHeader />
-        <main id="main-content" tabIndex={-1} className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        <LanguageProvider>
+          <BusinessData />
+          <a href="#main-content" className="skip-link">
+            <T>Skip to content</T>
+          </a>
+          <SiteHeader />
+          <main id="main-content" tabIndex={-1} className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+        </LanguageProvider>
       </body>
     </html>
   );

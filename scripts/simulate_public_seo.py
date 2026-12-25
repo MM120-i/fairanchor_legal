@@ -34,11 +34,11 @@ def main() -> None:
                 '\nif (nextConfig.turbopack) nextConfig.turbopack.root = path.resolve(__dirname, "../../..");\n'
             )
 
-        fixture = json.loads((ROOT / "config/site.json").read_text(encoding="utf-8"))
+        fixture = json.loads((WEB / "config/site.json").read_text(encoding="utf-8"))
         fixture.update(website_url=ORIGIN, content_status="approved")
         fixture["approvals"] = dict.fromkeys(fixture["approvals"], True)
-        (root / "config").mkdir()
-        (root / "config/site.json").write_text(json.dumps(fixture), encoding="utf-8")
+        (app / "config").mkdir()
+        (app / "config/site.json").write_text(json.dumps(fixture), encoding="utf-8")
 
         # Exercise the real renderer only. This draft is never a release artifact.
         subprocess.run(

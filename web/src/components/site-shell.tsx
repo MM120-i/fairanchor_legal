@@ -1,8 +1,9 @@
+import { T, LanguageSwitch, LocalizedNav } from "@/components/language";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { OfficeMap } from "./office-map";
-import { LanguageSwitch, SiteNavigation } from "@/components/site-navigation";
+import { SiteNavigation } from "@/components/site-navigation";
 import { siteConfig } from "@/lib/site-config";
 
 const footerLinks = [
@@ -16,22 +17,20 @@ const footerLinks = [
 
 function SiteLogo({ eager = false }: { eager?: boolean }) {
   return (
-    <Link
-      href="/"
-      prefetch={false}
-      className="wordmark"
-      aria-label="FairAnchor home"
-    >
+    <Link href="/" prefetch={false} className="wordmark">
+      <span className="sr-only">
+        <T>FairAnchor home</T>
+      </span>
       {siteConfig.logo ? (
         <Image
           src={siteConfig.logo}
-          alt={siteConfig.displayName}
+          alt=""
           width={768}
           height={768}
           loading={eager ? "eager" : "lazy"}
         />
       ) : (
-        "FairAnchor Paralegal Services"
+        <T>FairAnchor Paralegal Services</T>
       )}
     </Link>
   );
@@ -43,11 +42,13 @@ export function SiteHeader() {
       <div className="utility-bar">
         <Container>
           <p>
-            {siteConfig.isPublic
-              ? "Scarborough, Ontario · By appointment only"
-              : siteConfig.contactMode === "test"
-                ? "Website preview · Fictional delivery tests only"
-                : "Website preview · The inquiry form does not send messages"}
+            <T>
+              {siteConfig.isPublic
+                ? "Scarborough, Ontario · By appointment only"
+                : siteConfig.contactMode === "test"
+                  ? "Website preview · Fictional delivery tests only"
+                  : "Website preview · The inquiry form does not send messages"}
+            </T>
           </p>
           <a href={`tel:${siteConfig.phoneNumber}`}>{siteConfig.phone}</a>
           <LanguageSwitch className="language-switch" />
@@ -57,7 +58,7 @@ export function SiteHeader() {
         <SiteLogo eager />
         <SiteNavigation />
         <Link className="button consultation-link" href="/contact/">
-          Free consultation <span aria-hidden="true">→</span>
+          <T>Free consultation</T> <span aria-hidden="true">→</span>
         </Link>
       </Container>
     </header>
@@ -74,12 +75,21 @@ export function SiteFooter() {
           id="location"
         >
           <div>
-            <p className="eyebrow">Visit FairAnchor</p>
-            <h2 id="office-title">Our Scarborough office</h2>
-            <address>{siteConfig.address}</address>
-            <p>{siteConfig.hours}.</p>
+            <p className="eyebrow">
+              <T>Visit FairAnchor</T>
+            </p>
+            <h2 id="office-title">
+              <T>Our Scarborough office</T>
+            </h2>
+            <address>
+              <T>{siteConfig.address}</T>
+            </address>
+            <p>
+              <T>{siteConfig.hours}</T>
+              <T>.</T>
+            </p>
             <a className="text-link" href={siteConfig.mapUrl}>
-              Open in Google Maps <span aria-hidden="true">↗</span>
+              <T>Open in Google Maps</T> <span aria-hidden="true">↗</span>
             </a>
           </div>
           <OfficeMap />
@@ -87,30 +97,38 @@ export function SiteFooter() {
         <div className="footer-grid">
           <div>
             <SiteLogo />
-            <p>Serving Toronto and the GTA in {siteConfig.languages}.</p>
+            <p>
+              <T>Serving Toronto and the GTA in</T>{" "}
+              <T>{siteConfig.languages}</T>
+              <T>.</T>
+            </p>
             <LanguageSwitch className="text-link" />
           </div>
-          <nav aria-label="Footer navigation">
-            <h2>Useful links</h2>
+          <LocalizedNav aria-label="Footer navigation">
+            <h2>
+              <T>Useful links</T>
+            </h2>
             <ul>
               {footerLinks.map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} prefetch={false}>
-                    {label}
+                    <T>{label}</T>
                   </Link>
                 </li>
               ))}
               {siteConfig.notary && (
                 <li>
                   <Link href="/services/notary/" prefetch={false}>
-                    Notary services &amp; affidavits
+                    <T>Notary services &amp; affidavits</T>
                   </Link>
                 </li>
               )}
             </ul>
-          </nav>
+          </LocalizedNav>
           <div>
-            <h2>Contact the practice</h2>
+            <h2>
+              <T>Contact the practice</T>
+            </h2>
             <p>
               <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
                 {siteConfig.phone}
@@ -123,24 +141,27 @@ export function SiteFooter() {
               )}
             </p>
             <Link href="/contact/" className="text-link">
-              All contact information <span aria-hidden="true">→</span>
+              <T>All contact information</T> <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
         <div className="footer-bottom">
           <p>
-            General information only. Contacting us does not confirm
-            representation or extend a deadline. No outcome is guaranteed.
+            <T>
+              {
+                "General information only. Contacting us does not confirm representation or extend a deadline. No outcome is guaranteed."
+              }
+            </T>
           </p>
           <div>
             <Link href="/privacy/" prefetch={false}>
-              Privacy
+              <T>Privacy</T>
             </Link>
             <Link href="/terms/" prefetch={false}>
-              Terms
+              <T>Terms</T>
             </Link>
             <Link href="/disclaimer/" prefetch={false}>
-              Legal disclaimer
+              <T>Legal disclaimer</T>
             </Link>
           </div>
         </div>

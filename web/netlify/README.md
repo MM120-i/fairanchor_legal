@@ -48,7 +48,7 @@ deployment, even when private.
 - Assign an authorized reviewer to check Forms regularly, including spam.
   Confirm your dad has the required access. Agree on data handling, retention
   and deletion. Review provider processing locations, Privacy and Terms.
-- Only after a successful hosted test, approve delivery in config/site.json.
+- Only after a successful hosted test, approve delivery in web/config/site.json.
   Run npm run check:launch in web to identify blockers. The preview form
   stays flagged until a live build. Resolve placeholders, confirm the
   canonical HTTPS origin and obtain all approvals before publishing.

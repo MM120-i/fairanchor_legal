@@ -1,3 +1,4 @@
+import { T, BengaliLink } from "@/components/language";
 import Link from "next/link";
 import { services } from "@/lib/services";
 import { PageFrame } from "@/components/page-frame";
@@ -22,43 +23,48 @@ export default function Page() {
     >
       <div className="split contact-layout">
         <aside className="side-note">
-          <h2>Before you send a message</h2>
+          <h2>
+            <T>Before you send a message</T>
+          </h2>
           <p>
-            Share only your contact details, the general topic and any upcoming
-            deadline. Keep confidential details and attachments out of email,
-            texts and messaging apps. Call first to ask how to share documents
-            securely.
+            <T>
+              {
+                "Share only your contact details, the general topic and any upcoming deadline. Keep confidential details and attachments out of email, texts and messaging apps. Call first to ask how to share documents securely."
+              }
+            </T>
           </p>
           <Link href="/disclaimer/" className="text-link">
-            Read the legal disclaimer
+            <T>Read the legal disclaimer</T>
           </Link>
-          <h2 className="mt-6">Call or text</h2>
+          <h2 className="mt-6">
+            <T>Call or text</T>
+          </h2>
           <p>
             <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
               {siteConfig.phone}
             </a>{" "}
             ·{" "}
             <a className="text-link" href={`sms:${siteConfig.phoneNumber}`}>
-              Send a text
+              <T>Send a text</T>
             </a>
           </p>
           <p>
-            Use the same number for{" "}
+            <T>Use the same number for</T>{" "}
             <a
               className="text-link"
               href={`https://wa.me/${siteConfig.phoneNumber.slice(1)}`}
             >
-              WhatsApp
+              <T>WhatsApp</T>
             </a>
-            , imo, Telegram or Viber.
+            <T>, imo, Telegram or Viber.</T>
           </p>
           <h2 className="mt-6" id="email-heading">
-            Email FairAnchor
+            <T>Email FairAnchor</T>
           </h2>
           <EmailContact />
           {siteConfig.alternateEmail && (
             <p>
-              Alternate email
+              <T>Alternate email</T>
               <br />
               <a
                 className="text-link"
@@ -69,22 +75,27 @@ export default function Page() {
             </p>
           )}
           <h2 className="mt-6" id="office">
-            Visit by appointment
+            <T>Visit by appointment</T>
           </h2>
           <p>
             <a className="text-link" href={siteConfig.mapUrl}>
-              {siteConfig.address}
+              <T>{siteConfig.address}</T>
             </a>
           </p>
-          <p>{siteConfig.hours}.</p>
+          <p>
+            <T>{siteConfig.hours}</T>
+            <T>.</T>
+          </p>
           <p lang="bn">
             আমরা বাংলা ভাষায়ও কথা বলি।{" "}
-            <Link href="/bengali/" className="underline">
-              বাংলায় সেবার তথ্য
-            </Link>
+            <BengaliLink className="underline">বাংলায় সেবার তথ্য</BengaliLink>
           </p>
           <p>
-            Contacting us does not confirm representation or extend a deadline.
+            <T>
+              {
+                "Contacting us does not confirm representation or extend a deadline."
+              }
+            </T>
           </p>
         </aside>
         <ContactForm

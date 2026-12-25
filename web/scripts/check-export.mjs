@@ -12,7 +12,7 @@ if (preflight) {
   const { validatePublication } = await import("../src/lib/publication.ts");
 
   const config = JSON.parse(
-    readFileSync(new URL("../../config/site.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../config/site.json", import.meta.url), "utf8"),
   );
 
   errors.push(...validatePublication(config, "public"));

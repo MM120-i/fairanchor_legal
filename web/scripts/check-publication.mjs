@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { validatePublication } from "../src/lib/publication.ts";
 
 const config = JSON.parse(
-  readFileSync(new URL("../../config/site.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../config/site.json", import.meta.url), "utf8"),
 );
 
 const release = process.argv.includes("--production")

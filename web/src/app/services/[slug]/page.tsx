@@ -1,3 +1,4 @@
+import { T, BengaliLink, LocalizedNav } from "@/components/language";
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -68,69 +69,93 @@ export default async function Page({ params }: Props) {
         <div className="prose-sections">
           <section>
             <h2>
-              {isNotary ? "Your notary in Scarborough" : "About this service"}
+              <T>
+                {isNotary ? "Your notary in Scarborough" : "About this service"}
+              </T>
             </h2>
-            <p>{service.description}</p>
+            <p>
+              <T>{service.description}</T>
+            </p>
           </section>
           {service.sections.map((section) => (
             <section key={section.title}>
-              <h2>{section.title}</h2>
+              <h2>
+                <T>{section.title}</T>
+              </h2>
               <ul>
                 {section.items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>
+                    <T>{item}</T>
+                  </li>
                 ))}
               </ul>
             </section>
           ))}
           {service.group === "traffic" && (
             <section>
-              <h2>How FairAnchor may help</h2>
+              <h2>
+                <T>How FairAnchor may help</T>
+              </h2>
               <p>
-                We can review your records, explain your options and help
-                prepare documents. If you need representation, we’ll discuss
-                which proceedings we can attend and what the work would cost.
+                <T>
+                  We can review your records, explain your options and help
+                  prepare documents. If you need representation, we’ll discuss
+                  which proceedings we can attend and what the work would cost.
+                </T>
               </p>
             </section>
           )}
           <section>
-            <h2>Common questions</h2>
+            <h2>
+              <T>Common questions</T>
+            </h2>
             <QuestionList questions={service.questions} />
             {isNotary && (
               <a
                 className="text-link"
                 href="https://www.ontario.ca/page/find-notary-public-or-commissioner-oaths-taking-affidavits"
               >
-                Ontario’s guide to notaries and commissioners
+                <T>Ontario’s guide to notaries and commissioners</T>
               </a>
             )}
           </section>
           {!isNotary && (
             <section>
-              <h2>Before we begin</h2>
+              <h2>
+                <T>Before we begin</T>
+              </h2>
               <p>
-                We check whether we can take your matter and whether there’s a
-                conflict of interest. We agree on the work and fees with you
-                before we start.
+                <T>
+                  We check whether we can take your matter and whether there’s a
+                  conflict of interest. We agree on the work and fees with you
+                  before we start.
+                </T>
               </p>
               <p>
-                Keep relevant notices, correspondence and dates available.
-                Please do not send sensitive documents through the general
-                inquiry form.
+                <T>
+                  Keep relevant notices, correspondence and dates available.
+                  Please do not send sensitive documents through the general
+                  inquiry form.
+                </T>
               </p>
               <Link className="text-link" href="/fees/">
-                Read about fees and additional costs →
+                <T>Read about fees and additional costs →</T>
               </Link>
             </section>
           )}
           <p className="notice mt-6">
-            General information, not advice for your case. Outcomes are not
-            guaranteed. Contacting FairAnchor does not extend a deadline or
-            confirm representation.
+            <T>
+              General information, not advice for your case. Outcomes are not
+              guaranteed. Contacting FairAnchor does not extend a deadline or
+              confirm representation.
+            </T>
           </p>
         </div>
         <aside className="side-note">
-          <nav className="service-sidebar" aria-label="Other services">
-            <h2>Practice areas</h2>
+          <LocalizedNav className="service-sidebar" aria-label="Other services">
+            <h2>
+              <T>Practice areas</T>
+            </h2>
             <ul>
               {practiceAreas.map((item) => (
                 <li key={item.slug}>
@@ -141,57 +166,71 @@ export default async function Page({ params }: Props) {
                       item.slug === service.slug ? "page" : undefined
                     }
                   >
-                    {item.title}
+                    <T>{item.title}</T>
                   </Link>
                 </li>
               ))}
             </ul>
-          </nav>
+          </LocalizedNav>
           {related.length > 0 && (
-            <nav
+            <LocalizedNav
               className="service-sidebar"
               aria-label="Related traffic topics"
             >
-              <h2>Related traffic topics</h2>
+              <h2>
+                <T>Related traffic topics</T>
+              </h2>
               <ul>
                 {related.map((topic) => (
                   <li key={topic.slug}>
                     <Link prefetch={false} href={`/services/${topic.slug}/`}>
-                      {topic.title}
+                      <T>{topic.title}</T>
                     </Link>
                   </li>
                 ))}
               </ul>
-            </nav>
+            </LocalizedNav>
           )}
           {isNotary ? (
             <>
-              <h2>Arrange an appointment</h2>
-              <p>{siteConfig.address}</p>
-              <p>{siteConfig.hours}.</p>
+              <h2>
+                <T>Arrange an appointment</T>
+              </h2>
+              <p>
+                <T>{siteConfig.address}</T>
+              </p>
+              <p>
+                <T>{siteConfig.hours}</T>
+                <T>.</T>
+              </p>
               <Link className="text-link" href="/contact/">
-                More ways to contact us →
+                <T>More ways to contact us →</T>
               </Link>
             </>
           ) : (
             <>
-              <h2>Have a date coming up?</h2>
+              <h2>
+                <T>Have a date coming up?</T>
+              </h2>
               <p>
-                Include the next deadline or appearance date in your brief
-                inquiry. Continue to follow the instructions on your documents.
+                <T>
+                  Include the next deadline or appearance date in your brief
+                  inquiry. Continue to follow the instructions on your
+                  documents.
+                </T>
               </p>
             </>
           )}
           <p>
-            <Link className="text-link" href="/bengali/" lang="bn">
-              বাংলায় সেবার তথ্য →
-            </Link>
+            <BengaliLink className="text-link">বাংলায় সেবার তথ্য →</BengaliLink>
           </p>
         </aside>
       </div>
       {service.slug === "provincial-offences" && (
         <section className="section">
-          <h2>Traffic topics</h2>
+          <h2>
+            <T>Traffic topics</T>
+          </h2>
           <ServiceList items={trafficServices} />
         </section>
       )}

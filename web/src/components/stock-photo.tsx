@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/components/language";
 import Image from "next/image";
 
 const photos = {
@@ -51,6 +54,7 @@ export function StockPhoto({
   eager?: boolean;
   banner?: boolean;
 }) {
+  const { t } = useLanguage();
   const details = photos[photo];
 
   return (
@@ -65,7 +69,7 @@ export function StockPhoto({
           src={`/images/${photo}-${details.width}.webp`}
           width={details.width}
           height={details.width === 1280 ? 854 : 800}
-          alt={banner ? "" : details.alt}
+          alt={banner ? "" : t(details.alt)}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "auto"}
         />

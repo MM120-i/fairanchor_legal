@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/components/language";
 import Link from "next/link";
 
 import {
@@ -62,17 +63,21 @@ export function ContactForm({
   mode: ContactMode;
   serviceOptions: { value: string; label: string }[];
 }) {
+  const { t } = useLanguage();
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const testing = mode === "test";
+
   const [values, setValues] = useState<ContactValues>(
     testing ? { ...emptyValues, ...fictionalContact } : emptyValues,
   );
+
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<keyof typeof feedback>("idle");
   const submissionId = useRef<string | null>(null);
   const busy = useRef(false);
   const locked =
     status === "sending" || status === "received" || status === "uncertain";
+
   const feedbackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -92,7 +97,10 @@ export function ContactForm({
 
   async function checkInquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!ready || locked || busy.current) return;
+
+    if (!ready || locked || busy.current) {
+      return;
+    }
 
     const nextErrors = validateContact(
       values,
@@ -100,17 +108,24 @@ export function ContactForm({
     );
 
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length) return;
+
+    if (Object.keys(nextErrors).length) {
+      return;
+    }
+
     if (mode === "off") {
       setStatus("checked");
       return;
     }
+
     busy.current = true;
     setStatus("sending");
+
     try {
       const form = new FormData(event.currentTarget);
       submissionId.current ??= crypto.randomUUID();
       const fields = testing ? fictionalContact : values;
+
       const body = new URLSearchParams({
         "form-name": "fairanchor-" + mode,
         "bot-field": String(form.get("bot-field") ?? ""),
@@ -122,21 +137,25 @@ export function ContactForm({
         message: fields.message.trim(),
         consent: values.consent ? "yes" : "no",
       });
+
       const response = await fetch("/contact/submit/", {
         method: "POST",
         body,
         redirect: "error",
         signal: AbortSignal.timeout(15000),
       });
-      if (response.status === 429) setStatus("limited");
-      else if ([403, 413, 415, 422].includes(response.status))
+
+      if (response.status === 429) {
+        setStatus("limited");
+      } else if ([403, 413, 415, 422].includes(response.status)) {
         setStatus("rejected");
-      else if (response.ok && (await response.json()).received === true) {
+      } else if (response.ok && (await response.json()).received === true) {
         setStatus("received");
         setValues(emptyValues);
-      } else setStatus("uncertain");
+      } else {
+        setStatus("uncertain");
+      }
     } catch {
-      // An interrupted request may have succeeded. Never retry automatically.
       setStatus("uncertain");
     } finally {
       busy.current = false;
@@ -146,7 +165,7 @@ export function ContactForm({
   function fieldError(field: keyof ContactValues) {
     return errors[field] ? (
       <p className="field-error" id={`contact-${field}-error`}>
-        {errors[field]}
+        {t(errors[field] ?? "")}
       </p>
     ) : null;
   }
@@ -154,26 +173,31 @@ export function ContactForm({
   return (
     <section aria-labelledby="inquiry-heading">
       <h2 id="inquiry-heading">
-        {mode === "live" ? "Send an inquiry" : "Inquiry form preview"}
+        {t(mode === "live" ? "Send an inquiry" : "Inquiry form preview")}
       </h2>
       <p className="notice contact-preview" id="contact-preview">
-        {testing
-          ? "Delivery test only. Choose a service and confirm the notice to send the fictional example below to Netlify Forms and trigger a test alert."
-          : mode === "live"
-            ? "Use this form for a brief initial inquiry. For an urgent matter, call the practice."
-            : "Development preview — nothing is sent. Use fictional details to try the form."}
+        {t(
+          testing
+            ? "Delivery test only. Choose a service and confirm the notice to send the fictional example below to Netlify Forms and trigger a test alert."
+            : mode === "live"
+              ? "Use this form for a brief initial inquiry. For an urgent matter, call the practice."
+              : "Development preview — nothing is sent. Use fictional details to try the form.",
+        )}
       </p>
       <p className="contact-intro">
-        All fields are required. Leave out confidential details, names of other
-        people involved, identification numbers and financial or medical
-        information.
+        {t(
+          "All fields are required. Leave out confidential details, names of other people involved, identification numbers and financial or medical information.",
+        )}
       </p>
       {!ready && (
         <p className="notice">
-          {mode === "live"
-            ? "JavaScript is needed to send this form."
-            : "JavaScript is needed to test this preview form."}{" "}
-          You can use the email contact information instead.
+          {t(
+            mode === "live"
+              ? "JavaScript is needed to send this form."
+              : "JavaScript is needed to test this preview form.",
+          )}
+          {t(" ")}
+          {t("You can use the email contact information instead.")}
         </p>
       )}
       <form
@@ -184,9 +208,9 @@ export function ContactForm({
         aria-describedby="contact-preview"
       >
         <fieldset disabled={!ready || locked}>
-          <legend className="sr-only">Inquiry details</legend>
+          <legend className="sr-only">{t("Inquiry details")}</legend>
           <label hidden>
-            Leave blank
+            {t("Leave blank")}
             <input name="bot-field" autoComplete="off" tabIndex={-1} />
           </label>
           <div
@@ -203,28 +227,33 @@ export function ContactForm({
             {Object.keys(errors).length > 0 ? (
               <>
                 <p>
-                  <strong>Please check the following fields:</strong>
+                  <strong>{t("Please check the following fields:")}</strong>
                 </p>
                 <ul>
                   {Object.entries(errors).map(([field, error]) => (
                     <li key={field}>
                       <a href={`#contact-${field}`}>
-                        {fieldLabels[field as keyof ContactValues]}: {error}
+                        {t(fieldLabels[field as keyof ContactValues])}:{" "}
+                        {t(error)}
                       </a>
                     </li>
                   ))}
                 </ul>
               </>
             ) : testing && status === "received" ? (
-              "Fictional test submitted. Check Netlify Forms and the alert inbox separately."
+              t(
+                "Fictional test submitted. Check Netlify Forms and the alert inbox separately.",
+              )
             ) : (
-              feedback[status]
+              t(feedback[status])
             )}
           </div>
           <div className="contact-fields">
             {(["name", "email"] as const).map((field) => (
               <div className="contact-field" key={field}>
-                <label htmlFor={`contact-${field}`}>{fieldLabels[field]}</label>
+                <label htmlFor={`contact-${field}`}>
+                  {t(fieldLabels[field])}
+                </label>
                 <input
                   id={`contact-${field}`}
                   name={field}
@@ -244,7 +273,7 @@ export function ContactForm({
               </div>
             ))}
             <div className="contact-field contact-wide">
-              <label htmlFor="contact-service">Service</label>
+              <label htmlFor="contact-service">{t("Service")}</label>
               <select
                 id="contact-service"
                 name="service"
@@ -256,17 +285,17 @@ export function ContactForm({
                   errors.service ? "contact-service-error" : undefined
                 }
               >
-                <option value="">Choose a service</option>
+                <option value="">{t("Choose a service")}</option>
                 {serviceOptions.map(({ value, label }) => (
                   <option key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </option>
                 ))}
               </select>
               {fieldError("service")}
             </div>
             <div className="contact-field contact-wide">
-              <label htmlFor="contact-subject">Subject / topic</label>
+              <label htmlFor="contact-subject">{t("Subject / topic")}</label>
               <input
                 id="contact-subject"
                 name="subject"
@@ -285,7 +314,7 @@ export function ContactForm({
               {fieldError("subject")}
             </div>
             <div className="contact-field contact-wide">
-              <label htmlFor="contact-message">Your inquiry</label>
+              <label htmlFor="contact-message">{t("Your inquiry")}</label>
               <textarea
                 id="contact-message"
                 name="message"
@@ -300,9 +329,13 @@ export function ContactForm({
                 aria-describedby={`contact-message-help${errors.message ? " contact-message-error" : ""}`}
               />
               <p className="field-help" id="contact-message-help">
-                {mode !== "live" && "Use a fictional example only. "}Do not
-                paste documents or evidence. 20–{contactLimits.message}{" "}
-                characters. {values.message.length} entered.
+                {mode !== "live" && t("Use a fictional example only. ")}
+                {t("Do not paste documents or evidence. 20–")}
+                {contactLimits.message}
+                {t(" ")}
+                {t("characters. ")}
+                {values.message.length}
+                {t(" entered.")}
               </p>
               {fieldError("message")}
             </div>
@@ -321,9 +354,11 @@ export function ContactForm({
               }
             />
             <label htmlFor="contact-consent">
-              I have read the <Link href="/privacy/">privacy notice</Link> and
-              understand that an inquiry does not establish a client
-              relationship or confirm that the practice can assist.
+              {t("I have read the ")}
+              <Link href="/privacy/">{t("privacy notice")}</Link>
+              {t(
+                " and understand that an inquiry does not establish a client relationship or confirm that the practice can assist.",
+              )}
             </label>
           </div>
           {fieldError("consent")}
@@ -331,20 +366,22 @@ export function ContactForm({
             className="button button-primary contact-submit"
             type="submit"
           >
-            {status === "sending"
-              ? "Sending…"
-              : status === "received"
-                ? "Submitted"
-                : testing
-                  ? "Send fictional test"
-                  : mode === "live"
-                    ? "Send inquiry"
-                    : "Check inquiry (preview)"}
+            {t(
+              status === "sending"
+                ? "Sending…"
+                : status === "received"
+                  ? "Submitted"
+                  : testing
+                    ? "Send fictional test"
+                    : mode === "live"
+                      ? "Send inquiry"
+                      : "Check inquiry (preview)",
+            )}
           </button>
           <p className="field-help">
             {mode === "off" &&
-              "This preview checks your entries in this browser only. "}
-            Contacting us does not extend any deadline.
+              t("This preview checks your entries in this browser only. ")}
+            {t("Contacting us does not extend any deadline.")}
           </p>
         </fieldset>
       </form>
