@@ -1,5 +1,6 @@
 import { T, BengaliLink } from "@/components/language";
 import Link from "next/link";
+import Image from "next/image";
 import { services } from "@/lib/services";
 import { PageFrame } from "@/components/page-frame";
 import { ContactForm } from "@/components/contact-form";
@@ -49,15 +50,32 @@ export default function Page() {
             </a>
           </p>
           <p>
-            <T>Use the same number for</T>{" "}
+            <T>Use the same number for imo, Telegram or Viber.</T>
+          </p>
+          <section className="mt-6 border-y border-line py-5">
+            <h2>WhatsApp</h2>
+            <p>
+              <T>Scan the code or tap it to open WhatsApp.</T>
+            </p>
             <a
-              className="text-link"
+              className="mt-3 inline-flex max-w-full flex-col items-center gap-2"
               href={`https://wa.me/${siteConfig.phoneNumber.slice(1)}`}
             >
-              <T>WhatsApp</T>
+              <Image
+                src="/images/whatsapp-qr.svg"
+                width={296}
+                height={296}
+                alt=""
+                className="h-auto w-full max-w-74"
+              />
+              <span className="text-link">
+                <T>Open WhatsApp chat</T> <span aria-hidden="true">↗</span>
+              </span>
             </a>
-            <T>, imo, Telegram or Viber.</T>
-          </p>
+            <p className="text-sm">
+              <T>Please leave out documents and confidential details.</T>
+            </p>
+          </section>
           <h2 className="mt-6" id="email-heading">
             <T>Email FairAnchor</T>
           </h2>

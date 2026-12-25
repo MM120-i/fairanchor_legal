@@ -404,6 +404,12 @@ test("confirmed contact options are available alongside the preview form", async
     "sms:+16473437382",
   );
 
+  const whatsapp = main.getByRole("link", { name: "Open WhatsApp chat" });
+  await expect(whatsapp).toHaveAttribute("href", "https://wa.me/16473437382");
+  const qr = whatsapp.locator("img");
+  await qr.scrollIntoViewIfNeeded();
+  await qr.evaluate((img: HTMLImageElement) => img.decode());
+  await expect(qr).toHaveAttribute("src", "/images/whatsapp-qr.svg");
   await expect(main.locator('p[lang="bn"]')).toContainText("আমরা বাংলা");
   await expect(main).toContainText("Monday–Sunday");
   await expect(page.getByRole("textbox")).toHaveCount(4);
