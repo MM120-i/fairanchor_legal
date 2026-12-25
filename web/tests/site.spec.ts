@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { fictionalContact } from "../src/lib/contact-validation";
 import { services } from "../src/lib/services";
 import { sitePaths } from "../src/lib/seo";
 
@@ -68,9 +69,9 @@ test("all draft pages render with unique metadata", async ({ page }) => {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveCount(1);
-    if (route.startsWith("/services/") && route !== "/services/") {
+
+    if (route.startsWith("/services/") && route !== "/services/")
       await expect(page.locator("main details summary").first()).toBeVisible();
-    }
 
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
@@ -139,7 +140,6 @@ test("mobile layout and keyboard skip link", async ({ page }) => {
 
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
-
   const navigation = page.getByRole("navigation", { name: "Main navigation" });
   const links = navigation.getByRole("link");
   await expect(links).toHaveCount(6);
@@ -182,6 +182,7 @@ test("pages fit narrow phones and tablets", async ({ page }) => {
     ]) {
       await page.goto(route);
       await page.evaluate(() => document.fonts.ready);
+
       if (route === "/bengali/" && width === 320) {
         await page.screenshot({
           path: "test-results/bengali-mobile.png",
@@ -221,20 +222,40 @@ test("switching languages keeps the page, open FAQs and saved preference", async
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
     const name = page.locator("#contact-name");
-    await name.fill("Example");
+    const testingDelivery = process.env.CONTACT_MODE === "test";
+
+    if (testingDelivery) {
+      await expect(name).toHaveAttribute("readonly", "");
+      await expect(name).toHaveValue(fictionalContact.name);
+
+      await expect(page.locator("#contact-message")).toHaveValue(
+        fictionalContact.message,
+      );
+    } else {
+      await name.fill("Example");
+    }
+
     await page.locator("form button[type=submit]").click();
+
     await expect(page.locator("#contact-service-error")).toHaveText(
       /[\u0980-\u09ff]/,
     );
+
     await page
       .locator("footer")
       .getByRole("button", { name: "English" })
       .press("Enter");
+
     await expect(page).toHaveURL(/\/contact\/$/);
-    await expect(name).toHaveValue("Example");
+
+    await expect(name).toHaveValue(
+      testingDelivery ? fictionalContact.name : "Example",
+    );
+
     await expect(page.locator("#contact-service-error")).toHaveText(
       "Select a service.",
     );
+
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   }
 });
@@ -245,24 +266,35 @@ test("Bengali pages fit narrow screens and include translated FAQ answers", asyn
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
   await page.locator("header button.language-switch").click();
+
   for (const route of sitePaths) {
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
     await expect(page.locator("h1")).toHaveText(/[\u0980-\u09ff]/);
+
     const untranslated = await page.locator("main").evaluate((main) => {
       const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
       const missing = [];
+
       while (walker.nextNode()) {
+        if (walker.currentNode.parentElement instanceof HTMLTextAreaElement)
+          continue;
+
         const text = walker.currentNode.textContent?.trim() ?? "";
+
         if (
           /[a-z]{3}/i.test(text) &&
           !/[\u0980-\u09ff]|@|^WhatsApp$/.test(text)
-        )
+        ) {
           missing.push(text);
+        }
       }
+
       return missing;
     });
+
     expect(untranslated, route).toEqual([]);
+
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
       route,
@@ -521,6 +553,7 @@ test("the practitioner portrait loads in full on Home and About", async ({
 }) => {
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 850 });
+
     for (const route of ["/", "/about/"]) {
       await page.goto(route);
       const photo = page.getByRole("img", { name: "Syed Monzur Ali, MBA" });
@@ -530,9 +563,11 @@ test("the practitioner portrait loads in full on Home and About", async ({
       const bounds = await photo.boundingBox();
       expect(bounds!.width / bounds!.height).toBeCloseTo(915 / 1088, 2);
       await page.locator("header button.language-switch").click();
+
       await expect(page.locator(".practitioner-portrait")).toHaveAccessibleName(
         "সৈয়দ মনজুর আলী, এমবিএ",
       );
+
       await page.locator("header button.language-switch").click();
     }
   }
