@@ -3,20 +3,9 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const output = fileURLToPath(new URL("../out/", import.meta.url));
-const preflight = process.argv.includes("--preflight");
+const publishing = process.env.SITE_RELEASE === "public";
 const errors = [];
 let count = 0;
-
-// Evaluate real approvals against the last build without changing its release mode.
-if (preflight) {
-  const { validatePublication } = await import("../src/lib/publication.ts");
-
-  const config = JSON.parse(
-    readFileSync(new URL("../config/site.json", import.meta.url), "utf8"),
-  );
-
-  errors.push(...validatePublication(config, "public"));
-}
 
 function inspect(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -31,12 +20,13 @@ function inspect(directory) {
       if (/\/api\/inquiry/.test(html))
         errors.push(`Unexpected intake form or endpoint in ${path}`);
 
-      if (preflight || process.env.SITE_RELEASE === "public") {
-        const page = relative(output, path);
+      if (publishing) {
+        const page = relative(output, path).replaceAll("\\", "/");
+        const contact = page === "contact/index.html";
 
         if (
-          /<form\b/i.test(html) &&
-          (page.replaceAll("\\", "/") !== "contact/index.html" ||
+          (contact || /<form\b/i.test(html)) &&
+          (!contact ||
             html.match(/<form\b/gi)?.length !== 1 ||
             !/<form\b[^>]*data-contact-mode="live"/.test(html) ||
             process.env.CONTACT_MODE !== "live" ||
@@ -80,15 +70,7 @@ for (const error of errors) {
 }
 
 if (errors.length) {
-  if (preflight) {
-    console.error("Launch blocked. No approvals changed.");
-  }
-
   process.exitCode = 1;
-} else if (preflight) {
-  console.log(
-    "Local preflight passed. Verify the public build, hosting and delivery separately.",
-  );
 } else {
   console.log(
     `Static export verified: ${count} HTML files, no legacy API references.`,

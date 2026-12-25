@@ -25,11 +25,13 @@ export default function Page() {
           </h2>
           <p>
             <T>
-              {siteConfig.contactMode === "off"
-                ? "The preview form checks fictional entries in your browser only. It does not send or save inquiries."
-                : siteConfig.contactMode === "test"
-                  ? "The delivery test sends fixed fictional details and your selected service to Netlify Forms. Use it only to test delivery."
-                  : "We use your name, email address and inquiry details to review and respond to your request. Netlify Forms stores submissions and screens them for spam using Akismet. Keep sensitive information out of your message."}
+              {siteConfig.localEmail
+                ? "Local test: sends a real email to info@fairanchor.ca through Resend. Use fictional details and test@example.com. Netlify Forms is bypassed."
+                : siteConfig.contactMode === "off"
+                  ? "The preview form checks fictional entries in your browser only. It does not send or save inquiries."
+                  : siteConfig.contactMode === "test"
+                    ? "The delivery test stores your entries in Netlify Forms and emails them to the practice. Use fictional details only."
+                    : "We use your name, email address and inquiry details to review and respond to your request. Netlify Forms stores submissions and screens them for spam using Akismet. Keep sensitive information out of your message."}
             </T>{" "}
             <T>
               There is no account login, payment facility or document upload. No
@@ -95,15 +97,19 @@ export default function Page() {
             <a className="underline" href="https://www.netlify.com/privacy/">
               <T>Netlify’s privacy notice</T>
             </a>
-            <T>. [Processing locations and log retention pending.]</T>
+            <T>
+              . Our providers may process information outside Canada, including
+              in the United States. Their retention periods for technical logs
+              and backups may differ from ours.
+            </T>
           </p>
-          {siteConfig.contactMode !== "off" && (
+          {!siteConfig.localEmail && (
             <p>
               <T>
-                Netlify stores a random submission ID and status to prevent
-                repeat submissions. Resend sends the practice a notification
-                after spam screening. That email excludes your contact details
-                and message.
+                When submissions are enabled, Netlify stores a random submission
+                ID and status to prevent duplicates. After spam screening,
+                Resend sends your name, email address, selected service, topic
+                and message to our Zoho Mail inbox.
               </T>
             </p>
           )}
@@ -112,11 +118,39 @@ export default function Page() {
           <h2>
             <T>Privacy questions and retention</T>
           </h2>
+          {!siteConfig.isPublic && (
+            <p className="notice">
+              <T>
+                Proposed policy for review. This policy is not yet in effect.
+              </T>
+            </p>
+          )}
           <p>
             <T>
-              [Business privacy contact, email provider, purposes of use, access
-              arrangements, email retention and deletion, and the process for
-              privacy requests pending practitioner approval.]
+              Only the practitioner and people authorized to handle inquiries
+              may access them. We use your information to respond to you, check
+              for conflicts and determine whether we can help.
+            </T>
+          </p>
+          <p>
+            <T>
+              If we do not take your matter, we review the inquiry for deletion
+              from Netlify Forms and our mailbox within 30 days of closing it.
+              We delete copies we no longer need and keep records needed for
+              conflict checks or legal and professional obligations.
+            </T>
+          </p>
+          <p>
+            <T>
+              For a privacy question or a request to access, correct or delete
+              your information, contact Syed Monzur Ali at
+            </T>{" "}
+            <a className="underline" href="mailto:info@fairanchor.ca">
+              info@fairanchor.ca
+            </a>
+            <T>
+              . We may need to verify your identity. Please do not email
+              identification documents.
             </T>
           </p>
         </section>

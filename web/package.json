@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:email": "node --experimental-strip-types scripts/dev-email.mjs",
     "build": "next build && node scripts/check-export.mjs",
     "build:netlify": "npm run build && node scripts/prepare-netlify.mjs",
     "start": "python -m http.server 3000 --bind 127.0.0.1 --directory out",
@@ -16,7 +17,7 @@
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
     "check:seo": "python ../scripts/check_seo.py",
     "check:seo:public": "python ../scripts/simulate_public_seo.py",
-    "check:launch": "npm run build && node --experimental-strip-types scripts/check-export.mjs --preflight",
+    "check:launch": "npm run check:publication -- --production && python ../scripts/simulate_public_seo.py --launch",
     "check:publication": "node --experimental-strip-types scripts/check-publication.mjs"
   },
   "dependencies": {

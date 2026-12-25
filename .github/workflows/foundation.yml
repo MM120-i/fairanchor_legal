@@ -92,7 +92,7 @@ jobs:
       - name: SEO — check preview metadata, internal links and crawler restrictions
         run: npm run check:seo
 
-      - name: SEO — verify public canonicals, sitemap and structured data in isolation
+      - name: Rehearse public export, live form registration, headers and SEO in isolation
         run: npm run check:seo:public
 
       - name: Install Chromium system dependencies

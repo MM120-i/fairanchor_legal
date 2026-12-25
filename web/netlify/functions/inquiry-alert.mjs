@@ -1,10 +1,12 @@
-// Netlify fires formSubmitted only for verified submissions. The inbox is
-// Netlify Forms. Email is a separate notification with no client details.
+import { sendInquiry } from "../lib/send-inquiry.mjs";
+
+// Only verified Netlify Forms submissions reach this handler. Keep personal
+// details out of the subject, errors and logs. Never send a copy to the visitor.
 const alerts = {
   async formSubmitted({ data }) {
     const mode = process.env.CONTACT_MODE;
 
-    if (mode !== "test" && mode !== "live") {
+    if ((mode !== "test" && mode !== "live") || data?.inquiry_mode !== mode) {
       return;
     }
 
@@ -20,45 +22,7 @@ const alerts = {
       return;
     }
 
-    const key = process.env.RESEND_API_KEY;
-
-    if (!key)
-      throw new Error("Missing Resend configuration. Check Netlify Forms.");
-
-    let response;
-
-    try {
-      response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        redirect: "error",
-        signal: AbortSignal.timeout(8000),
-        headers: {
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-          "Idempotency-Key": `fairanchor-${mode}/${id}`,
-        },
-        body: JSON.stringify({
-          from: "FairAnchor <alerts@notify.fairanchor.ca>",
-          to: ["info@fairanchor.ca"],
-          subject:
-            mode === "test"
-              ? "FairAnchor delivery test"
-              : "New FairAnchor website inquiry",
-          text:
-            mode === "test"
-              ? "A fictional test was verified. Check the Netlify Forms dashboard."
-              : "A new inquiry is available. Sign in to Netlify Forms to review it.",
-        }),
-      });
-    } catch {
-      throw new Error("Alert status unknown. Check Resend and Netlify Forms.");
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        `Resend rejected the alert (HTTP ${response.status}). Check Netlify Forms.`,
-      );
-    }
+    await sendInquiry(data, mode, process.env.RESEND_API_KEY);
   },
 };
 

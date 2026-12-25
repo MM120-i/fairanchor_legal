@@ -171,7 +171,7 @@ export default function Page() {
           <T>Consultations, fees and getting in touch</T>
         </h2>
         <QuestionList questions={questions} />
-        {!siteConfig.isPublic && (
+        {siteConfig.contactMode === "off" && (
           <p className="notice mt-6">
             <T>The preview form does not send or save inquiries.</T>{" "}
             <Link href="/contact/" className="underline">

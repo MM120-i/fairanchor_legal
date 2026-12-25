@@ -97,8 +97,9 @@ export default function Page() {
               <T>Contact page</T>
             </Link>
             <T>
-              . [Effective date pending.] These terms do not exclude obligations
-              or rights that cannot lawfully be excluded.
+              . These terms apply from the date this version is published. They
+              do not exclude obligations or rights that cannot lawfully be
+              excluded.
             </T>
           </p>
         </section>

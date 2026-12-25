@@ -1,8 +1,18 @@
-import { expect, test } from "@playwright/test";
-import { fictionalContact } from "../src/lib/contact-validation";
+import { expect, test, type Page } from "@playwright/test";
+
+async function fillTestInquiry(page: Page) {
+  await page.getByLabel("Name", { exact: true }).fill("Example Tester");
+  await page.getByLabel("Email", { exact: true }).fill("tester@example.com");
+  await page.getByLabel("Subject / topic").fill("Fictional ticket");
+  await page
+    .getByLabel("Your inquiry")
+    .fill("This is a typed fictional inquiry.");
+  await page.getByLabel("Service", { exact: true }).selectOption("general");
+  await page.getByRole("checkbox").check();
+}
 
 if (process.env.CONTACT_MODE === "test") {
-  test("test delivery uses fixed data, retries a rate limit once manually and stops after receipt", async ({
+  test("test delivery submits typed data, retries a rate limit once manually and stops after receipt", async ({
     page,
   }) => {
     const attempts: URLSearchParams[] = [];
@@ -19,18 +29,16 @@ if (process.env.CONTACT_MODE === "test") {
 
     await page.goto("/contact/");
 
-    await expect(page.getByLabel("Email", { exact: true })).toHaveValue(
-      fictionalContact.email,
-    );
-
-    await expect(page.getByLabel("Your inquiry")).toHaveAttribute(
-      "readonly",
-      "",
-    );
-
-    await page.getByLabel("Service", { exact: true }).selectOption("general");
-    await page.getByRole("checkbox").check();
+    await fillTestInquiry(page);
     const submit = page.getByRole("button", { name: "Send fictional test" });
+    const email = page.getByLabel("Email", { exact: true });
+    await email.fill("tester@fairanchor.ca");
+    await submit.click();
+    await expect(page.getByRole("status")).toContainText(
+      "ending in @example.com",
+    );
+    expect(attempts).toHaveLength(0);
+    await email.fill("tester@example.com");
     await submit.click();
     await expect(page.getByRole("status")).toContainText("Too many attempts");
     await submit.click();
@@ -45,7 +53,12 @@ if (process.env.CONTACT_MODE === "test") {
 
     expect(attempts).toHaveLength(2);
     expect(attempts[0].get("form-name")).toBe("fairanchor-test");
-    expect(attempts[0].get("message")).toBe(fictionalContact.message);
+    expect(attempts[0].get("name")).toBe("Example Tester");
+    expect(attempts[0].get("email")).toBe("tester@example.com");
+    expect(attempts[0].get("topic")).toBe("Fictional ticket");
+    expect(attempts[0].get("message")).toBe(
+      "This is a typed fictional inquiry.",
+    );
     expect(attempts[0].get("submission_id")).toBeTruthy();
     expect(attempts[0].toString()).toBe(attempts[1].toString());
   });
@@ -58,8 +71,7 @@ if (process.env.CONTACT_MODE === "test") {
     );
 
     await page.goto("/contact/");
-    await page.getByLabel("Service", { exact: true }).selectOption("general");
-    await page.getByRole("checkbox").check();
+    await fillTestInquiry(page);
     await page.getByRole("button", { name: "Send fictional test" }).click();
 
     await expect(page.getByRole("status")).toContainText(

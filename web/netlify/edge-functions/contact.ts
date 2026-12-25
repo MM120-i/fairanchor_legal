@@ -9,11 +9,7 @@ import {
 } from "../../src/lib/publication.ts";
 
 import { catalog } from "../../src/lib/service-catalog.ts";
-
-import {
-  fictionalContact,
-  validateContact,
-} from "../../src/lib/contact-validation.ts";
+import { validateContact } from "../../src/lib/contact-validation.ts";
 
 export const config = {
   path: "/contact/submit/",
@@ -87,32 +83,13 @@ async function readFields(request: Request) {
   );
 }
 
-type ReceiptStore = Pick<ReturnType<typeof getDeployStore>, "set" | "get">;
-
-export async function receive(
+// The local email server shares the same input checks as the hosted form.
+export async function parseInquiry(
   request: Request,
-  context: Pick<Context, "next" | "deploy">,
-  mode: string | undefined,
-  openStore: () => ReceiptStore,
+  mode: "test" | "live",
   settings: PublicSiteConfig = site,
 ) {
   const url = new URL(request.url);
-
-  if (
-    context.deploy.context !== "production" ||
-    (mode !== "test" && mode !== "live")
-  ) {
-    return result(403);
-  }
-
-  if (
-    mode === "live" &&
-    (validatePublication(settings, "public").length ||
-      url.origin !== publicOrigin(settings.website_url))
-  ) {
-    return result(403);
-  }
-
   if (
     request.method !== "POST" ||
     url.pathname !== config.path ||
@@ -161,23 +138,68 @@ export async function receive(
         s.group !== "notary" ||
         (settings.notary_enabled && settings.notary_verified),
     )
-    .map((s) => s.slug);
+    .map(({ slug, title }) => ({ slug, title }));
+
+  services.push({ slug: "general", title: "General inquiry / Not sure" });
 
   if (
     !uuid.test(id) ||
-    Object.keys(validateContact(contact, [...services, "general"])).length
+    Object.keys(
+      validateContact(
+        contact,
+        services.map((s) => s.slug),
+        mode,
+      ),
+    ).length
   ) {
     return result(422);
   }
 
-  if (
-    mode === "test" &&
-    Object.entries(fictionalContact).some(
-      ([key, value]) => contact[key as keyof typeof fictionalContact] !== value,
-    )
-  ) {
+  const service = services.find((s) => s.slug === contact.service);
+
+  if (!service) {
     return result(422);
   }
+
+  // Use the server's mode and service title, never a visitor-supplied label.
+  data.set("inquiry_mode", mode);
+  data.set("service_title", service.title);
+  return data;
+}
+
+type ReceiptStore = Pick<ReturnType<typeof getDeployStore>, "set" | "get">;
+
+export async function receive(
+  request: Request,
+  context: Pick<Context, "next" | "deploy">,
+  mode: string | undefined,
+  openStore: () => ReceiptStore,
+  settings: PublicSiteConfig = site,
+) {
+  const url = new URL(request.url);
+
+  if (
+    context.deploy.context !== "production" ||
+    (mode !== "test" && mode !== "live")
+  ) {
+    return result(403);
+  }
+
+  if (
+    mode === "live" &&
+    (validatePublication(settings, "public").length ||
+      url.origin !== publicOrigin(settings.website_url))
+  ) {
+    return result(403);
+  }
+
+  const data = await parseInquiry(request, mode, settings);
+
+  if (data instanceof Response) {
+    return data;
+  }
+
+  const id = data.get("submission_id")!;
 
   // Claim once per deploy. Never resend a submission of uncertain status.
   // Only random IDs and status strings go into this store.

@@ -8,12 +8,11 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type FormEvent,
+  type SubmitEvent,
 } from "react";
 
 import {
   contactLimits,
-  fictionalContact,
   validateContact,
   type ContactMode,
   type ContactErrors,
@@ -59,22 +58,21 @@ const feedback = {
 export function ContactForm({
   serviceOptions,
   mode,
+  localEmail,
 }: {
   mode: ContactMode;
+  localEmail: boolean;
   serviceOptions: { value: string; label: string }[];
 }) {
   const { t } = useLanguage();
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const testing = mode === "test";
-
-  const [values, setValues] = useState<ContactValues>(
-    testing ? { ...emptyValues, ...fictionalContact } : emptyValues,
-  );
-
+  const [values, setValues] = useState<ContactValues>(emptyValues);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<keyof typeof feedback>("idle");
   const submissionId = useRef<string | null>(null);
   const busy = useRef(false);
+
   const locked =
     status === "sending" || status === "received" || status === "uncertain";
 
@@ -95,7 +93,7 @@ export function ContactForm({
     submissionId.current = null;
   }
 
-  async function checkInquiry(event: FormEvent<HTMLFormElement>) {
+  async function checkInquiry(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!ready || locked || busy.current) {
@@ -105,6 +103,7 @@ export function ContactForm({
     const nextErrors = validateContact(
       values,
       serviceOptions.map((service) => service.value),
+      mode,
     );
 
     setErrors(nextErrors);
@@ -124,17 +123,16 @@ export function ContactForm({
     try {
       const form = new FormData(event.currentTarget);
       submissionId.current ??= crypto.randomUUID();
-      const fields = testing ? fictionalContact : values;
 
       const body = new URLSearchParams({
         "form-name": "fairanchor-" + mode,
         "bot-field": String(form.get("bot-field") ?? ""),
         submission_id: submissionId.current,
-        name: fields.name.trim(),
-        email: fields.email.trim(),
+        name: values.name.trim(),
+        email: values.email.trim(),
         service: values.service,
-        topic: fields.subject.trim(),
-        message: fields.message.trim(),
+        topic: values.subject.trim(),
+        message: values.message.trim(),
         consent: values.consent ? "yes" : "no",
       });
 
@@ -177,11 +175,13 @@ export function ContactForm({
       </h2>
       <p className="notice contact-preview" id="contact-preview">
         {t(
-          testing
-            ? "Delivery test only. Choose a service and confirm the notice to send the fictional example below to Netlify Forms and trigger a test alert."
-            : mode === "live"
-              ? "Use this form for a brief initial inquiry. For an urgent matter, call the practice."
-              : "Development preview — nothing is sent. Use fictional details to try the form.",
+          localEmail
+            ? "Local test: sends a real email to info@fairanchor.ca through Resend. Use fictional details and test@example.com. Netlify Forms is bypassed."
+            : testing
+              ? "Delivery test only. Use fictional details and an address like test@example.com. Your entries will be stored by Netlify Forms and emailed to the practice after screening."
+              : mode === "live"
+                ? "Netlify Forms stores your inquiry and Resend emails it to the practice after screening. For an urgent matter, call the practice."
+                : "Development preview — nothing is sent. Use fictional details to try the form.",
         )}
       </p>
       <p className="contact-intro">
@@ -240,9 +240,17 @@ export function ContactForm({
                   ))}
                 </ul>
               </>
+            ) : localEmail && status === "received" ? (
+              t(
+                "Resend accepted the test email. Check the practice inbox for delivery.",
+              )
+            ) : localEmail && status === "uncertain" ? (
+              t(
+                "Could not confirm the test email. Check Resend before retrying.",
+              )
             ) : testing && status === "received" ? (
               t(
-                "Fictional test submitted. Check Netlify Forms and the alert inbox separately.",
+                "Fictional test submitted for screening. Check the practice inbox for the test email.",
               )
             ) : (
               t(feedback[status])
@@ -257,9 +265,9 @@ export function ContactForm({
                 <input
                   id={`contact-${field}`}
                   name={field}
-                  readOnly={testing}
+                  autoCapitalize={field === "email" ? "none" : "words"}
                   type={field === "email" ? "email" : "text"}
-                  autoComplete={field}
+                  autoComplete={testing ? "off" : field}
                   maxLength={contactLimits[field]}
                   required
                   value={values[field]}
@@ -299,7 +307,6 @@ export function ContactForm({
               <input
                 id="contact-subject"
                 name="subject"
-                readOnly={testing}
                 type="text"
                 required
                 minLength={3}
@@ -318,7 +325,6 @@ export function ContactForm({
               <textarea
                 id="contact-message"
                 name="message"
-                readOnly={testing}
                 rows={6}
                 required
                 minLength={20}

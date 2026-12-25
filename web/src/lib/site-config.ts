@@ -26,6 +26,9 @@ const contactMode: ContactMode =
 
 export const siteConfig = {
   contactMode,
+  localEmail:
+    process.env.NODE_ENV === "development" &&
+    process.env.FAIRANCHOR_LOCAL_EMAIL === "1",
   isPublic: process.env.SITE_RELEASE === "public",
   displayName: rawConfig.firm_name,
   serviceArea: rawConfig.service_area,

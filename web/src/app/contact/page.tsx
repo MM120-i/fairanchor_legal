@@ -118,6 +118,7 @@ export default function Page() {
         </aside>
         <ContactForm
           mode={siteConfig.contactMode}
+          localEmail={siteConfig.localEmail}
           serviceOptions={[
             ...services.map(({ slug, title }) => ({
               value: slug,

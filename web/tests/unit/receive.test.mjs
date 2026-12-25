@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { receive, config } from "../../netlify/edge-functions/contact.ts";
 import { config as guard } from "../../netlify/edge-functions/guard-forms.ts";
-import { fictionalContact } from "../../src/lib/contact-validation.ts";
 import site from "../../config/site.json" with { type: "json" };
 
 const origin = "https://fixture-practice.ca";
@@ -11,11 +10,11 @@ const fields = {
   "form-name": "fairanchor-test",
   "bot-field": "",
   submission_id: crypto.randomUUID(),
-  name: fictionalContact.name,
-  email: fictionalContact.email,
+  name: "Fictional Example",
+  email: "tester@example.com",
   service: "general",
-  topic: fictionalContact.subject,
-  message: fictionalContact.message,
+  topic: "Delivery check",
+  message: "This is an editable fictional inquiry.",
   consent: "yes",
 };
 
@@ -111,6 +110,10 @@ test("only an approved live origin accepts a validated inquiry", async () => {
 
   for (const change of [
     { name: " " },
+    { name: "123456" },
+    { email: "test..test@example.com" },
+    { topic: "!!!!" },
+    { message: "asdf".repeat(10) },
     { service: "unknown" },
     { email: "invalid" },
     { topic: "bad\nheader" },
@@ -120,7 +123,14 @@ test("only an approved live origin accepts a validated inquiry", async () => {
   }
 
   assert.equal((await submit()).status, 200);
-  assert.deepEqual(forwarded, [{ ...fields, ...live }]);
+  assert.deepEqual(forwarded, [
+    {
+      ...fields,
+      ...live,
+      inquiry_mode: "live",
+      service_title: "Speeding tickets",
+    },
+  ]);
 
   assert.deepEqual(
     [...receipts],
@@ -146,12 +156,15 @@ test("form posts are limited to the dedicated path and production context", asyn
   assert.equal(forwarded.length, 0);
 });
 
-test("reject invalid requests before storage, including real values in test mode", async () => {
+test("reject invalid requests and non-test email domains before storage", async () => {
   const { send, forwarded, receipts } = harness();
 
   for (const change of [
-    { name: "Real name" },
-    { email: "someone@example.com" },
+    { name: " " },
+    { email: "someone@fairanchor.ca" },
+    { email: "one@example.com,two@example.com" },
+    { email: "one@example.com\r\nBcc: two@example.com" },
+    { service_title: "spoofed" },
     { message: "short" },
     { topic: "bad\nheader" },
     { consent: "no" },
@@ -185,7 +198,13 @@ test("concurrent and repeated submissions forward once and store only status", a
   assert.equal(a.status, 200);
   assert.ok([409, 200].includes(b.status));
   assert.deepEqual(await (await send(request())).json(), { received: true });
-  assert.deepEqual(forwarded, [fields]);
+  assert.deepEqual(forwarded, [
+    {
+      ...fields,
+      inquiry_mode: "test",
+      service_title: "General inquiry / Not sure",
+    },
+  ]);
 
   assert.deepEqual(
     [...receipts],

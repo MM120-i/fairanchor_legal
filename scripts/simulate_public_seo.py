@@ -1,5 +1,6 @@
-"""Build a disposable public SEO fixture. Never change real approval flags or web/out."""
+"""Rehearse the public build in isolation. Never change site.json or web/out."""
 
+import argparse
 import json
 import os
 import shutil
@@ -11,10 +12,12 @@ from check_seo import audit
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
-ORIGIN = "https://seo-fixture.fairanchor.ca"
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--launch", action="store_true", help="Require actual approvals")
+    launch = parser.parse_args().launch
     cache = WEB / ".cache"
     cache.mkdir(exist_ok=True)
 
@@ -22,9 +25,9 @@ def main() -> None:
         root = Path(directory)
         app = root / "web"
 
-        for folder in ("src", "public"):
+        for folder in ("src", "public", "scripts"):
             shutil.copytree(WEB / folder, app / folder)
-            
+
         for filename in ("package.json", "tsconfig.json", "next.config.ts"):
             shutil.copyfile(WEB / filename, app / filename)
 
@@ -35,19 +38,28 @@ def main() -> None:
             )
 
         fixture = json.loads((WEB / "config/site.json").read_text(encoding="utf-8"))
-        fixture.update(website_url=ORIGIN, content_status="approved")
-        fixture["approvals"] = dict.fromkeys(fixture["approvals"], True)
+        if not launch:
+            print("Rehearsal only. Approvals are simulated in a temporary directory.", flush=True)
+            fixture["website_url"] = fixture["website_url"] or "https://seo-fixture.fairanchor.ca"
+            fixture["content_status"] = "approved"
+            fixture["approvals"] = dict.fromkeys(fixture["approvals"], True)
         (app / "config").mkdir()
         (app / "config/site.json").write_text(json.dumps(fixture), encoding="utf-8")
 
-        # Exercise the real renderer only. This draft is never a release artifact.
-        subprocess.run(
+        env = dict(os.environ, SITE_RELEASE="public", CONTACT_MODE="live", CONTEXT="production")
+        for command in (
             ["node", WEB / "node_modules/next/dist/bin/next", "build"],
-            cwd=app,
-            env={**os.environ, "SITE_RELEASE": "public"},
-            check=True,
-        )
-        audit(app / "out", ORIGIN)
+            ["node", "scripts/check-export.mjs"],
+            ["node", "scripts/prepare-netlify.mjs"],
+        ):
+            subprocess.run(command, cwd=app, env=env, check=True)
+
+        output = app / "out"
+        if 'name="fairanchor-live"' not in (output / "contact-definition.html").read_text(encoding="utf-8"):
+            raise SystemExit("Missing live Netlify form definition.")
+        if "noindex" in (output / "_headers").read_text(encoding="utf-8").lower():
+            raise SystemExit("Public export still blocks indexing.")
+        audit(output, fixture["website_url"].rstrip("/"))
 
 
 if __name__ == "__main__":

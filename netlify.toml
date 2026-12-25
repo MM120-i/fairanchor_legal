@@ -8,7 +8,8 @@
 [build.environment]
   NODE_VERSION = "24"
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
-  SITE_RELEASE = "preview"
+# Unset defaults to preview. Set SITE_RELEASE only in Netlify's Production
+# build environment once web/config/site.json has been approved.
 
 [context.deploy-preview.environment]
   SITE_RELEASE = "preview"

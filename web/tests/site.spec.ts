@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import { fictionalContact } from "../src/lib/contact-validation";
 import { services } from "../src/lib/services";
 import { sitePaths } from "../src/lib/seo";
 
@@ -222,18 +221,7 @@ test("switching languages keeps the page, open FAQs and saved preference", async
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
     const name = page.locator("#contact-name");
-    const testingDelivery = process.env.CONTACT_MODE === "test";
-
-    if (testingDelivery) {
-      await expect(name).toHaveAttribute("readonly", "");
-      await expect(name).toHaveValue(fictionalContact.name);
-
-      await expect(page.locator("#contact-message")).toHaveValue(
-        fictionalContact.message,
-      );
-    } else {
-      await name.fill("Example");
-    }
+    await name.fill("Example");
 
     await page.locator("form button[type=submit]").click();
 
@@ -248,9 +236,7 @@ test("switching languages keeps the page, open FAQs and saved preference", async
 
     await expect(page).toHaveURL(/\/contact\/$/);
 
-    await expect(name).toHaveValue(
-      testingDelivery ? fictionalContact.name : "Example",
-    );
+    await expect(name).toHaveValue("Example");
 
     await expect(page.locator("#contact-service-error")).toHaveText(
       "Select a service.",
@@ -603,6 +589,23 @@ test("no inquiry endpoint is exported and unknown services return 404", async ({
 }) => {
   expect((await request.get("/api/inquiry/")).status()).toBe(404);
   expect((await request.get("/services/does-not-exist/")).status()).toBe(404);
+});
+
+test("junk entries show translated errors before submission", async ({
+  page,
+}) => {
+  await page.goto("/contact/");
+  await page.locator("#contact-name").fill("12345");
+  await page.locator("#contact-email").fill("a..b@example.com");
+  await page.locator("#contact-service").selectOption("general");
+  await page.locator("#contact-subject").fill("!!!!");
+  await page.locator("#contact-message").fill("asdf".repeat(8));
+  await page.getByRole("checkbox").check();
+  await page.locator("form button[type=submit]").click();
+  const errors = page.locator("form .field-error");
+  await expect(errors).toHaveCount(4);
+  await page.locator("header button.language-switch").click();
+  await expect(errors).toHaveText(Array(4).fill(/[\u0980-\u09ff]/));
 });
 
 test("contact preview validates entries and never transmits them", async ({
