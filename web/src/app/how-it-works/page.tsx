@@ -75,7 +75,7 @@ export default function Page() {
             </p>
           </section>
         </div>
-        <StockPhoto photo="meeting" />
+        <StockPhoto photo="notebook" />
       </div>
       <p className="notice">
         <T>

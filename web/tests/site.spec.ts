@@ -9,6 +9,30 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test("footer social links are accessible in both languages", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  const social = page.locator("footer .social-links");
+  await expect(social).toHaveAccessibleName("Follow us");
+  const links = social.getByRole("link");
+  await expect(links).toHaveCount(5);
+
+  for (const link of await links.all()) {
+    await expect(link).toHaveAccessibleName(/[A-Za-z]/);
+    await expect(link).toHaveAttribute("href", /^https:\/\//);
+    await expect(link.locator("svg")).toBeVisible();
+    await expect(link).toHaveCSS("width", "44px");
+  }
+
+  await page.locator("header button.language-switch").click();
+  await expect(social).toHaveAccessibleName("আমাদের অনুসরণ করুন");
+
+  for (const link of await links.all())
+    await expect(link).toHaveAccessibleName(/[\u0980-\u09ff]/);
+});
+
 test("the office map loads on scroll and has a direct directions link", async ({
   page,
 }) => {
@@ -484,6 +508,28 @@ test("navigation identifies the current page and service section", async ({
   await expect(
     page.getByRole("heading", { name: "Email FairAnchor" }),
   ).toBeVisible();
+});
+
+test("the practitioner portrait loads in full on Home and About", async ({
+  page,
+}) => {
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const route of ["/", "/about/"]) {
+      await page.goto(route);
+      const photo = page.getByRole("img", { name: "Syed Monzur Ali, MBA" });
+      await photo.scrollIntoViewIfNeeded();
+      await photo.evaluate((image: HTMLImageElement) => image.decode());
+      await expect(photo).toBeInViewport({ ratio: 0.99 });
+      const bounds = await photo.boundingBox();
+      expect(bounds!.width / bounds!.height).toBeCloseTo(915 / 1088, 2);
+      await page.locator("header button.language-switch").click();
+      await expect(page.locator(".practitioner-portrait")).toHaveAccessibleName(
+        "সৈয়দ মনজুর আলী, এমবিএ",
+      );
+      await page.locator("header button.language-switch").click();
+    }
+  }
 });
 
 test("key pages stay readable on desktop", async ({ page }) => {

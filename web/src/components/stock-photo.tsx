@@ -4,23 +4,27 @@ import { useLanguage } from "@/components/language";
 import Image from "next/image";
 
 const photos = {
-  handshake: {
+  toronto: {
     width: 1280,
-    alt: "Two people shaking hands across a desk with paperwork.",
-    photographer: "Yan Krukau",
-    source: "https://www.pexels.com/photo/a-close-up-of-a-handshake-7693159/",
-    platform: "Pexels",
-  },
-  meeting: {
-    width: 1280,
-    alt: "Three people discussing paperwork around an office table.",
-    photographer: "Van Tay Media",
+    height: 549,
+    alt: "Toronto skyline and CN Tower across Lake Ontario",
+    photographer: "Andrii Khrystian",
     source:
-      "https://unsplash.com/photos/man-and-two-women-sitting-beside-brown-wooden-table-close-up-photography-Dx6lpoMAG-Y",
+      "https://unsplash.com/photos/toronto-skyline-with-cn-tower-5d8RlQJhqtg",
+    platform: "Unsplash",
+  },
+  notebook: {
+    width: 1280,
+    height: 980,
+    alt: "An open notebook with a pen and reading glasses",
+    photographer: "Kofi Nartey",
+    source:
+      "https://unsplash.com/photos/a-black-pen-and-glasses-rest-on-an-open-notebook-TZA_tbDY8Sg",
     platform: "Unsplash",
   },
   traffic: {
     width: 1200,
+    height: 800,
     alt: "Cars in traffic at dusk",
     photographer: "Life Of Pix",
     source: "https://www.pexels.com/photo/landscape-photography-of-cars-7674/",
@@ -28,6 +32,7 @@ const photos = {
   },
   contracts: {
     width: 1200,
+    height: 800,
     alt: "A person signing a document at a desk",
     photographer: "Kampus Production",
     source: "https://www.pexels.com/photo/a-person-signing-a-contract-8815849/",
@@ -35,6 +40,7 @@ const photos = {
   },
   housing: {
     width: 1200,
+    height: 800,
     alt: "A small model house surrounded by keys",
     photographer: "RDNE Stock project",
     source:
@@ -68,7 +74,7 @@ export function StockPhoto({
         <Image
           src={`/images/${photo}-${details.width}.webp`}
           width={details.width}
-          height={details.width === 1280 ? 854 : 800}
+          height={details.height}
           alt={banner ? "" : t(details.alt)}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "auto"}

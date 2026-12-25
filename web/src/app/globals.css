@@ -518,9 +518,9 @@
 }
 .about-preview {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 0.85fr 1.3fr;
   gap: 4rem;
-  align-items: start;
+  align-items: center;
 }
 .about-preview h2 {
   margin-top: 0.75rem;
@@ -738,32 +738,16 @@
   gap: clamp(2rem, 5vw, 4rem);
   align-items: center;
 }
-.portrait-placeholder {
-  min-height: 24rem;
-  padding: 2rem;
-  background: #eee9dd;
-  border: 1px solid #dfd7c4;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: var(--color-muted);
-}
-.portrait-monogram {
-  font-family: var(--font-display);
-  font-size: 6rem;
-  color: #b6aa8c;
-  line-height: 1.3;
-}
-.portrait-placeholder strong {
+.practitioner-portrait {
   display: block;
-  color: var(--color-navy);
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 400;
+  justify-self: center;
+  width: min(100%, 23rem);
+  height: auto;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 4px var(--color-gold);
 }
-.portrait-placeholder p {
-  margin-top: 0.5rem;
-  font-size: 0.9rem;
+.about-preview .practitioner-portrait {
+  max-width: 19rem;
 }
 .profile-copy h2 {
   font-size: 2rem;
@@ -917,6 +901,28 @@
 .footer-grid .notice {
   margin: 1rem 0;
   padding: 0.7rem 1rem;
+}
+.social-links {
+  margin-top: 1.25rem;
+}
+.social-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.social-links li a {
+  width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: white;
+  color: var(--color-navy);
+}
+.social-links a:is(:hover, :focus-visible) {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: #ffda7d;
 }
 .footer-bottom {
   margin-top: 2rem;
@@ -1147,8 +1153,8 @@
   .about-profile {
     gap: 1.5rem;
   }
-  .portrait-placeholder {
-    min-height: 18rem;
+  .practitioner-portrait {
+    width: min(100%, 16rem);
   }
   .profile-copy h2 {
     font-size: 1.8rem;
@@ -1300,9 +1306,6 @@
 .stock-photo figcaption a {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.about-preview {
-  align-items: center;
 }
 .about-preview .lead {
   margin-top: 1rem;

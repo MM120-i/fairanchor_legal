@@ -8,6 +8,7 @@ import { WebsiteData } from "@/components/business-data";
 import { Highlights } from "@/components/highlights";
 import { practiceAreas } from "@/lib/services";
 import { StockPhoto } from "@/components/stock-photo";
+import { PractitionerPortrait } from "@/components/practitioner-portrait";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
@@ -21,7 +22,7 @@ export default function Home() {
     <>
       <WebsiteData />
       <section className="home-hero photo-hero">
-        <StockPhoto photo="handshake" banner eager />
+        <StockPhoto photo="toronto" banner eager />
         <Container>
           <div className="hero-copy">
             <p className="eyebrow">
@@ -99,7 +100,7 @@ export default function Home() {
       </section>
       <section className="section about-band">
         <Container className="about-preview">
-          <StockPhoto photo="meeting" />
+          <PractitionerPortrait />
           <div>
             <p className="eyebrow">
               <T>About FairAnchor</T>

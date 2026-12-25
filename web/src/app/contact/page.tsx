@@ -17,7 +17,7 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="Contact"
-      banner="handshake"
+      banner="notebook"
       title="Contact FairAnchor in Scarborough"
       intro={`We serve Toronto and the GTA in ${siteConfig.languages}. Arrange a free ${siteConfig.consultationMinutes}-minute initial consultation in person, by phone or online.`}
     >

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { OfficeMap } from "./office-map";
+import { SocialLinks } from "./social-links";
 import { SiteNavigation } from "@/components/site-navigation";
 import { siteConfig } from "@/lib/site-config";
 
@@ -143,6 +144,7 @@ export function SiteFooter() {
             <Link href="/contact/" className="text-link">
               <T>All contact information</T> <span aria-hidden="true">→</span>
             </Link>
+            <SocialLinks />
           </div>
         </div>
         <div className="footer-bottom">

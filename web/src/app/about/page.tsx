@@ -1,6 +1,7 @@
 import { T, BengaliLink } from "@/components/language";
 import Link from "next/link";
 import { Highlights } from "@/components/highlights";
+import { PractitionerPortrait } from "@/components/practitioner-portrait";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
 import { ButtonLink } from "@/components/ui";
@@ -16,27 +17,15 @@ export default function Page() {
   return (
     <PageFrame
       eyebrow="About us"
-      banner="meeting"
+      banner="toronto"
       highlights={<Highlights page="about" />}
       title="About FairAnchor"
       intro="Paralegal and notary services in Scarborough, with clear advice and personal attention for clients across Toronto and the GTA."
     >
       <DraftNotice />
-      <div className="about-profile">
-        <div className="portrait-placeholder">
-          <span className="portrait-monogram" aria-hidden="true">
-            FA
-          </span>
-          <div>
-            <strong>
-              <T>Meet your practitioner</T>
-            </strong>
-            <p>
-              <T>[Approved photograph pending]</T>
-            </p>
-          </div>
-        </div>
-        <div className="profile-copy" id="syed-monzur-ali">
+      <div className="about-profile" id="syed-monzur-ali">
+        <PractitionerPortrait />
+        <div className="profile-copy">
           <p className="eyebrow">
             <T>The person behind the practice</T>
           </p>

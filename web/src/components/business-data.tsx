@@ -73,6 +73,7 @@ export function BusinessData() {
           "@type": "Person",
           "@id": `${origin}/about/#syed-monzur-ali`,
           name: "Syed Monzur Ali",
+          image: `${origin}/images/syed-monzur-ali.jpg`,
           honorificSuffix: "MBA",
           jobTitle: [
             "Licensed Paralegal",
