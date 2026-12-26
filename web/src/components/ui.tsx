@@ -28,7 +28,11 @@ export const ButtonLink = ({
   ...props
 }: ButtonLinkProps) => {
   return (
-    <Link {...props} className={buttonClasses(variant, className)}>
+    <Link
+      prefetch={false}
+      {...props}
+      className={buttonClasses(variant, className)}
+    >
       {children}
     </Link>
   );

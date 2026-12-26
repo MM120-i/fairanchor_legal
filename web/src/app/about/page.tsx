@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Highlights } from "@/components/highlights";
 import { PractitionerPortrait } from "@/components/practitioner-portrait";
 import { pageMetadata } from "@/lib/seo";
-import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+import { PageFrame, ContactCTA } from "@/components/page-frame";
 import { ButtonLink } from "@/components/ui";
 import { siteConfig } from "@/lib/site-config";
 
@@ -22,7 +22,6 @@ export default function Page() {
       title="About FairAnchor"
       intro="Paralegal and notary services in Scarborough, with clear advice and personal attention for clients across Toronto and the GTA."
     >
-      <DraftNotice />
       <div className="about-profile" id="syed-monzur-ali">
         <PractitionerPortrait />
         <div className="profile-copy">

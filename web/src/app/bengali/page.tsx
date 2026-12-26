@@ -25,15 +25,6 @@ export default function BengaliPage() {
       }
       intro="We serve Scarborough, Toronto and the GTA in Bengali and English. Discuss your matter in Bengali with licensed paralegal Syed Monzur Ali."
     >
-      {siteConfig.contactMode === "off" && (
-        <p className="notice">
-          <T>
-            {
-              "This site is in preview. The form does not send messages. Please call or email directly."
-            }
-          </T>
-        </p>
-      )}
       <div className="split bengali-services">
         <div className="prose-sections">
           <section>

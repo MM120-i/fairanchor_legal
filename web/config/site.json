@@ -2,6 +2,7 @@
   "content_status": "draft",
   "firm_name": "FairAnchor Paralegal & Notary Services",
   "website_url": "https://www.fairanchor.ca",
+  "netlify_hostname": "fairanchorr.netlify.app",
   "business_phone": "+1 647-343-7382",
   "business_email": "info@fairanchor.ca",
   "address": {

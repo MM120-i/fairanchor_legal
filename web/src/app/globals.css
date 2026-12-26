@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Small subset for the language switch and links on English pages. */
+@font-face {
+  font-family: "Bengali Labels";
+  font-display: swap;
+  font-weight: 500;
+  src: url("./bengali-labels.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0980-09FF;
+}
+
 /* Keep Latin text in the site's system fonts, including on bilingual pages. */
 @font-face {
   font-family: "Noto Sans Bengali Variable";
@@ -62,6 +71,9 @@
   :lang(bn) {
     font-family: "Noto Sans Bengali Variable", sans-serif;
     letter-spacing: normal;
+  }
+  html[lang="en"] :is(a, button, p)[lang="bn"] {
+    font-family: "Bengali Labels", "Noto Sans Bengali Variable", sans-serif;
   }
   :is(h1, h2, h3):lang(bn) {
     line-height: 1.4;
@@ -1185,7 +1197,7 @@
 }
 
 /* Contact form: labels, errors and focus remain visible at every screen size. */
-.contact-preview {
+.contact-notice {
   margin-top: 1rem;
 }
 .contact-intro {

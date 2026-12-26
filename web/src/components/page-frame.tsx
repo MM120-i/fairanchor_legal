@@ -84,21 +84,6 @@ export function PageFrame({
   );
 }
 
-export function DraftNotice() {
-  if (siteConfig.isPublic) {
-    return null;
-  }
-
-  return (
-    <p className="notice">
-      <strong>
-        <T>Preview.</T>
-      </strong>{" "}
-      <T>Final website review is in progress.</T>
-    </p>
-  );
-}
-
 export function ContactCTA() {
   return (
     <aside className="contact-panel">

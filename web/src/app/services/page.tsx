@@ -1,7 +1,6 @@
 import { T, BengaliLink } from "@/components/language";
-
 import { pageMetadata } from "@/lib/seo";
-import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+import { PageFrame, ContactCTA } from "@/components/page-frame";
 import { trafficServices } from "@/lib/services";
 import { ServiceList } from "@/components/service-list";
 
@@ -19,7 +18,6 @@ export default function Page() {
       title="Paralegal and notary services"
       intro="FairAnchor serves Toronto and the GTA from Scarborough. Choose a service to see what we can help with and what to have ready when you call."
     >
-      <DraftNotice />
       <h2 className="service-list-heading">
         <T>Practice areas</T>
       </h2>

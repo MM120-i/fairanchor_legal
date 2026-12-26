@@ -8,8 +8,11 @@
 [build.environment]
   NODE_VERSION = "24"
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
-# Unset defaults to preview. Set SITE_RELEASE only in Netlify's Production
-# build environment once web/config/site.json has been approved.
+
+[context.production]
+  # The main branch also serves the unindexed site during review. Only set
+  # SITE_RELEASE=public and CONTACT_MODE=live in Netlify after approval.
+  command = "npm run build:netlify && python3 ../scripts/check_seo.py"
 
 [context.deploy-preview.environment]
   SITE_RELEASE = "preview"
@@ -18,3 +21,14 @@
 [context.branch-deploy.environment]
   SITE_RELEASE = "preview"
   CONTACT_MODE = "off"
+
+# Only versioned Next assets can stay in the browser across releases.
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, must-revalidate"

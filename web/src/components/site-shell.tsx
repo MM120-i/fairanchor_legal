@@ -24,10 +24,10 @@ function SiteLogo({ eager = false }: { eager?: boolean }) {
       </span>
       {siteConfig.logo ? (
         <Image
-          src={siteConfig.logo}
+          src="/images/fairanchor-logo-416.webp"
           alt=""
-          width={768}
-          height={768}
+          width={416}
+          height={416}
           loading={eager ? "eager" : "lazy"}
         />
       ) : (
@@ -43,13 +43,7 @@ export function SiteHeader() {
       <div className="utility-bar">
         <Container>
           <p>
-            <T>
-              {siteConfig.isPublic
-                ? "Scarborough, Ontario · By appointment only"
-                : siteConfig.contactMode === "test"
-                  ? "Website preview · Fictional delivery tests only"
-                  : "Website preview · The inquiry form does not send messages"}
-            </T>
+            <T>Scarborough, Ontario · By appointment only</T>
           </p>
           <a href={`tel:${siteConfig.phoneNumber}`}>{siteConfig.phone}</a>
           <LanguageSwitch className="language-switch" />
@@ -58,7 +52,11 @@ export function SiteHeader() {
       <Container className="header-inner">
         <SiteLogo eager />
         <SiteNavigation />
-        <Link className="button consultation-link" href="/contact/">
+        <Link
+          className="button consultation-link"
+          href="/contact/"
+          prefetch={false}
+        >
           <T>Free consultation</T> <span aria-hidden="true">→</span>
         </Link>
       </Container>

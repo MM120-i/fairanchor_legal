@@ -17,6 +17,7 @@
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
     "check:seo": "python ../scripts/check_seo.py",
     "check:seo:public": "python ../scripts/simulate_public_seo.py",
+    "check:performance": "python ../scripts/simulate_public_seo.py --performance",
     "check:launch": "npm run check:publication -- --production && python ../scripts/simulate_public_seo.py --launch",
     "check:publication": "node --experimental-strip-types scripts/check-publication.mjs"
   },
@@ -35,8 +36,10 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "chrome-launcher": "1.2.3",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "lighthouse": "13.9.1",
     "prettier": "^3.10.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

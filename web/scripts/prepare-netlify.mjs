@@ -1,7 +1,16 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+
+import {
+  copyFileSync,
+  existsSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import site from "../config/site.json" with { type: "json" };
 
 // Authorize the exact inline bootstrap scripts in this static Next.js export.
 // One policy covers deep links, directory indexes and the custom 404.
@@ -92,10 +101,49 @@ export function prepareNetlify(directory, env) {
 
   const definition = join(directory, "contact-definition.html");
 
+  for (const path of readdirSync(directory, { recursive: true })) {
+    const parts = path.split(/[\\/]/);
+    const segment = parts.findIndex((part) => part.startsWith("__next."));
+
+    if (segment < 0 || segment === parts.length - 1 || !path.endsWith(".txt"))
+      continue;
+
+    const flat = join(
+      directory,
+      ...parts.slice(0, segment),
+      parts.slice(segment).join("."),
+    );
+
+    if (!existsSync(flat)) {
+      copyFileSync(join(directory, path), flat);
+    }
+  }
+
   if (existsSync(definition))
     throw new Error("Rebuild from a fresh export before preparing Netlify.");
 
-  if (mode !== "off") {
+  // Only the approved release should redirect the default Netlify hostname.
+  // Branch and deploy-preview hostnames remain independent.
+  if (!preview) {
+    const hostname = site.netlify_hostname;
+    const canonical = new URL(site.website_url);
+
+    if (
+      !/^[a-z0-9-]+\.netlify\.app$/.test(hostname) ||
+      canonical.protocol !== "https:" ||
+      canonical.hostname === hostname
+    ) {
+      throw new Error("Check the production and Netlify hostnames.");
+    }
+
+    writeFileSync(
+      join(directory, "_redirects"),
+      `https://${hostname}/* ${canonical.origin}/:splat 301!\n`,
+    );
+  }
+
+  // A stale test setting must never register a sample form on the hosted site.
+  if (mode === "live" || (mode === "test" && env.NETLIFY !== "true")) {
     const template = readFileSync(
       new URL("./contact-definition.html", import.meta.url),
       "utf8",

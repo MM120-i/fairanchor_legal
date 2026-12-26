@@ -15,6 +15,39 @@ export const metadata = pageMetadata(
 );
 
 export default function Page() {
+  const showForm = siteConfig.contactMode !== "off";
+
+  const whatsapp = (
+    <section
+      className={
+        showForm ? "mt-6 border-y border-line py-5" : "side-note text-center"
+      }
+    >
+      <h2>WhatsApp</h2>
+      <p>
+        <T>Scan the code or tap it to open WhatsApp.</T>
+      </p>
+      <a
+        className="mt-3 inline-flex max-w-full flex-col items-center gap-2"
+        href={`https://wa.me/${siteConfig.phoneNumber.slice(1)}`}
+      >
+        <Image
+          src="/images/whatsapp-qr.svg"
+          width={296}
+          height={296}
+          alt=""
+          className="h-auto w-full max-w-74"
+        />
+        <span className="text-link">
+          <T>Open WhatsApp chat</T> <span aria-hidden="true">↗</span>
+        </span>
+      </a>
+      <p className="text-sm">
+        <T>Please leave out documents and confidential details.</T>
+      </p>
+    </section>
+  );
+
   return (
     <PageFrame
       eyebrow="Contact"
@@ -52,30 +85,7 @@ export default function Page() {
           <p>
             <T>Use the same number for imo, Telegram or Viber.</T>
           </p>
-          <section className="mt-6 border-y border-line py-5">
-            <h2>WhatsApp</h2>
-            <p>
-              <T>Scan the code or tap it to open WhatsApp.</T>
-            </p>
-            <a
-              className="mt-3 inline-flex max-w-full flex-col items-center gap-2"
-              href={`https://wa.me/${siteConfig.phoneNumber.slice(1)}`}
-            >
-              <Image
-                src="/images/whatsapp-qr.svg"
-                width={296}
-                height={296}
-                alt=""
-                className="h-auto w-full max-w-74"
-              />
-              <span className="text-link">
-                <T>Open WhatsApp chat</T> <span aria-hidden="true">↗</span>
-              </span>
-            </a>
-            <p className="text-sm">
-              <T>Please leave out documents and confidential details.</T>
-            </p>
-          </section>
+          {showForm && whatsapp}
           <h2 className="mt-6" id="email-heading">
             <T>Email FairAnchor</T>
           </h2>
@@ -116,17 +126,21 @@ export default function Page() {
             </T>
           </p>
         </aside>
-        <ContactForm
-          mode={siteConfig.contactMode}
-          localEmail={siteConfig.localEmail}
-          serviceOptions={[
-            ...services.map(({ slug, title }) => ({
-              value: slug,
-              label: title,
-            })),
-            { value: "general", label: "General inquiry / Not sure" },
-          ]}
-        />
+        {siteConfig.contactMode === "off" ? (
+          whatsapp
+        ) : (
+          <ContactForm
+            mode={siteConfig.contactMode}
+            localEmail={siteConfig.localEmail}
+            serviceOptions={[
+              ...services.map(({ slug, title }) => ({
+                value: slug,
+                label: title,
+              })),
+              { value: "general", label: "General inquiry / Not sure" },
+            ]}
+          />
+        )}
       </div>
     </PageFrame>
   );

@@ -44,7 +44,6 @@ const serverReady = () => false;
 
 const feedback = {
   idle: "",
-  checked: "Validation passed. Nothing has been sent.",
   sending: "Submitting your inquiry…",
   received:
     "Your inquiry was submitted for screening. This does not confirm representation. Do not wait for a reply if you have a deadline.",
@@ -60,7 +59,7 @@ export function ContactForm({
   mode,
   localEmail,
 }: {
-  mode: ContactMode;
+  mode: Exclude<ContactMode, "off">;
   localEmail: boolean;
   serviceOptions: { value: string; label: string }[];
 }) {
@@ -109,11 +108,6 @@ export function ContactForm({
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length) {
-      return;
-    }
-
-    if (mode === "off") {
-      setStatus("checked");
       return;
     }
 
@@ -170,18 +164,14 @@ export function ContactForm({
 
   return (
     <section aria-labelledby="inquiry-heading">
-      <h2 id="inquiry-heading">
-        {t(mode === "live" ? "Send an inquiry" : "Inquiry form preview")}
-      </h2>
-      <p className="notice contact-preview" id="contact-preview">
+      <h2 id="inquiry-heading">{t("Send an inquiry")}</h2>
+      <p className="notice contact-notice" id="contact-notice">
         {t(
           localEmail
             ? "Local test: sends a real email to info@fairanchor.ca through Resend. Use fictional details and test@example.com. Netlify Forms is bypassed."
             : testing
               ? "Delivery test only. Use fictional details and an address like test@example.com. Your entries will be stored by Netlify Forms and emailed to the practice after screening."
-              : mode === "live"
-                ? "Netlify Forms stores your inquiry and Resend emails it to the practice after screening. For an urgent matter, call the practice."
-                : "Development preview — nothing is sent. Use fictional details to try the form.",
+              : "Netlify Forms stores your inquiry and Resend emails it to the practice after screening. For an urgent matter, call the practice.",
         )}
       </p>
       <p className="contact-intro">
@@ -191,11 +181,7 @@ export function ContactForm({
       </p>
       {!ready && (
         <p className="notice">
-          {t(
-            mode === "live"
-              ? "JavaScript is needed to send this form."
-              : "JavaScript is needed to test this preview form.",
-          )}
+          {t("JavaScript is needed to send this form.")}
           {t(" ")}
           {t("You can use the email contact information instead.")}
         </p>
@@ -205,7 +191,7 @@ export function ContactForm({
         method="post"
         noValidate
         onSubmit={checkInquiry}
-        aria-describedby="contact-preview"
+        aria-describedby="contact-notice"
       >
         <fieldset disabled={!ready || locked}>
           <legend className="sr-only">{t("Inquiry details")}</legend>
@@ -379,14 +365,10 @@ export function ContactForm({
                   ? "Submitted"
                   : testing
                     ? "Send fictional test"
-                    : mode === "live"
-                      ? "Send inquiry"
-                      : "Check inquiry (preview)",
+                    : "Send inquiry",
             )}
           </button>
           <p className="field-help">
-            {mode === "off" &&
-              t("This preview checks your entries in this browser only. ")}
             {t("Contacting us does not extend any deadline.")}
           </p>
         </fieldset>

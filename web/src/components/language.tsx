@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import {
   createContext,
+  use,
   useContext,
   useEffect,
   useState,
@@ -13,14 +14,18 @@ import {
   type ComponentProps,
 } from "react";
 
-import messages from "@/lib/bn.json";
-
 type Language = "en" | "bn";
 const storageKey = "fairanchor.language";
-const dictionary: Record<string, string> = messages;
+type Dictionary = Record<string, string>;
+let bengali: Promise<Dictionary> | undefined;
+
+// Share the same promise across renders, including a suspended first render.
+function loadBengali() {
+  return (bengali ??= import("@/lib/bn.json").then((data) => data.default));
+}
 
 // Translate only site copy. Keep surrounding spaces next to inline links.
-function translate(text: string) {
+function translate(dictionary: Dictionary, text: string) {
   const key = text.trim().replace(/\s+/g, " ");
 
   return Object.hasOwn(dictionary, key)
@@ -61,7 +66,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 
   const language = selected ?? ((ready && readPreference()) || initial);
-  const t = language === "bn" ? translate : identity;
+  const dictionary = language === "bn" ? use(loadBengali()) : null;
+
+  const t = dictionary
+    ? (text: string) => translate(dictionary, text)
+    : identity;
 
   useEffect(() => {
     document.documentElement.lang = language;

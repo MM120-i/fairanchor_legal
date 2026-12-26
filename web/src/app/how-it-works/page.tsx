@@ -2,7 +2,7 @@ import { T } from "@/components/language";
 import Link from "next/link";
 import { StockPhoto } from "@/components/stock-photo";
 import { pageMetadata } from "@/lib/seo";
-import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
   "Your first consultation and next steps",
@@ -17,7 +17,6 @@ export default function Page() {
       title="How your first consultation works"
       intro="Start with a free 15-minute consultation in person, by phone or online. There’s no obligation to proceed."
     >
-      <DraftNotice />
       <div className="process-with-photo">
         <div className="prose-sections">
           <section>

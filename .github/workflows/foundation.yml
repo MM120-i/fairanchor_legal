@@ -92,9 +92,6 @@ jobs:
       - name: SEO — check preview metadata, internal links and crawler restrictions
         run: npm run check:seo
 
-      - name: Rehearse public export, live form registration, headers and SEO in isolation
-        run: npm run check:seo:public
-
       - name: Install Chromium system dependencies
         run: npx playwright install-deps chromium
 
@@ -111,3 +108,34 @@ jobs:
         run: |
           npm run build:netlify
           python ../scripts/test_website.py
+
+  performance:
+    name: Public export and Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: Check isolated public export, SEO, form registration and performance
+        run: npm run check:performance
+      - name: Keep local Lighthouse reports for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: web/.cache/lighthouse/*.html
+          include-hidden-files: true
+          retention-days: 7

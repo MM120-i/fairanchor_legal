@@ -13,7 +13,7 @@ import {
 import { ServiceList } from "@/components/service-list";
 import { QuestionList } from "@/components/question-list";
 import { siteConfig } from "@/lib/site-config";
-import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -64,7 +64,6 @@ export default async function Page({ params }: Props) {
       title={service.title}
       intro={service.intro}
     >
-      <DraftNotice />
       <div className="split">
         <div className="prose-sections">
           <section>
@@ -134,8 +133,7 @@ export default async function Page({ params }: Props) {
               <p>
                 <T>
                   Keep relevant notices, correspondence and dates available.
-                  Please do not send sensitive documents through the general
-                  inquiry form.
+                  Call before sending sensitive documents.
                 </T>
               </p>
               <Link className="text-link" href="/fees/">

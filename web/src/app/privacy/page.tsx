@@ -1,6 +1,6 @@
 import { T } from "@/components/language";
 import Link from "next/link";
-import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+import { PageFrame, ContactCTA } from "@/components/page-frame";
 import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 
@@ -17,7 +17,6 @@ export default function Page() {
       title="Website privacy notice"
       intro="How FairAnchor handles website visits and initial inquiries."
     >
-      <DraftNotice />
       <div className="prose-sections">
         <section>
           <h2>
@@ -25,10 +24,10 @@ export default function Page() {
           </h2>
           <p>
             <T>
-              {siteConfig.localEmail
-                ? "Local test: sends a real email to info@fairanchor.ca through Resend. Use fictional details and test@example.com. Netlify Forms is bypassed."
-                : siteConfig.contactMode === "off"
-                  ? "The preview form checks fictional entries in your browser only. It does not send or save inquiries."
+              {siteConfig.contactMode === "off"
+                ? "Call, text or email us directly."
+                : siteConfig.localEmail
+                  ? "Local test: sends a real email to info@fairanchor.ca through Resend. Use fictional details and test@example.com. Netlify Forms is bypassed."
                   : siteConfig.contactMode === "test"
                     ? "The delivery test stores your entries in Netlify Forms and emails them to the practice. Use fictional details only."
                     : "We use your name, email address and inquiry details to review and respond to your request. Netlify Forms stores submissions and screens them for spam using Akismet. Keep sensitive information out of your message."}
@@ -103,7 +102,7 @@ export default function Page() {
               and backups may differ from ours.
             </T>
           </p>
-          {!siteConfig.localEmail && (
+          {siteConfig.contactMode !== "off" && !siteConfig.localEmail && (
             <p>
               <T>
                 When submissions are enabled, Netlify stores a random submission

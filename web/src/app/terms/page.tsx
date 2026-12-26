@@ -1,7 +1,7 @@
 import { T } from "@/components/language";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
-import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
   "Website terms",
@@ -16,7 +16,6 @@ export default function Page() {
       title="Website terms"
       intro="General information about using this website and contacting the practice."
     >
-      <DraftNotice />
       <div className="prose-sections">
         <section>
           <h2>

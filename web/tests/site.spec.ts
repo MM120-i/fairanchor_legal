@@ -2,6 +2,9 @@ import { test, expect } from "@playwright/test";
 import { services } from "../src/lib/services";
 import { sitePaths } from "../src/lib/seo";
 
+const testForm =
+  process.env.CONTACT_MODE === "test" && process.env.NETLIFY !== "true";
+
 // Keep CI independent of the Google Maps network and consent screens.
 test.beforeEach(async ({ page }) => {
   await page.route("https://www.google.com/maps/embed**", (route) =>
@@ -83,8 +86,13 @@ test("all draft pages render with unique metadata", async ({ page }) => {
     );
 
     await expect(page.locator("form")).toHaveCount(
-      route == "/contact/" ? 1 : 0,
+      route === "/contact/" && testForm ? 1 : 0,
     );
+    if (!testForm) {
+      await expect(page.locator("body")).not.toContainText(
+        /\bpreview\b|fictional|delivery test|final website review|প্রাকদর্শন|পরীক্ষামূলক ওয়েবসাইট/i,
+      );
+    }
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     await expect(
       page.locator('script[type="application/ld+json"]'),
@@ -103,9 +111,11 @@ test("the contact warning and footer lead to the legal disclaimer", async ({
   const main = page.locator("main");
   await expect(main).toContainText("Keep confidential details and attachments");
 
-  await expect(main.locator("form")).toContainText(
-    "Do not paste documents or evidence",
-  );
+  if (testForm) {
+    await expect(main.locator("form")).toContainText(
+      "Do not paste documents or evidence",
+    );
+  }
 
   await expect(
     main.getByRole("link", { name: "Read the legal disclaimer" }),
@@ -221,14 +231,15 @@ test("switching languages keeps the page, open FAQs and saved preference", async
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
     const name = page.locator("#contact-name");
-    await name.fill("Example");
+    if (testForm) {
+      await name.fill("Example");
 
-    await page.locator("form button[type=submit]").click();
+      await page.locator("form button[type=submit]").click();
 
-    await expect(page.locator("#contact-service-error")).toHaveText(
-      /[\u0980-\u09ff]/,
-    );
-
+      await expect(page.locator("#contact-service-error")).toHaveText(
+        /[\u0980-\u09ff]/,
+      );
+    }
     await page
       .locator("footer")
       .getByRole("button", { name: "English" })
@@ -236,11 +247,13 @@ test("switching languages keeps the page, open FAQs and saved preference", async
 
     await expect(page).toHaveURL(/\/contact\/$/);
 
-    await expect(name).toHaveValue("Example");
+    if (testForm) {
+      await expect(name).toHaveValue("Example");
 
-    await expect(page.locator("#contact-service-error")).toHaveText(
-      "Select a service.",
-    );
+      await expect(page.locator("#contact-service-error")).toHaveText(
+        "Select a service.",
+      );
+    }
 
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   }
@@ -391,6 +404,8 @@ test("the service directory, FAQs and inquiry options agree", async ({
 
   await expect(page).toHaveURL(/\/services\/notary\/$/);
   await page.getByRole("link", { name: "More ways to contact us" }).click();
+  await expect(page).toHaveURL(/\/contact\/$/);
+  if (!testForm) return;
   const options = page.getByLabel("Service", { exact: true }).locator("option");
 
   await expect(options).toHaveText([
@@ -400,7 +415,7 @@ test("the service directory, FAQs and inquiry options agree", async ({
   ]);
 });
 
-test("confirmed contact options are available alongside the preview form", async ({
+test("direct contact options work with or without the inquiry form", async ({
   page,
 }) => {
   await page.goto("/contact/");
@@ -430,7 +445,7 @@ test("confirmed contact options are available alongside the preview form", async
   await expect(qr).toHaveAttribute("src", "/images/whatsapp-qr.svg");
   await expect(main.locator('p[lang="bn"]')).toContainText("আমরা বাংলা");
   await expect(main).toContainText("Monday–Sunday");
-  await expect(page.getByRole("textbox")).toHaveCount(4);
+  await expect(page.getByRole("textbox")).toHaveCount(testForm ? 4 : 0);
 
   await page.screenshot({
     path: "test-results/contact-desktop.png",
@@ -545,6 +560,9 @@ test("the practitioner portrait loads in full on Home and About", async ({
       const photo = page.getByRole("img", { name: "Syed Monzur Ali, MBA" });
       await photo.scrollIntoViewIfNeeded();
       await photo.evaluate((image: HTMLImageElement) => image.decode());
+      expect(
+        await photo.evaluate((image: HTMLImageElement) => image.currentSrc),
+      ).toMatch(/syed-monzur-ali-(384|736)\.webp$/);
       await expect(photo).toBeInViewport({ ratio: 0.99 });
       const bounds = await photo.boundingBox();
       expect(bounds!.width / bounds!.height).toBeCloseTo(915 / 1088, 2);
@@ -595,6 +613,7 @@ test("junk entries show translated errors before submission", async ({
   page,
 }) => {
   await page.goto("/contact/");
+  test.skip(!testForm, "Form validation runs in the delivery build");
   await page.locator("#contact-name").fill("12345");
   await page.locator("#contact-email").fill("a..b@example.com");
   await page.locator("#contact-service").selectOption("general");
@@ -608,66 +627,7 @@ test("junk entries show translated errors before submission", async ({
   await expect(errors).toHaveText(Array(4).fill(/[\u0980-\u09ff]/));
 });
 
-test("contact preview validates entries and never transmits them", async ({
-  page,
-}) => {
-  test.skip(
-    process.env.CONTACT_MODE === "test",
-    "Dedicated delivery test build",
-  );
-
-  const submissions: string[] = [];
-
-  page.on("request", (request) => {
-    if (request.method() === "POST") {
-      submissions.push(request.url());
-    }
-  });
-
-  await page.goto("/contact/");
-  await page.getByRole("button", { name: "Check inquiry (preview)" }).click();
-  await expect(page.getByRole("status")).toBeFocused();
-  await expect(page.getByRole("status")).toContainText("Select a service.");
-
-  await expect(page.getByLabel("Name", { exact: true })).toHaveAttribute(
-    "aria-invalid",
-    "true",
-  );
-
-  await page.getByLabel("Name", { exact: true }).fill("Fictional Example");
-
-  await page
-    .getByLabel("Email", { exact: true })
-    .fill("fictional@example.invalid");
-
-  await page
-    .getByLabel("Service", { exact: true })
-    .selectOption("speeding-tickets");
-
-  await page
-    .getByLabel("Subject / topic", { exact: true })
-    .fill("Fictional development test");
-
-  await page
-    .getByLabel("Your inquiry", { exact: true })
-    .fill("This is a fictional inquiry to test the development form.");
-
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Check inquiry (preview)" }).click();
-
-  await expect(page.getByRole("status")).toContainText(
-    "Validation passed. Nothing has been sent.",
-  );
-
-  expect(submissions).toEqual([]);
-  expect(page.url()).not.toContain("fictional");
-
-  expect(
-    await page.evaluate(() => localStorage.length + sessionStorage.length),
-  ).toBe(0);
-});
-
-test("contact preview cannot submit without JavaScript", async ({
+test("direct contact works without JavaScript and any form stays disabled", async ({
   browser,
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
@@ -677,16 +637,20 @@ test("contact preview cannot submit without JavaScript", async ({
     await page.goto("http://127.0.0.1:3100/contact/");
 
     await expect(
-      page.getByRole("button", {
-        name: /Check inquiry \(preview\)|Send fictional test/,
-      }),
-    ).toBeDisabled();
-
-    await expect(
-      page.getByText("JavaScript is needed to test this preview form.", {
-        exact: false,
-      }),
+      page.locator('main a[href="mailto:info@fairanchor.ca"]'),
     ).toBeVisible();
+    if (testForm) {
+      await expect(
+        page.getByRole("button", { name: "Send fictional test" }),
+      ).toBeDisabled();
+      await expect(
+        page.getByText("JavaScript is needed to send this form.", {
+          exact: false,
+        }),
+      ).toBeVisible();
+    } else {
+      await expect(page.locator("form")).toHaveCount(0);
+    }
   } finally {
     await context.close();
   }

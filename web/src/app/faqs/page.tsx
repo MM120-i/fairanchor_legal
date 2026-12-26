@@ -3,7 +3,7 @@ import Link from "next/link";
 import { QuestionList } from "@/components/question-list";
 import { siteConfig } from "@/lib/site-config";
 import { pageMetadata } from "@/lib/seo";
-import { PageFrame, DraftNotice, ContactCTA } from "@/components/page-frame";
+import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
   "Paralegal services and consultation FAQs",
@@ -165,20 +165,11 @@ export default function Page() {
       title="Frequently asked questions"
       intro="A few useful answers before you get in touch."
     >
-      <DraftNotice />
       <section>
         <h2>
           <T>Consultations, fees and getting in touch</T>
         </h2>
         <QuestionList questions={questions} />
-        {siteConfig.contactMode === "off" && (
-          <p className="notice mt-6">
-            <T>The preview form does not send or save inquiries.</T>{" "}
-            <Link href="/contact/" className="underline">
-              <T>Call, text or email us directly.</T>
-            </Link>
-          </p>
-        )}
       </section>
       <section className="mt-10">
         <h2>

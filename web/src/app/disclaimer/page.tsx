@@ -1,6 +1,6 @@
 import { T } from "@/components/language";
 import Link from "next/link";
-import { DraftNotice, PageFrame } from "@/components/page-frame";
+import { PageFrame } from "@/components/page-frame";
 import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
 
@@ -17,7 +17,6 @@ export default function DisclaimerPage() {
       title="Legal disclaimer"
       intro="This website provides general information. For legal advice about your situation, speak with a licensed legal professional who can review the facts."
     >
-      <DraftNotice />
       <div className="prose-sections">
         <section>
           <h2>

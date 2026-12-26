@@ -26,16 +26,40 @@ function fixture(t) {
   return dir;
 }
 
+test("nested Next page data is available at the client prefetch URL", (t) => {
+  const dir = fixture(t);
+  const segment = join(dir, "contact", "__next.contact");
+  mkdirSync(segment);
+  writeFileSync(join(segment, "__PAGE__.txt"), "page data");
+  prepareNetlify(dir, {});
+  assert.equal(
+    readFileSync(join(dir, "contact", "__next.contact.__PAGE__.txt"), "utf8"),
+    "page data",
+  );
+});
+
 test("preview keeps test delivery off and uses script hashes", (t) => {
   const dir = fixture(t);
   prepareNetlify(dir, {});
   assert.equal(existsSync(join(dir, "contact-definition.html")), false);
+  assert.equal(existsSync(join(dir, "_redirects")), false);
   const headers = readFileSync(join(dir, "_headers"), "utf8");
   assert.match(headers, /X-Robots-Tag: noindex, nofollow/);
   assert.match(headers, /script-src 'self' 'sha256-/);
   assert.match(headers, /frame-src https:\/\/www.google.com;/);
   assert.match(headers, /frame-ancestors 'none'/);
   assert.match(headers, /form-action 'self'/);
+});
+
+test("a hosted draft omits the sample form even with a leftover test setting", (t) => {
+  const dir = fixture(t);
+  prepareNetlify(dir, {
+    NETLIFY: "true",
+    CONTEXT: "production",
+    CONTACT_MODE: "test",
+  });
+  assert.equal(existsSync(join(dir, "contact-definition.html")), false);
+  assert.match(readFileSync(join(dir, "_headers"), "utf8"), /noindex/);
 });
 
 test("a deploy preview cannot publish and a public deploy cannot enable the test", (t) => {
@@ -71,6 +95,10 @@ test("a deploy preview cannot publish and a public deploy cannot enable the test
   );
 
   assert.doesNotMatch(readFileSync(join(dir, "_headers"), "utf8"), /noindex/);
+  assert.equal(
+    readFileSync(join(dir, "_redirects"), "utf8").trim(),
+    "https://fairanchorr.netlify.app/* https://www.fairanchor.ca/:splat 301!",
+  );
 });
 
 test("verified inquiries go to the practice with reply-to and stable keys", async (t) => {

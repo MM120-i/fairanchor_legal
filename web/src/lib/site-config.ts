@@ -20,7 +20,7 @@ const notary = rawConfig.notary_enabled && rawConfig.notary_verified;
 const contactMode: ContactMode =
   process.env.SITE_RELEASE === "public"
     ? "live"
-    : process.env.CONTACT_MODE === "test"
+    : process.env.CONTACT_MODE === "test" && process.env.NETLIFY !== "true"
       ? "test"
       : "off";
 
