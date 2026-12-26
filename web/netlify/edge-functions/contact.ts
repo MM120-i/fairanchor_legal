@@ -10,6 +10,7 @@ import {
 
 import { catalog } from "../../src/lib/service-catalog.ts";
 import { validateContact } from "../../src/lib/contact-validation.ts";
+import { verifyTurnstile } from "../lib/turnstile.ts";
 
 export const config = {
   path: "/contact/submit/",
@@ -78,9 +79,12 @@ async function readFields(request: Request) {
     length += value.length;
   }
 
-  return new URLSearchParams(
-    new TextDecoder().decode(bytes.subarray(0, length)),
+  const encoded = new TextDecoder("utf-8", { fatal: true }).decode(
+    bytes.subarray(0, length),
   );
+  // URLSearchParams alone silently replaces malformed percent-encoded UTF-8.
+  decodeURIComponent(encoded);
+  return new URLSearchParams(encoded);
 }
 
 // The local email server shares the same input checks as the hosted form.
@@ -90,31 +94,42 @@ export async function parseInquiry(
   settings: PublicSiteConfig = site,
 ) {
   const url = new URL(request.url);
+
   if (
     request.method !== "POST" ||
     url.pathname !== config.path ||
     url.search ||
-    request.headers.get("origin") !== url.origin
+    request.headers.get("origin") !== url.origin ||
+    (request.headers.has("sec-fetch-site") &&
+      request.headers.get("sec-fetch-site") !== "same-origin")
   ) {
     return result(403);
   }
 
   if (
-    request.headers.get("content-type")?.split(";")[0] !==
-    "application/x-www-form-urlencoded"
+    request.headers.has("content-encoding") ||
+    request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+      "application/x-www-form-urlencoded"
   ) {
     return result(415);
   }
 
-  const data = await readFields(request).catch(() => null);
+  const data = await readFields(request).catch(() => undefined);
+
+  if (data === undefined) {
+    return result(400);
+  }
 
   if (!data) {
     return result(413);
   }
 
+  const expected =
+    mode === "live" ? [...fields, "cf-turnstile-response"] : fields;
+
   if (
-    data.size !== fields.length ||
-    fields.some((key) => !data.has(key)) ||
+    data.size !== expected.length ||
+    expected.some((key) => !data.has(key)) ||
     data.get("bot-field") ||
     data.get("form-name") !== "fairanchor-" + mode
   ) {
@@ -162,6 +177,10 @@ export async function parseInquiry(
   }
 
   // Use the server's mode and service title, never a visitor-supplied label.
+  for (const key of ["name", "email", "topic", "message"]) {
+    data.set(key, data.get(key)!.trim());
+  }
+
   data.set("inquiry_mode", mode);
   data.set("service_title", service.title);
   return data;
@@ -175,6 +194,7 @@ export async function receive(
   mode: string | undefined,
   openStore: () => ReceiptStore,
   settings: PublicSiteConfig = site,
+  turnstileSecret?: string,
 ) {
   const url = new URL(request.url);
 
@@ -199,6 +219,14 @@ export async function receive(
     return data;
   }
 
+  if (mode === "live") {
+    const token = data.get("cf-turnstile-response")!;
+    data.delete("cf-turnstile-response");
+    if (!(await verifyTurnstile(token, url.hostname, turnstileSecret))) {
+      return result(403);
+    }
+  }
+
   const id = data.get("submission_id")!;
 
   // Claim once per deploy. Never resend a submission of uncertain status.
@@ -216,6 +244,11 @@ export async function receive(
 
     const headers = new Headers(request.headers);
     headers.delete("content-length");
+
+    headers.set(
+      "content-type",
+      "application/x-www-form-urlencoded;charset=UTF-8",
+    );
 
     const downstream = await context.next(
       new Request(request, { headers, body: data.toString() }),
@@ -237,7 +270,17 @@ export async function receive(
 }
 
 export default async function contact(request: Request, context: Context) {
-  return receive(request, context, Netlify.env.get("CONTACT_MODE"), () =>
-    getDeployStore({ name: "contact-receipts", consistency: "strong" }),
+  // Test submissions are strictly local, even with a stale hosted variable.
+  if (Netlify.env.get("CONTACT_MODE") !== "live") {
+    return result(403);
+  }
+
+  return receive(
+    request,
+    context,
+    "live",
+    () => getDeployStore({ name: "contact-receipts", consistency: "strong" }),
+    site,
+    Netlify.env.get("TURNSTILE_SECRET_KEY"),
   );
 }

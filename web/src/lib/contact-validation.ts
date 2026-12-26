@@ -15,12 +15,12 @@ export type ContactValues = {
 };
 
 export type ContactErrors = Partial<Record<keyof ContactValues, string>>;
-
 export type ContactMode = "off" | "test" | "live";
 
 // Check a single reply address, including each DNS label separately.
 function validEmail(email: string): boolean {
   const [local, domain, extra] = email.split("@");
+
   if (!local || local.length > 64 || !domain || extra !== undefined)
     return false;
 
@@ -29,10 +29,12 @@ function validEmail(email: string): boolean {
     local.startsWith(".") ||
     local.endsWith(".") ||
     local.includes("..")
-  )
+  ) {
     return false;
+  }
 
   const labels = domain.split(".");
+
   return (
     labels.length >= 2 &&
     /^[a-z]{2,63}$/i.test(labels.at(-1)!) &&
@@ -85,7 +87,7 @@ export function validateContact(
     } else if (values[field].length > contactLimits[field]) {
       errors[field] = `Use ${contactLimits[field]} characters or fewer.`;
     } else if (
-      /\p{Cc}/u.test(
+      /[\p{Cc}\p{Zl}\p{Zp}\u202a-\u202e\u2066-\u2069]/u.test(
         field === "message"
           ? values[field].replace(/[\r\n\t]/g, "")
           : values[field],
@@ -95,9 +97,8 @@ export function validateContact(
     }
   }
 
-  if (!errors.name && !validName(values.name.trim())) {
+  if (!errors.name && !validName(values.name.trim()))
     errors.name = "Enter your name using letters and common name punctuation.";
-  }
 
   if (!errors.email && !validEmail(values.email.trim())) {
     errors.email = "Enter an email address such as name@example.com.";

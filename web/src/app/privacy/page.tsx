@@ -39,6 +39,13 @@ export default function Page() {
           </p>
           <p>
             <T>
+              When you start the live inquiry form, Cloudflare Turnstile checks
+              your browser for spam. The site sends a verification token to
+              Cloudflare for this check, without the text of your inquiry.
+            </T>
+          </p>
+          <p>
+            <T>
               Your language preference is saved in this browser when you use the
               language switch.
             </T>

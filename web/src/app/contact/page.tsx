@@ -16,6 +16,16 @@ export const metadata = pageMetadata(
 
 export default function Page() {
   const showForm = siteConfig.contactMode !== "off";
+  const siteKey = process.env.TURNSTILE_SITE_KEY?.trim();
+
+  if (
+    siteConfig.contactMode === "live" &&
+    !/^0x[\w-]{16,28}$/.test(siteKey ?? "")
+  ) {
+    throw new Error(
+      "Set a production Turnstile site key for the live contact form.",
+    );
+  }
 
   const whatsapp = (
     <section
@@ -130,6 +140,11 @@ export default function Page() {
           whatsapp
         ) : (
           <ContactForm
+            siteKey={
+              siteConfig.contactMode === "live" || siteKey === "ci-widget"
+                ? siteKey
+                : undefined
+            }
             mode={siteConfig.contactMode}
             localEmail={siteConfig.localEmail}
             serviceOptions={[

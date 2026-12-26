@@ -127,7 +127,14 @@ test("reject obvious junk without relying on the browser", () => {
       "a".repeat(65) + "@example.com",
       "a@" + "a".repeat(64) + ".com",
     ],
-    subject: ["123456", "!!!", "qwerty", "https://example.com"],
+    subject: [
+      "123456",
+      "!!!",
+      "qwerty",
+      "https://example.com",
+      "Topic\u2028Injected",
+      "Topic\u202eHidden",
+    ],
     message: [
       "1".repeat(25),
       "abcd".repeat(8),

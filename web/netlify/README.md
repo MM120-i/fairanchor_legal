@@ -15,45 +15,32 @@
    response for noindex and Content-Security-Policy. Check the browser console
    for blocked resources, including any host-injected scripts.
 
-## Test delivery privately
+## Prepare delivery and spam protection
 
-The old test page is retired. Remove NETLIFY_FORM_TEST and RESEND_TEST_ALERTS.
-Leave SITE_RELEASE at preview. The production context is the main Netlify
-deployment, even when private.
+Leave `SITE_RELEASE=preview` and `CONTACT_MODE=off` in Netlify during review.
+Hosted test submissions are disabled. Use the [local email instructions](../README.md)
+for fictional data. The browser tests intercept submission and use a simulated
+widget. No Cloudflare keys belong in GitHub or the repository.
 
-The custom domain is already reachable. To avoid taking it offline, run this
-test on a second, private Netlify project connected to the same trusted main
-branch, using its own netlify.app address. Leave the public project's form
-off. Alternatively, temporarily make the existing project private during
-testing. Confirm a signed-out visitor cannot access the test site.
+1. Keep [Netlify form detection](https://docs.netlify.com/manage/forms/setup/)
+   enabled. Leave built-in submission emails and webhooks off to avoid duplicates.
+2. Keep the sending-only Resend key scoped to the verified sending subdomain
+   `notify.fairanchor.ca`. Leave Zoho Mail's root MX records unchanged.
+3. In [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/),
+   create a Managed widget for `www.fairanchor.ca`. Leave pre-clearance off.
+4. Add the two values in Netlify's Production environment. Use these scopes
+   where available. The edge function needs the secret at runtime.
 
-1. Enable [Netlify form detection](https://docs.netlify.com/manage/forms/setup/).
-   Leave built-in submission emails and webhooks off to avoid duplicate copies.
-2. Check that info@fairanchor.ca receives mail. Verify notify.fairanchor.ca as a
-   [Resend sending subdomain](https://resend.com/docs/dashboard/domains/introduction).
-   Add the records Resend supplies at your DNS provider. Preserve your existing
-   mailbox records. Create a sending-only key for that subdomain.
-   In Cloudflare the default Resend sending records normally use the names
-   `send.notify` (MX and TXT) and `resend._domainkey.notify` (TXT). Use the
-   exact values shown in Resend. Keep Zoho's root MX records. Receiving
-   through Resend is unnecessary.
-3. In Netlify's production environment set CONTACT_MODE to test for builds and
-   functions, including edge functions. Set RESEND_API_KEY as a secret for
-   functions only where scopes are available. Keep it out of Git, public
-   variables, logs and chat. Restrict production deployments to trusted code.
-4. Deploy the reviewed changes. Confirm fairanchor-test appears in Forms,
-   inquiry-alert in Functions and contact and guard-forms in Edge Functions.
-   Check that the deploy log accepts the rate limit rule.
-5. Open /contact/ on the private test site. Enter fictional details using
-   tester@example.com, choose a service and acknowledge the notice. Click
-   Send fictional test once. All typed fields are transmitted. Test mode
-   restricts the email domain but cannot detect real details in free text.
-   Confirm the message from alerts@notify.fairanchor.ca arrives at
-   info@fairanchor.ca with the name, email, service, topic and message.
-   Check Reply addresses the fictional sender, then discard the draft.
-6. Delete test submissions and return CONTACT_MODE to off. Redeploy to
-   restore local validation before restoring any public access. If using a
-   separate project, remove its key and revoke it in Resend after testing.
+| Name                   | Scope     | Purpose                        |
+| ---------------------- | --------- | ------------------------------ |
+| `TURNSTILE_SITE_KEY`   | Builds    | Public widget identifier       |
+| `TURNSTILE_SECRET_KEY` | Functions | Secret for server verification |
+| `RESEND_API_KEY`       | Functions | Existing sending-only secret   |
+
+Never paste a secret into a public key field, source code, chat or logs.
+Keep secrets out of previews. The live build needs a valid site key. Missing
+or incorrect secrets block submission. Check Cloudflare, Netlify and email
+provider access with the practitioner before release.
 
 ## Before public launch
 
@@ -67,13 +54,16 @@ testing. Confirm a signed-out visitor cannot access the test site.
   practitioner must confirm the retention workflow, including who checks
   closed inquiries and deletes unnecessary copies. No automated deletion
   is configured. Set `content_status` to `approved` only after content sign-off.
-- Run `npm run check:launch` in `web`. This uses the real approvals and
+- Set the public `TURNSTILE_SITE_KEY` in your shell for the launch check.
+  Run `npm run check:launch` in `web`. This uses the real approvals and
   rehearses the release without overwriting `web/out`.
 - In Netlify, set **Production** variables together before the release deploy:
   `SITE_RELEASE=public` for Builds and `CONTACT_MODE=live` for Builds and
   Functions. Keep `RESEND_API_KEY` available to Functions. Leave branch and
   deploy previews off. No changes to the local .env are needed.
-- Verify `fairanchor-live` registration, delivery with fictional data, and the
+- Check the deploy log for the rate limit rule, both edge functions and the
+  inquiry-alert function. Verify the widget and `fairanchor-live` registration,
+  delivery with fictional data, and the
   Reply-To address on the canonical domain. Check robots.txt and sitemap.xml.
   For rollback, restore the previous deploy and reset Production variables
   to `SITE_RELEASE=preview` and `CONTACT_MODE=off` before rebuilding.

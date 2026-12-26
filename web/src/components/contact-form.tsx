@@ -2,6 +2,7 @@
 
 import { useLanguage } from "@/components/language";
 import Link from "next/link";
+import { SpamCheck } from "./spam-check";
 
 import {
   useEffect,
@@ -48,6 +49,7 @@ const feedback = {
   received:
     "Your inquiry was submitted for screening. This does not confirm representation. Do not wait for a reply if you have a deadline.",
   limited: "Too many attempts. Wait a minute before trying again.",
+  verify: "Complete the spam check below and try again, or call or email us.",
   rejected:
     "Your message was not accepted. Check the fields or contact us by phone.",
   uncertain:
@@ -58,7 +60,9 @@ export function ContactForm({
   serviceOptions,
   mode,
   localEmail,
+  siteKey,
 }: {
+  siteKey?: string;
   mode: Exclude<ContactMode, "off">;
   localEmail: boolean;
   serviceOptions: { value: string; label: string }[];
@@ -71,6 +75,9 @@ export function ContactForm({
   const [status, setStatus] = useState<keyof typeof feedback>("idle");
   const submissionId = useRef<string | null>(null);
   const busy = useRef(false);
+  const [started, setStarted] = useState(false);
+  const [token, setToken] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   const locked =
     status === "sending" || status === "received" || status === "uncertain";
@@ -111,6 +118,12 @@ export function ContactForm({
       return;
     }
 
+    if (siteKey && !token) {
+      setStarted(true);
+      setStatus("verify");
+      return;
+    }
+
     busy.current = true;
     setStatus("sending");
 
@@ -130,6 +143,10 @@ export function ContactForm({
         consent: values.consent ? "yes" : "no",
       });
 
+      if (siteKey) {
+        body.set("cf-turnstile-response", token);
+      }
+
       const response = await fetch("/contact/submit/", {
         method: "POST",
         body,
@@ -139,7 +156,9 @@ export function ContactForm({
 
       if (response.status === 429) {
         setStatus("limited");
-      } else if ([403, 413, 415, 422].includes(response.status)) {
+      } else if (siteKey && response.status === 403) {
+        setStatus("verify");
+      } else if ([400, 403, 413, 415, 422].includes(response.status)) {
         setStatus("rejected");
       } else if (response.ok && (await response.json()).received === true) {
         setStatus("received");
@@ -150,6 +169,11 @@ export function ContactForm({
     } catch {
       setStatus("uncertain");
     } finally {
+      if (siteKey) {
+        setToken("");
+        setAttempt((value) => value + 1);
+      }
+
       busy.current = false;
     }
   }
@@ -190,6 +214,7 @@ export function ContactForm({
         data-contact-mode={mode}
         method="post"
         noValidate
+        onFocus={() => setStarted(true)}
         onSubmit={checkInquiry}
         aria-describedby="contact-notice"
       >
@@ -354,6 +379,12 @@ export function ContactForm({
             </label>
           </div>
           {fieldError("consent")}
+          {siteKey &&
+            started &&
+            status !== "received" &&
+            status !== "uncertain" && (
+              <SpamCheck key={attempt} siteKey={siteKey} onToken={setToken} />
+            )}
           <button
             className="button button-primary contact-submit"
             type="submit"

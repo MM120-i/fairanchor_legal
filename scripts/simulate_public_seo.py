@@ -50,6 +50,10 @@ def main() -> None:
         (app / "config/site.json").write_text(json.dumps(fixture), encoding="utf-8")
 
         env = dict(os.environ, SITE_RELEASE="public", CONTACT_MODE="live", CONTEXT="production")
+        
+        if not launch:
+            # Format-only fixture in the throwaway build. No provider calls.
+            env["TURNSTILE_SITE_KEY"] = "0x" + "F" * 22
 
         for command in (
             ["node", WEB / "node_modules/next/dist/bin/next", "build"],

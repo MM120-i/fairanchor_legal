@@ -7,13 +7,33 @@ const publishing = process.env.SITE_RELEASE === "public";
 const errors = [];
 let count = 0;
 
+const privateValues = ["RESEND_API_KEY", "RESEND_API", "TURNSTILE_SECRET_KEY"]
+  .map((key) => process.env[key]?.trim())
+  .filter((value) => value && value.length >= 8);
+
 function inspect(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
 
     if (entry.isDirectory()) {
       inspect(path);
-    } else if (entry.name.endsWith(".html")) {
+      continue;
+    }
+
+    if (
+      privateValues.length &&
+      /\.(html|js|txt|map|json|css|xml)$/i.test(entry.name)
+    ) {
+      const bytes = readFileSync(path);
+
+      if (privateValues.some((value) => bytes.includes(value))) {
+        errors.push(
+          "Server credential found in the static export. Do not deploy.",
+        );
+      }
+    }
+
+    if (entry.name.endsWith(".html")) {
       count++;
       const html = readFileSync(path, "utf8");
 

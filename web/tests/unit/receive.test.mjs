@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { receive, config } from "../../netlify/edge-functions/contact.ts";
+
+import contact, {
+  receive,
+  config,
+} from "../../netlify/edge-functions/contact.ts";
+
 import { config as guard } from "../../netlify/edge-functions/guard-forms.ts";
 import site from "../../config/site.json" with { type: "json" };
 
@@ -30,7 +35,10 @@ function request(change = {}, headers = {}, extra = "") {
   });
 }
 
-function harness(next = async () => new Response("OK")) {
+function harness(
+  next = async () => new Response("OK"),
+  secret = "fixture-private",
+) {
   const receipts = new Map();
   const forwarded = [];
 
@@ -63,19 +71,32 @@ function harness(next = async () => new Response("OK")) {
       mode,
       () => store,
       settings,
+      secret,
     );
+
   return { send, forwarded, receipts };
 }
 
-test("only an approved live origin accepts a validated inquiry", async () => {
-  const settings = {
-    ...site,
-    content_status: "approved",
-    website_url: origin,
-    approvals: Object.fromEntries(
-      Object.keys(site.approvals).map((k) => [k, true]),
-    ),
-  };
+const approved = {
+  ...site,
+  content_status: "approved",
+  website_url: origin,
+  approvals: Object.fromEntries(
+    Object.keys(site.approvals).map((k) => [k, true]),
+  ),
+};
+
+const token = { "cf-turnstile-response": "fixture-token" };
+
+test("only an approved live origin accepts a validated inquiry", async (t) => {
+  const settings = approved;
+  const verify = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      success: true,
+      hostname: "fixture-practice.ca",
+      action: "inquiry",
+    }),
+  );
 
   const live = {
     "form-name": "fairanchor-live",
@@ -88,7 +109,7 @@ test("only an approved live origin accepts a validated inquiry", async () => {
   const { send, forwarded, receipts } = harness();
 
   const submit = (change = {}, overrides = {}) =>
-    send(request({ ...live, ...change }), "live", "production", {
+    send(request({ ...live, ...token, ...change }), "live", "production", {
       ...settings,
       ...overrides,
     });
@@ -122,7 +143,28 @@ test("only an approved live origin accepts a validated inquiry", async () => {
     assert.equal((await submit(change)).status, 422);
   }
 
+  assert.equal(verify.mock.callCount(), 0);
   assert.equal((await submit()).status, 200);
+  const [url, init] = verify.mock.calls[0].arguments;
+
+  assert.equal(
+    url,
+    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+  );
+
+  assert.equal(init.method, "POST");
+  assert.equal(init.redirect, "error");
+
+  assert.deepEqual(Object.fromEntries(init.body), {
+    secret: "fixture-private",
+    response: "fixture-token",
+  });
+
+  assert.equal(
+    (await submit({ "cf-turnstile-response": "fresh" })).status,
+    200,
+  );
+
   assert.deepEqual(forwarded, [
     {
       ...fields,
@@ -138,16 +180,104 @@ test("only an approved live origin accepts a validated inquiry", async () => {
   );
 });
 
+test("a hosted test setting never opens the local testing path", async (t) => {
+  const original = globalThis.Netlify;
+  t.after(() => {
+    if (original === undefined) delete globalThis.Netlify;
+    else globalThis.Netlify = original;
+  });
+  globalThis.Netlify = { env: { get: () => "test" } };
+  assert.equal(
+    (await contact(request(), { deploy: { context: "production" } })).status,
+    403,
+  );
+});
+
+test("unverified live submissions never reach storage or Forms", async (t) => {
+  const verify = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("offline");
+  });
+
+  const live = { "form-name": "fairanchor-live" };
+  const { send, forwarded, receipts } = harness();
+  const submit = (params) =>
+    send(request({ ...live, ...params }), "live", "production", approved);
+
+  assert.equal((await submit({})).status, 422);
+
+  for (const value of ["", " ".repeat(10), "x".repeat(2049)]) {
+    assert.equal(
+      (await submit({ "cf-turnstile-response": value })).status,
+      403,
+    );
+  }
+
+  for (const secret of ["", "1x" + "0".repeat(31) + "AA"]) {
+    const blocked = harness(undefined, secret);
+    assert.equal(
+      (
+        await blocked.send(
+          request({ ...live, ...token }),
+          "live",
+          "production",
+          approved,
+        )
+      ).status,
+      403,
+    );
+
+    assert.equal(blocked.receipts.size, 0);
+  }
+
+  assert.equal(verify.mock.callCount(), 0);
+  assert.equal((await submit(token)).status, 403);
+
+  const valid = {
+    success: true,
+    hostname: "fixture-practice.ca",
+    action: "inquiry",
+  };
+
+  for (const response of [
+    Response.json({
+      ...valid,
+      success: false,
+      "error-codes": ["timeout-or-duplicate"],
+    }),
+    Response.json({ ...valid, success: "true" }),
+    Response.json({ ...valid, hostname: "other.invalid" }),
+    Response.json({ ...valid, action: "different" }),
+    Response.json(valid, { status: 503 }),
+    new Response("invalid"),
+  ]) {
+    verify.mock.mockImplementation(async () => response);
+    const result = await submit(token);
+    assert.equal(result.status, 403);
+    assert.equal(result.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await result.json(), { received: false });
+  }
+
+  assert.equal(receipts.size, 0);
+  assert.equal(forwarded.length, 0);
+});
+
 test("form posts are limited to the dedicated path and production context", async () => {
   assert.equal(guard.excludedPath, config.path);
   assert.equal(guard.method, "POST");
-  assert.ok(config.rateLimit.windowLimit > 0);
+
+  assert.deepEqual(config.rateLimit, {
+    windowLimit: 5,
+    windowSize: 60,
+    aggregateBy: ["ip", "domain"],
+  });
+
   const { send, forwarded } = harness();
 
   for (const req of [
     send(request(), "off"),
     send(request(), "test", "deploy-preview"),
     send(request({}, { origin: "https://other.invalid" })),
+    send(request({}, { "sec-fetch-site": "cross-site" })),
     send(request({ "form-name": "fairanchor-live" })),
   ]) {
     assert.ok(!(await req).ok);
@@ -177,6 +307,12 @@ test("reject invalid requests and non-test email domains before storage", async 
   }
 
   assert.equal((await send(request({}, {}, "&email=other"))).status, 422);
+  assert.equal((await send(request({}, {}, "%E0%80"))).status, 400);
+
+  assert.equal(
+    (await send(request({}, { "content-encoding": "gzip" }))).status,
+    415,
+  );
 
   assert.equal(
     (await send(request({ message: "a".repeat(32001) }))).status,
@@ -198,6 +334,7 @@ test("concurrent and repeated submissions forward once and store only status", a
   assert.equal(a.status, 200);
   assert.ok([409, 200].includes(b.status));
   assert.deepEqual(await (await send(request())).json(), { received: true });
+
   assert.deepEqual(forwarded, [
     {
       ...fields,

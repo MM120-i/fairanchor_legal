@@ -14,7 +14,7 @@ import site from "../config/site.json" with { type: "json" };
 
 // Authorize the exact inline bootstrap scripts in this static Next.js export.
 // One policy covers deep links, directory indexes and the custom 404.
-export function securityHeaders(directory, preview) {
+export function securityHeaders(directory, preview, turnstile = false) {
   const hashes = new Set();
 
   for (const file of readdirSync(directory, { recursive: true })) {
@@ -43,17 +43,20 @@ export function securityHeaders(directory, preview) {
     throw new Error("Missing exported Next.js scripts.");
   }
 
+  const challenge = turnstile ? " https://challenges.cloudflare.com" : "";
+
   const policy = [
     "default-src 'self'",
     "base-uri 'none'",
     "object-src 'none'",
     "frame-ancestors 'none'",
-    "frame-src https://www.google.com",
+    `frame-src https://www.google.com${challenge}`,
     "form-action 'self'",
     "connect-src 'self'",
     "img-src 'self' data:",
     "style-src 'self' 'unsafe-inline'",
-    `script-src 'self' ${[...hashes].join(" ")}`,
+    "script-src-attr 'none'",
+    `script-src 'self'${challenge} ${[...hashes].join(" ")}`,
   ];
 
   return [
@@ -61,7 +64,7 @@ export function securityHeaders(directory, preview) {
     "  X-Content-Type-Options: nosniff",
     "  X-Frame-Options: DENY",
     "  Referrer-Policy: strict-origin-when-cross-origin",
-    "  Permissions-Policy: camera=(), microphone=(), geolocation=()",
+    "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     `  Content-Security-Policy: ${policy.join("; ")}`,
     ...(preview ? ["  X-Robots-Tag: noindex, nofollow"] : []),
     "",
@@ -157,7 +160,14 @@ export function prepareNetlify(directory, env) {
 
   writeFileSync(
     join(directory, "_headers"),
-    securityHeaders(directory, preview),
+    securityHeaders(
+      directory,
+      preview,
+      !preview ||
+        (mode === "test" &&
+          env.NETLIFY !== "true" &&
+          env.TURNSTILE_SITE_KEY === "ci-widget"),
+    ),
   );
 }
 

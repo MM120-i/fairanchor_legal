@@ -7,6 +7,10 @@ const testForm =
 
 // Keep CI independent of the Google Maps network and consent screens.
 test.beforeEach(async ({ page }) => {
+  await page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.abort(),
+  );
+
   await page.route("https://www.google.com/maps/embed**", (route) =>
     route.fulfill({ contentType: "text/html", body: "<p>Map fixture</p>" }),
   );
@@ -621,7 +625,9 @@ test("junk entries show translated errors before submission", async ({
   await page.locator("#contact-message").fill("asdf".repeat(8));
   await page.getByRole("checkbox").check();
   await page.locator("form button[type=submit]").click();
-  const errors = page.locator("form .field-error");
+
+  // The widget can independently show an outage alert. Count field errors only.
+  const errors = page.locator('form .field-error[id^="contact-"]');
   await expect(errors).toHaveCount(4);
   await page.locator("header button.language-switch").click();
   await expect(errors).toHaveText(Array(4).fill(/[\u0980-\u09ff]/));
@@ -639,6 +645,7 @@ test("direct contact works without JavaScript and any form stays disabled", asyn
     await expect(
       page.locator('main a[href="mailto:info@fairanchor.ca"]'),
     ).toBeVisible();
+
     if (testForm) {
       await expect(
         page.getByRole("button", { name: "Send fictional test" }),

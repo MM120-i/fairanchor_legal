@@ -49,6 +49,11 @@ test("preview keeps test delivery off and uses script hashes", (t) => {
   assert.match(headers, /frame-src https:\/\/www.google.com;/);
   assert.match(headers, /frame-ancestors 'none'/);
   assert.match(headers, /form-action 'self'/);
+  assert.match(headers, /script-src-attr 'none'/);
+  assert.match(headers, /X-Frame-Options: DENY/);
+  assert.match(headers, /X-Content-Type-Options: nosniff/);
+  assert.match(headers, /connect-src 'self';/);
+  assert.doesNotMatch(headers, /challenges\.cloudflare\.com/);
 });
 
 test("a hosted draft omits the sample form even with a leftover test setting", (t) => {
@@ -94,7 +99,24 @@ test("a deploy preview cannot publish and a public deploy cannot enable the test
     /name="fairanchor-live"/,
   );
 
-  assert.doesNotMatch(readFileSync(join(dir, "_headers"), "utf8"), /noindex/);
+  const headers = readFileSync(join(dir, "_headers"), "utf8");
+  assert.doesNotMatch(headers, /noindex/);
+
+  assert.match(
+    headers,
+    /frame-src https:\/\/www.google.com https:\/\/challenges.cloudflare.com;/,
+  );
+
+  assert.match(
+    headers,
+    /script-src 'self' https:\/\/challenges.cloudflare.com 'sha256-/,
+  );
+
+  assert.doesNotMatch(
+    headers,
+    /script-src [^;]*(unsafe-inline|unsafe-eval|\*)/,
+  );
+
   assert.equal(
     readFileSync(join(dir, "_redirects"), "utf8").trim(),
     "https://fairanchorr.netlify.app/* https://www.fairanchor.ca/:splat 301!",
@@ -188,10 +210,12 @@ test("verified inquiries go to the practice with reply-to and stable keys", asyn
   assert.deepEqual(live.headers, request.mock.calls[2].arguments[1].headers);
   const liveMail = JSON.parse(live.body);
   assert.equal(liveMail.subject, "New FairAnchor website inquiry");
+
   for (const mail of [testMail, liveMail]) {
     assert.equal(mail.reply_to, data.email);
     assert.deepEqual(mail.to, ["info@fairanchor.ca"]);
     assert.equal(mail.html, undefined);
+
     for (const value of [
       data.name,
       data.email,
@@ -202,6 +226,7 @@ test("verified inquiries go to the practice with reply-to and stable keys", asyn
       assert.ok(mail.text.includes(value));
     }
   }
+
   request.mock.mockImplementation(async () => ({ ok: false, status: 429 }));
   await assert.rejects(alerts.formSubmitted(liveEvent), /429/);
   process.env.RESEND_API_KEY = " ";
