@@ -34,8 +34,31 @@ and switch back to `npm run dev` for ordinary development without sending.
 on port 3000. It is a local inspection tool, not production hosting.
 
 Checks: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`.
-Browser checks run through `python ../scripts/test_website.py` after a build.
-`npm run test:e2e` alone expects that static test server already on port 3100.
+
+## Accessibility and browser checks
+
+From `web`, after `npm ci`, install the Playwright browsers once per Playwright
+version. On Linux, run `npx playwright install-deps` first.
+
+```sh
+npx playwright install --only-shell chromium
+npx playwright install firefox webkit
+npm run build:netlify
+python ../scripts/test_website.py
+```
+
+The Python wrapper starts a local server on port 3100 with the exported
+security headers. Append `--project=webkit` to run one engine or
+`--project=chromium axe.spec.ts` to run the accessibility scans alone.
+CI repeats the browser tests with a fictional contact form and simulated
+provider responses. Failure screenshots and diagnostics are saved for seven days.
+
+Chromium runs axe checks for WCAG A and AA rules through 2.2 on English
+desktop and Bengali mobile pages. All three engines exercise keyboard use,
+reduced motion, reflow and language switching. Automated checks cover only
+part of accessibility. Before launch, try a keyboard and a screen reader,
+zoom to 200% and 400%, and check Safari on an iPhone and Chrome on Android.
+Confirm the form errors are announced and each summary link focuses its field.
 
 ## Performance checks
 

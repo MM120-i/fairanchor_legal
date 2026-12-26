@@ -218,7 +218,7 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.utility-bar a:focus-visible,
+.utility-bar :is(a, button):focus-visible,
 .photo-hero a:focus-visible {
   outline-color: white;
   outline-offset: 2px;
@@ -345,7 +345,7 @@
     90deg,
     #091f40 22%,
     rgba(9, 31, 64, 0.92) 35%,
-    rgba(9, 31, 64, 0.66) 59%,
+    rgba(9, 31, 64, 0.75) 59%,
     rgba(9, 31, 64, 0.13) 82%
   );
 }
@@ -987,7 +987,7 @@
       90deg,
       #081b38f5 0%,
       #081b38cc 52%,
-      #081b3840 100%
+      #081b38bf 100%
     );
   }
   .photo-hero .lead {
@@ -1053,7 +1053,7 @@
     padding-block: 1.75rem 3.5rem;
   }
   .banner-photo::before {
-    background: linear-gradient(90deg, #041730e8, #041730a8);
+    background: linear-gradient(90deg, #041730e8, #041730bf);
   }
   .hero-copy h1,
   .photo-hero.page-hero h1 {
@@ -1273,8 +1273,8 @@
   margin-top: 1.5rem;
 }
 .contact-consent input {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
   flex-shrink: 0;
   margin-top: 0.3rem;
   accent-color: var(--color-navy);

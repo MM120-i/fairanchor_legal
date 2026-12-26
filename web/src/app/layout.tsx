@@ -29,7 +29,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
       <body className="flex min-h-screen flex-col antialiased">
         <LanguageProvider>
           <BusinessData />
-          <a href="#main-content" className="skip-link">
+          <a href="#main-content" className="skip-link" tabIndex={0}>
             <T>Skip to content</T>
           </a>
           <SiteHeader />

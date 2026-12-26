@@ -92,12 +92,15 @@ test("all draft pages render with unique metadata", async ({ page }) => {
     await expect(page.locator("form")).toHaveCount(
       route === "/contact/" && testForm ? 1 : 0,
     );
+
     if (!testForm) {
       await expect(page.locator("body")).not.toContainText(
         /\bpreview\b|fictional|delivery test|final website review|প্রাকদর্শন|পরীক্ষামূলক ওয়েবসাইট/i,
       );
     }
+
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+
     await expect(
       page.locator('script[type="application/ld+json"]'),
     ).toHaveCount(0);
@@ -165,6 +168,7 @@ test("mobile layout and keyboard skip link", async ({ page }) => {
 
   for (const route of ["/", "/contact/", "/services/"]) {
     await page.goto(route);
+
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -178,8 +182,10 @@ test("mobile layout and keyboard skip link", async ({ page }) => {
   });
 });
 
-test("pages fit narrow phones and tablets", async ({ page }) => {
-  for (const width of [320, 768]) {
+test("pages reflow from narrow and zoomed layouts to wide monitors", async ({
+  page,
+}) => {
+  for (const width of [320, 640, 768, 2560]) {
     await page.setViewportSize({ width, height: 900 });
 
     for (const route of [
@@ -221,7 +227,12 @@ test("switching languages keeps the page, open FAQs and saved preference", async
     await page.goto("/services/notary/");
     const header = page.locator("header button.language-switch");
     const answer = page.locator("details p").first();
-    await page.locator("summary").first().click();
+    const question = page.locator("summary").first();
+    await question.press("Enter");
+    await expect(answer).toBeVisible();
+    await question.press("Space");
+    await expect(answer).toBeHidden();
+    await question.press("Enter");
     await expect(header).toHaveAccessibleName("বাংলা");
     await header.click();
     await expect(page).toHaveURL(/\/services\/notary\/$/);
@@ -235,15 +246,16 @@ test("switching languages keeps the page, open FAQs and saved preference", async
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
     const name = page.locator("#contact-name");
+
     if (testForm) {
       await name.fill("Example");
-
       await page.locator("form button[type=submit]").click();
 
       await expect(page.locator("#contact-service-error")).toHaveText(
         /[\u0980-\u09ff]/,
       );
     }
+
     await page
       .locator("footer")
       .getByRole("button", { name: "English" })
@@ -561,9 +573,18 @@ test("the practitioner portrait loads in full on Home and About", async ({
 
     for (const route of ["/", "/about/"]) {
       await page.goto(route);
+      await expect(page.locator("header button.language-switch")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
       const photo = page.getByRole("img", { name: "Syed Monzur Ali, MBA" });
       await photo.scrollIntoViewIfNeeded();
-      await photo.evaluate((image: HTMLImageElement) => image.decode());
+      await expect
+        .poll(() =>
+          photo.evaluate(
+            (image: HTMLImageElement) =>
+              image.complete && image.naturalWidth > 0,
+          ),
+        )
+        .toBe(true);
       expect(
         await photo.evaluate((image: HTMLImageElement) => image.currentSrc),
       ).toMatch(/syed-monzur-ali-(384|736)\.webp$/);
@@ -611,6 +632,32 @@ test("no inquiry endpoint is exported and unknown services return 404", async ({
 }) => {
   expect((await request.get("/api/inquiry/")).status()).toBe(404);
   expect((await request.get("/services/does-not-exist/")).status()).toBe(404);
+});
+
+test("keyboard users can correct an inquiry from the error summary", async ({
+  page,
+}) => {
+  test.skip(!testForm, "Form validation runs in the delivery build");
+  await page.goto("/contact/");
+  const submit = page.locator("form button[type=submit]");
+  await expect(submit).toBeEnabled();
+  await submit.press("Enter");
+
+  const summary = page.getByRole("status");
+  const link = summary.locator('a[href="#contact-name"]');
+  const name = page.locator("#contact-name");
+  await expect(summary).toBeFocused();
+  await expect(name).toHaveAttribute("aria-describedby", "contact-name-error");
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(name).toBeFocused();
+  await page.keyboard.type("Example Tester");
+  await expect(name).toHaveValue("Example Tester");
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAttribute("aria-invalid", "false");
+  await expect(link).toHaveCount(0);
+  await expect(summary.locator('a[href="#contact-email"]')).toBeVisible();
 });
 
 test("junk entries show translated errors before submission", async ({

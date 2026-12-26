@@ -7,11 +7,19 @@ async function fillTestInquiry(page: Page) {
   await page.getByLabel("Name", { exact: true }).fill("Example Tester");
   await page.getByLabel("Email", { exact: true }).fill("tester@example.com");
   await page.getByLabel("Subject / topic").fill("Fictional ticket");
+
   await page
     .getByLabel("Your inquiry")
     .fill("This is a typed fictional inquiry.");
+
   await page.getByLabel("Service", { exact: true }).selectOption("general");
   await page.getByRole("checkbox").check();
+
+  if (widgetEnabled) {
+    await expect(
+      page.getByText(/Verification ready 1|spam check is unavailable/),
+    ).toBeVisible();
+  }
 }
 
 if (process.env.CONTACT_MODE === "test") {
@@ -25,6 +33,7 @@ if (process.env.CONTACT_MODE === "test") {
             render(target, options) {
               if (options.action !== "inquiry" || options.sitekey !== "ci-widget") throw Error();
               options.callback("fixture-" + ++count);
+              target.textContent = "Verification ready " + count;
               return String(count);
             },
             remove() {}
@@ -91,6 +100,11 @@ if (process.env.CONTACT_MODE === "test") {
     await email.fill("tester@example.com");
     await submit.click();
     await expect(page.getByRole("status")).toContainText("Too many attempts");
+
+    if (widgetEnabled) {
+      await expect(page.getByText("Verification ready 2")).toBeVisible();
+    }
+
     await submit.click();
 
     await expect(page.getByRole("status")).toContainText(

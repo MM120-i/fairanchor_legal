@@ -4,9 +4,15 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from threading import Thread
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class PreviewServer(ThreadingHTTPServer):
+    # Parallel browser workers request many scripts and fonts at once.
+    request_queue_size = 128
 
 
 def main() -> int:
@@ -16,7 +22,7 @@ def main() -> int:
     if not node or not (output / "index.html").is_file():
         raise SystemExit("Install frontend dependencies and run npm run build first.")
 
-    # Mirror the single global Netlify rule so Chromium enforces the real CSP.
+    # Mirror the Netlify rule so all three engines enforce the real CSP.
     headers = []
     rules = output / "_headers"
 
@@ -25,7 +31,7 @@ def main() -> int:
 
         if pattern != "/*":
             raise ValueError("Expected the global Netlify header rule.")
-        
+
         headers = [line.strip().split(": ", 1) for line in lines if line.strip()]
 
     class PreviewHandler(SimpleHTTPRequestHandler):
@@ -36,7 +42,7 @@ def main() -> int:
             try:
                 super().handle()
             except ConnectionError:
-                # Chromium cancels outstanding downloads when navigating away.
+                # Browsers cancel outstanding downloads when navigating away.
                 pass
 
         def end_headers(self):
@@ -48,12 +54,12 @@ def main() -> int:
         def log_message(self, *args):
             pass
 
-    with ThreadingHTTPServer(("127.0.0.1", 3100), PreviewHandler) as server:
+    with PreviewServer(("127.0.0.1", 3100), PreviewHandler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
-        
+
         try:
             return subprocess.run(
-                [node, "node_modules/@playwright/test/cli.js", "test"],
+                [node, "node_modules/@playwright/test/cli.js", "test", *sys.argv[1:]],
                 cwd=ROOT / "web",
                 check=False,
             ).returncode

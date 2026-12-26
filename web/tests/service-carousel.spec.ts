@@ -4,15 +4,18 @@ test("service slideshow rotates, pauses and supports direct selection", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.clock.install();
+  const start = new Date("2026-01-01T12:00:00Z");
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 1000));
   await page.goto("/");
 
   const carousel = page.getByRole("region", { name: "Featured services" });
 
-  await carousel.scrollIntoViewIfNeeded();
   await expect(carousel).toHaveAttribute("data-enhanced", "true");
+  const stage = carousel.locator(".carousel-stage");
+  await carousel.scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
-  await page.waitForTimeout(300);
+  await expect(stage).toHaveAttribute("aria-live", "off");
 
   await expect(carousel.getByRole("heading", { level: 3 })).toHaveText(
     "Traffic tickets & provincial offences",
@@ -24,7 +27,8 @@ test("service slideshow rotates, pauses and supports direct selection", async ({
     "Small Claims Court",
   );
 
-  await carousel.hover();
+  await stage.hover();
+  await expect(stage).toHaveAttribute("aria-live", "polite");
   await page.clock.runFor(8000);
 
   await expect(carousel.getByRole("heading", { level: 3 })).toHaveText(
@@ -32,10 +36,13 @@ test("service slideshow rotates, pauses and supports direct selection", async ({
   );
 
   await carousel.getByRole("button", { name: "Next service" }).click();
+
   await expect(carousel.getByRole("heading", { level: 3 })).toHaveText(
     "Landlord & Tenant Board",
   );
+
   await page.mouse.move(0, 0);
+  await expect(stage).toHaveAttribute("aria-live", "polite");
   await page.clock.runFor(8000);
 
   await expect(carousel.getByRole("heading", { level: 3 })).toHaveText(
@@ -52,6 +59,7 @@ test("service slideshow rotates, pauses and supports direct selection", async ({
 
   await carousel.getByRole("button", { name: "Play slideshow" }).click();
   await page.mouse.move(0, 0);
+  await expect(stage).toHaveAttribute("aria-live", "off");
   await page.clock.runFor(7100);
 
   await expect(carousel.getByRole("heading", { level: 3 })).toHaveText(
@@ -59,6 +67,7 @@ test("service slideshow rotates, pauses and supports direct selection", async ({
   );
 
   await carousel.getByRole("link", { name: "Explore this service" }).focus();
+  await expect(stage).toHaveAttribute("aria-live", "polite");
   await page.clock.runFor(8000);
 
   await expect(carousel.getByRole("heading", { level: 3 })).toHaveText(

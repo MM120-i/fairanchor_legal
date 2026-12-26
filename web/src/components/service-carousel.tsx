@@ -3,7 +3,14 @@
 import { useLanguage } from "@/components/language";
 import { StockPhoto } from "./stock-photo";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 const INTERVAL_MS = 7000;
 const subscribeReady = () => () => {};
@@ -38,7 +45,9 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
   const [pageVisible, setPageVisible] = useState(true);
   const region = useRef<HTMLDivElement>(null);
   const pointerPlaying = useRef<boolean | null>(null);
-  const rotating = ready && playing && !reduceMotion;
+
+  const rotating =
+    ready && playing && !reduceMotion && visible && !hovered && pageVisible;
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -60,8 +69,9 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!rotating || hovered || !visible || !pageVisible) {
+  // Stop the timer in the same commit that enables live announcements.
+  useLayoutEffect(() => {
+    if (!rotating) {
       return;
     }
 
@@ -71,7 +81,7 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
     );
 
     return () => window.clearInterval(timer);
-  }, [rotating, hovered, visible, pageVisible, items.length]);
+  }, [rotating, items.length]);
 
   function select(index: number) {
     setPlaying(false);
@@ -146,6 +156,7 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
       >
         {items.map((service, index) => {
           const photo = photos[index];
+
           return (
             <div
               key={service.slug}

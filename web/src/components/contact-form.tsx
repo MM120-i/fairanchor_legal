@@ -83,18 +83,47 @@ export function ContactForm({
     status === "sending" || status === "received" || status === "uncertain";
 
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const focusErrors = useRef(false);
 
   useEffect(() => {
-    if (status !== "idle" || Object.keys(errors).length) {
+    if (status !== "idle" || focusErrors.current) {
+      focusErrors.current = false;
       feedbackRef.current?.focus();
     }
   }, [errors, status]);
+
+  function validate(inquiry: ContactValues) {
+    return validateContact(
+      inquiry,
+      serviceOptions.map((service) => service.value),
+      mode,
+    );
+  }
 
   function change<K extends keyof ContactValues>(
     field: K,
     value: ContactValues[K],
   ) {
-    setValues((current) => ({ ...current, [field]: value }));
+    const updated = { ...values, [field]: value };
+    setValues(updated);
+
+    // Correct the summary without moving focus away from the field being edited.
+    if (errors[field]) {
+      const error = validate(updated)[field];
+
+      if (error !== errors[field]) {
+        const remaining = { ...errors };
+
+        if (error) {
+          remaining[field] = error;
+        } else {
+          delete remaining[field];
+        }
+
+        setErrors(remaining);
+      }
+    }
+
     setStatus("idle");
     submissionId.current = null;
   }
@@ -106,15 +135,11 @@ export function ContactForm({
       return;
     }
 
-    const nextErrors = validateContact(
-      values,
-      serviceOptions.map((service) => service.value),
-      mode,
-    );
-
+    const nextErrors = validate(values);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length) {
+      focusErrors.current = true;
       return;
     }
 
@@ -243,7 +268,14 @@ export function ContactForm({
                 <ul>
                   {Object.entries(errors).map(([field, error]) => (
                     <li key={field}>
-                      <a href={`#contact-${field}`}>
+                      <a
+                        href={`#contact-${field}`}
+                        tabIndex={0}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          document.getElementById(`contact-${field}`)?.focus();
+                        }}
+                      >
                         {t(fieldLabels[field as keyof ContactValues])}:{" "}
                         {t(error)}
                       </a>

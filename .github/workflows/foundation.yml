@@ -70,8 +70,7 @@ jobs:
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
-    # Allow time for slow Ubuntu mirrors during Playwright setup.
-    timeout-minutes: 20
+    timeout-minutes: 10
 
     defaults:
       run:
@@ -108,7 +107,7 @@ jobs:
       - name: Build Netlify preview with static security headers
         run: npm run build:netlify
 
-      - name: Set up Python for SEO and browser checks
+      - name: Set up Python for SEO
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -116,14 +115,45 @@ jobs:
       - name: SEO — check preview metadata, internal links and crawler restrictions
         run: npm run check:seo
 
-      - name: Install Chromium system dependencies
-        run: npx playwright install-deps chromium
+  browsers:
+    name: Browser checks / ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: Install browser system dependencies
+        run: npx playwright install-deps ${{ matrix.browser }}
 
-      - name: Install headless Chromium for Playwright
-        run: npx playwright install --only-shell chromium
+      - name: Install Playwright browser
+        run: |
+          if [ "${{ matrix.browser }}" = chromium ]; then
+            npx playwright install --only-shell chromium
+          else
+            npx playwright install ${{ matrix.browser }}
+          fi
 
-      - name: Test exported static website
-        run: python ../scripts/test_website.py
+      - name: Test navigation, accessibility and responsive layouts (axe on Chromium)
+        run: |
+          npm run build:netlify
+          python ../scripts/test_website.py --project=${{ matrix.browser }}
 
       - name: Exercise fictional delivery with simulated provider responses
         env:
@@ -132,7 +162,18 @@ jobs:
           TURNSTILE_SITE_KEY: ci-widget
         run: |
           npm run build:netlify
-          python ../scripts/test_website.py
+          python ../scripts/test_website.py --project=${{ matrix.browser }}
+
+      - name: Keep failure screenshots and test diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-failures-${{ matrix.browser }}
+          path: |
+            web/test-results/**/test-failed-*.png
+            web/test-results/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 7
 
   performance:
     name: Public export and Lighthouse
