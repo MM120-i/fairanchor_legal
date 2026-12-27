@@ -2,13 +2,84 @@
 
 import json
 import os
-from collections import defaultdict
+from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
+PUBLIC_ORIGIN = "https://www.fairanchor.ca"
+SITEMAP_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+
+
+def check_discovery(output: Path, origin: str | None, paths: set[str]) -> list[str]:
+    """Compare the crawler files with actual routes, independently of the JS generator."""
+    errors = []
+    rules = (output / "robots.txt").read_text(encoding="utf-8").splitlines()
+
+    directives = [
+        line.strip().lower()
+        for line in rules
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+
+    expected = ["user-agent: *", "disallow: /"]
+
+    if origin:
+        if origin != PUBLIC_ORIGIN:
+            errors.append(f"Expected canonical origin {PUBLIC_ORIGIN}, got {origin}")
+        expected = ["user-agent: *", "allow: /", f"sitemap: {origin}/sitemap.xml"]
+
+    if directives != expected:
+        errors.append(
+            f"Unexpected crawler directives: {directives}. Expected {expected}"
+        )
+
+    try:
+        root = ElementTree.parse(output / "sitemap.xml").getroot()
+    except (OSError, ElementTree.ParseError) as exc:
+        return [*errors, f"Cannot read sitemap.xml: {exc}"]
+
+    if root.tag != SITEMAP_NS + "urlset":
+        errors.append("Expected a sitemap urlset in the sitemap namespace")
+
+    locations = []
+
+    for entry in root:
+        nodes = entry.findall(SITEMAP_NS + "loc")
+
+        if entry.tag != SITEMAP_NS + "url" or len(nodes) != 1 or not nodes[0].text:
+            errors.append("Each sitemap entry must be a url with one nonempty loc")
+            continue
+
+        locations.append(nodes[0].text)
+
+    if not origin:
+        if locations:
+            errors.append("Preview sitemap must be empty")
+
+        return errors
+
+    if not locations:
+        errors.append("Public sitemap is empty")
+
+    # Only paths discovered from exported index.html files are valid. Never
+    # follow arbitrary URLs from the XML or depend on the current live site.
+    canonical = {origin + path for path in paths}
+    counts = Counter(locations)
+
+    for url, count in counts.items():
+        if count > 1:
+            errors.append(f"Duplicate sitemap URL: {url}")
+        if url not in canonical:
+            errors.append(
+                f"No canonical exported page for sitemap URL (404 or invalid URL): {url}"
+            )
+    for url in sorted(canonical - counts.keys()):
+        errors.append(f"Missing sitemap URL: {url}")
+        
+    return errors
 
 
 class Page(HTMLParser):
@@ -87,7 +158,22 @@ def audit(output: Path, origin: str | None = None) -> None:
     graph = defaultdict(set)
     base = origin or "https://preview.invalid"
 
-    for required in ("/", "/services/", "/contact/", "/bengali/", "/about/"):
+    for required in (
+        "/",
+        "/services/",
+        "/contact/",
+        "/bengali/",
+        "/about/",
+        "/how-it-works/",
+        "/faqs/",
+        "/fees/",
+        "/privacy/",
+        "/terms/",
+        "/disclaimer/",
+        "/services/provincial-offences/",
+        "/services/small-claims/",
+        "/services/landlord-tenant/",
+    ):
         if required not in pages:
             errors.append(f"Missing required page: {required}")
 
@@ -188,28 +274,7 @@ def audit(output: Path, origin: str | None = None) -> None:
     for path in pages.keys() - reachable:
         errors.append(f"{path} unreachable from home")
 
-    rules = (output / "robots.txt").read_text(encoding="utf-8").splitlines()
-
-    directives = [
-        line.strip().lower()
-        for line in rules
-        if line.strip() and not line.startswith("#")
-    ]
-
-    expected_rules = ["user-agent: *", "disallow: /"]
-
-    if origin:
-        expected_rules = ["user-agent: *", "allow: /", f"sitemap: {origin}/sitemap.xml"]
-
-    if directives != expected_rules:
-        errors.append(f"Unexpected crawler directives: {directives}")
-
-    sitemap = ElementTree.parse(output / "sitemap.xml")
-    locations = [node.text for node in sitemap.findall("{*}url/{*}loc")]
-    expected_urls = sorted(origin + path for path in pages) if origin else []
-
-    if sorted(locations) != expected_urls:
-        errors.append("Sitemap must list every public page once and no preview URLs")
+    errors.extend(check_discovery(output, origin, set(pages)))
 
     if errors:
         raise SystemExit("\n".join(errors))

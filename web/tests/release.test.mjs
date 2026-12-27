@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { chromium, expect } from "@playwright/test";
+import { catalog } from "../src/lib/service-catalog.ts";
 import { receive } from "../netlify/edge-functions/contact.ts";
 import alerts from "../netlify/functions/inquiry-alert.mjs";
 
@@ -9,6 +10,61 @@ import alerts from "../netlify/functions/inquiry-alert.mjs";
 const site = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const local = "http://127.0.0.1:3100";
 const origin = new URL(site.website_url).origin;
+
+test("every sitemap URL serves its canonical HTML from the local export", async (t) => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ baseURL: local });
+  const sitemap = await page.request.get("/sitemap.xml");
+  assert.equal(sitemap.status(), 200);
+
+  const urls = await page.evaluate(
+    (xml) => {
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      return Array.from(
+        doc.querySelectorAll("url > loc"),
+        (node) => node.textContent,
+      );
+    },
+    await sitemap.text(),
+  );
+
+  assert.ok(urls.length > 0);
+  const topics = catalog.filter((service) => service.group === "traffic");
+  assert.ok(topics.length >= 17);
+
+  for (const service of catalog) {
+    if (service.group === "notary" && !site.notary_enabled) {
+      continue;
+    }
+
+    assert.ok(
+      urls.includes(origin + "/services/" + service.slug + "/"),
+      service.slug,
+    );
+  }
+
+  for (const url of urls) {
+    const { pathname } = new URL(url);
+    assert.equal(url, origin + pathname);
+
+    const response = await page.request.get(local + pathname, {
+      maxRedirects: 0,
+    });
+
+    assert.equal(response.status(), 200, url);
+
+    const canonical = await page.evaluate(
+      (html) => {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        return doc.querySelector('link[rel="canonical"]')?.getAttribute("href");
+      },
+      await response.text(),
+    );
+
+    assert.equal(canonical, url);
+  }
+});
 
 test("public contact form reaches the practice email in both languages", async (t) => {
   const browser = await chromium.launch();
