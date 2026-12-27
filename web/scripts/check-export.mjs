@@ -36,6 +36,13 @@ function inspect(directory) {
     if (entry.name.endsWith(".html")) {
       count++;
       const html = readFileSync(path, "utf8");
+      const banner = html.includes('id="draft-banner"');
+
+      if (banner === publishing) {
+        errors.push(
+          `${relative(output, path)}: draft banner must be ${publishing ? "absent" : "present"}.`,
+        );
+      }
 
       if (/\/api\/inquiry/.test(html))
         errors.push(`Unexpected intake form or endpoint in ${path}`);

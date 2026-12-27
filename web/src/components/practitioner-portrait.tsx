@@ -7,7 +7,7 @@ export function PractitionerPortrait() {
   const { t } = useLanguage();
 
   return (
-    <picture className="contents">
+    <picture className="practitioner-photo">
       <source
         type="image/webp"
         srcSet="/images/syed-monzur-ali-384.webp 384w, /images/syed-monzur-ali-736.webp 736w"

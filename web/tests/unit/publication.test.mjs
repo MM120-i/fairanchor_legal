@@ -53,6 +53,14 @@ test("a complete approved configuration can be published", () => {
   assert.deepEqual(validatePublication(approvedConfig(), "public"), []);
 });
 
+test("draft content blocks a public release even with all approvals", () => {
+  const config = { ...approvedConfig(), content_status: "draft" };
+  assert.deepEqual(validatePublication(config, "preview"), []);
+  assert.deepEqual(validatePublication(config, "public"), [
+    "Public build blocked: content is still a draft.",
+  ]);
+});
+
 test("public builds require usable local business information", () => {
   const config = approvedConfig();
 

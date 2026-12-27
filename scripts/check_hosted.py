@@ -1,7 +1,9 @@
-"""Read-only checks on the canonical domain. Never follow redirects or submit forms."""
+"""Read-only checks on both hosts. Never follow redirects or submit forms."""
 
 import argparse
+import json
 from http.client import HTTPSConnection
+from pathlib import Path
 from xml.etree import ElementTree
 
 if __package__:
@@ -10,6 +12,8 @@ else:
     from check_seo import Page
 
 HOST = "www.fairanchor.ca"
+CONFIG = Path(__file__).resolve().parents[1] / "web/config/site.json"
+NETLIFY_HOST = json.loads(CONFIG.read_text(encoding="utf-8"))["netlify_hostname"]
 ORIGIN = f"https://{HOST}"
 PAGES = ("/", "/services/speeding-tickets/", "/bengali/", "/contact/")
 
@@ -42,6 +46,9 @@ def audit_host(public, get=read):
 
         page = Page(html)
 
+        if ("draft-banner" in page.ids) == public:
+            errors.append(f"{path} unexpected draft banner state")
+
         if len(page.fields["h1"]) != 1 or "FairAnchor" not in " ".join(
             page.fields["title"]
         ):
@@ -68,7 +75,12 @@ def audit_host(public, get=read):
 
     status, _, html = get("/missing-page-deployment-check/")
 
-    if status != 404 or "/" not in Page(html).links:
+    missing = Page(html)
+
+    if ("draft-banner" in missing.ids) == public:
+        errors.append("404 page has the wrong draft banner state")
+
+    if status != 404 or "/" not in missing.links:
         errors.append("Missing URL must return HTTP 404 with a link home")
 
     status, _, robots = get("/robots.txt")
@@ -103,7 +115,7 @@ def audit_host(public, get=read):
         errors.append("Sitemap is not valid XML")
 
     if public:
-        for host in ("fairanchor.ca", "fairanchorr.netlify.app"):
+        for host in ("fairanchor.ca", NETLIFY_HOST):
             status, headers, _ = get("/contact/", host)
             if (
                 status not in (301, 308)
@@ -117,7 +129,12 @@ def audit_host(public, get=read):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("preview", "public"))
-    errors = audit_host(parser.parse_args().mode == "public")
+    public = parser.parse_args().mode == "public"
+    errors = [f"{HOST}: {error}" for error in audit_host(public)]
+    
+    if not public:
+        alias_errors = audit_host(False, lambda path: read(path, NETLIFY_HOST))
+        errors.extend(f"{NETLIFY_HOST}: {error}" for error in alias_errors)
 
     if errors:
         raise SystemExit("\n".join(errors))

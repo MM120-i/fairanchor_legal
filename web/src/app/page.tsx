@@ -29,7 +29,7 @@ export default function Home() {
               <T>Serving Toronto &amp; the GTA</T>
             </p>
             <h1>
-              <T>Paralegal &amp; notary services</T>{" "}
+              <T>Paralegal &amp; Notary services</T>{" "}
               <em>
                 <T>in Scarborough</T>
               </em>

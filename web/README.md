@@ -11,9 +11,29 @@ npm run dev
 npm run build
 ```
 
-Before launch, visitors can call, text, email or use WhatsApp. Netlify builds
-hide the sample form even if `CONTACT_MODE=test` is still set. Set it to `off`
-in Netlify during review. The approved public build requires `CONTACT_MODE=live`.
+## Review and launch
+
+The production branch serves the real domain even during review. Every preview
+page includes **Draft — under review, not yet open for inquiries** in the
+shared header, translated when Bengali is selected. This works in static HTML
+without a paid access feature. The banner and crawler restrictions leave the
+pages, phone, email and WhatsApp links readable by anyone with the URL.
+If a review must be confidential, restrict access separately before sharing.
+
+1. During review keep `SITE_RELEASE=preview` and `CONTACT_MODE=off`. Branch
+   and deploy previews use these settings in `netlify.toml`. Hosted drafts hide
+   even the fictional test form. Run `npm run build:netlify`, then
+   `python ../scripts/check_deployment.py` and `npm run check:seo`.
+2. Rehearse locally with `npm run check:release`. After a preview deploy, run
+   `python ../scripts/check_hosted.py preview` to check both domains anonymously.
+3. Only after actual sign-off, record each approval and set `content_status`
+   to `approved` in `config/site.json`. A draft blocks a public build even
+   if all approval flags are true. Follow the [Netlify checklist](netlify/README.md)
+   for provider settings and run `npm run check:launch` with the real site key.
+4. After those checks pass, use `SITE_RELEASE=public` and `CONTACT_MODE=live`
+   together in Netlify Production only. Redeploy, run
+   `python ../scripts/check_hosted.py public` and verify the real inbox using
+   an authorized fictional inquiry. The public build must have no draft banner.
 
 ## Test email locally
 

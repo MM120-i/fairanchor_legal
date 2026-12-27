@@ -1,8 +1,8 @@
-# Private Netlify preview
+# Netlify review and launch
 
-1. Check the team's default project visibility before importing the repository.
-   Choose **Private** for the project and previews. Personal restricts private
-   access to the team owner. Review with the practitioner by screen sharing.
+1. Follow the [review and launch steps](../README.md#review-and-launch).
+   The draft banner works on anonymously accessible sites. If confidential
+   review is needed, enable and verify access restrictions separately.
 2. Commit and push the reviewed changes, including the root `netlify.toml`.
    Import the branch containing those files as the project's production branch.
    Netlify calls this the production context even for a private draft.
@@ -10,8 +10,8 @@
    directory is `out` and functions directory is `netlify/functions`.
    Both paths are relative to the base. The initial preview uses the Netlify
    URL and needs no key. Leave `SITE_RELEASE` unset or set it to `preview`.
-4. Check from a signed-out browser that the site is private. While signed in,
-   test a service deep link, map, contact preview and missing URL. Check the
+4. From a signed-out browser, verify the banner on both domains or confirm
+   access is restricted. Test a service deep link, map, Contact and 404. Check the
    response for noindex and Content-Security-Policy. Check the browser console
    for blocked resources, including any host-injected scripts.
 

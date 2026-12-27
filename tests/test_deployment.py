@@ -9,6 +9,11 @@ from scripts.check_seo import Page
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_draft_cannot_pass_public_deployment(self):
+        site = {"content_status": "draft", "approvals": {"deployment": True}}
+        with self.assertRaisesRegex(ValueError, "approved content"):
+            check_export(ROOT, site, public=True)
+
     def test_config_guards(self):
         for scope, key, value in [
             ("deploy-preview", "CONTACT_MODE", "live"),
@@ -79,11 +84,13 @@ def hosted_fixture(public, broken_redirect=False, stale_form=False):
 
             return 200, {}, f"<urlset>{urls}</urlset>"
         
+        banner = "" if public else '<p id="draft-banner">Draft</p>'
+        
         if path not in PAGES:
-            return 404, {}, '<a href="/">Home</a>'
+            return 404, {}, banner + '<a href="/">Home</a>'
 
         headers = {"Content-Security-Policy": "default-src 'self'"}
-        html = "<title>FairAnchor</title><h1>Welcome</h1>"
+        html = banner + "<title>FairAnchor</title><h1>Welcome</h1>"
 
         if public:
             html += f'<link rel="canonical" href="{ORIGIN}{path}">'

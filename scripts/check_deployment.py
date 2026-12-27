@@ -51,6 +51,12 @@ def check_settings(settings: dict) -> None:
 
 
 def check_export(output: Path, site: dict, public: bool) -> None:
+    if public and site.get("content_status") != "approved":
+        raise ValueError("Public deployment requires approved content")
+    
+    if public and site.get("approvals", {}).get("deployment") is not True:
+        raise ValueError("Public deployment requires deployment approval")
+
     headers = (output / "_headers").read_text(encoding="utf-8").splitlines()
 
     if not headers or headers[0] != "/*":
@@ -92,6 +98,12 @@ def check_export(output: Path, site: dict, public: bool) -> None:
         or Page(output / "contact/index.html").forms
     ):
         raise ValueError("Hosted previews must not redirect or accept inquiries")
+
+    for file in output.rglob("*.html"):
+        banner = 'id="draft-banner"' in file.read_text(encoding="utf-8")
+        
+        if banner == public:
+            raise ValueError(f"{file.relative_to(output)} has the wrong draft banner state")
 
 
 def audit_deployment(output: Path, site: dict, public: bool) -> None:

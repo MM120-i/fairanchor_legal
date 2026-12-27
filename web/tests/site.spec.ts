@@ -74,6 +74,14 @@ test("all draft pages render with unique metadata", async ({ page }) => {
   for (const route of sitePaths) {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
+    await expect(page.locator("#draft-banner")).toBeVisible();
+
+    if (route === "/") {
+      await expect(page.locator("#draft-banner")).toHaveText(
+        "Draft — under review, not yet open for inquiries",
+      );
+    }
+
     await expect(page.locator("h1")).toHaveCount(1);
 
     if (route.startsWith("/services/") && route !== "/services/")
@@ -287,6 +295,7 @@ test("Bengali pages fit narrow screens and include translated FAQ answers", asyn
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
     await expect(page.locator("h1")).toHaveText(/[\u0980-\u09ff]/);
 
+    await expect(page.locator("#draft-banner")).toContainText("পর্যালোচনা চলছে");
     const untranslated = await page.locator("main").evaluate((main) => {
       const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
       const missing = [];
@@ -577,6 +586,7 @@ test("the practitioner portrait loads in full on Home and About", async ({
       await page.evaluate(() => document.fonts.ready);
       const photo = page.getByRole("img", { name: "Syed Monzur Ali, MBA" });
       await photo.scrollIntoViewIfNeeded();
+
       await expect
         .poll(() =>
           photo.evaluate(
@@ -585,12 +595,26 @@ test("the practitioner portrait loads in full on Home and About", async ({
           ),
         )
         .toBe(true);
+
       expect(
         await photo.evaluate((image: HTMLImageElement) => image.currentSrc),
       ).toMatch(/syed-monzur-ali-(384|736)\.webp$/);
+
       await expect(photo).toBeInViewport({ ratio: 0.99 });
       const bounds = await photo.boundingBox();
       expect(bounds!.width / bounds!.height).toBeCloseTo(915 / 1088, 2);
+      const bio = page.locator(".about-preview > div, .about-profile > div");
+      const copy = await bio.boundingBox();
+
+      if (width > 640) {
+        expect(bounds!.x + bounds!.width).toBeLessThan(copy!.x);
+        const photoCenter = bounds!.y + bounds!.height / 2;
+        const copyCenter = copy!.y + copy!.height / 2;
+        expect(Math.abs(photoCenter - copyCenter)).toBeLessThan(2);
+      } else {
+        expect(bounds!.y + bounds!.height).toBeLessThan(copy!.y);
+      }
+
       await page.locator("header button.language-switch").click();
 
       await expect(page.locator(".practitioner-portrait")).toHaveAccessibleName(
@@ -697,6 +721,7 @@ test("direct contact works without JavaScript and any form stays disabled", asyn
       await expect(
         page.getByRole("button", { name: "Send fictional test" }),
       ).toBeDisabled();
+
       await expect(
         page.getByText("JavaScript is needed to send this form.", {
           exact: false,

@@ -128,6 +128,7 @@ test("public contact form reaches the practice email in both languages", async (
 
   for (const language of ["en", "bn"]) {
     await page.goto("/contact/");
+    await expect(page.locator("#draft-banner")).toHaveCount(0);
     const toggle = page.locator("header button.language-switch");
     await expect(toggle).toBeVisible();
 
