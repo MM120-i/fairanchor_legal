@@ -60,6 +60,30 @@ part of accessibility. Before launch, try a keyboard and a screen reader,
 zoom to 200% and 400%, and check Safari on an iPhone and Chrome on Android.
 Confirm the form errors are announced and each summary link focuses its field.
 
+## Launch readiness and deployment checks
+
+Use Node 24, Python 3.12 and Playwright Chromium. From `web`, run
+`npm run check:release` for a local rehearsal. It builds a temporary copy with
+simulated approvals and checks Netlify settings, redirects, indexing, assets
+and form registration. Chromium submits fictional English and Bengali
+inquiries to the local handler. The test intercepts Turnstile, storage, Forms
+and Resend and checks the resulting email. It needs no accounts or credentials.
+
+On pushes and pull requests to main, CI checks the form-free preview and runs
+this rehearsal. It leaves the real approval flags and deployment untouched.
+Use [the Netlify launch checklist](netlify/README.md) and `npm run check:launch`
+for the actual sign-off check before release.
+
+After Netlify finishes, open **Actions → Check deployed FairAnchor website →
+Run workflow**. Select `preview` during review or `public` after launch.
+The equivalent local command is `python ../scripts/check_hosted.py preview`
+or `python ../scripts/check_hosted.py public`. This uses anonymous HTTPS GET
+requests only. It checks the canonical website, a service page, Bengali,
+Contact, 404 handling, crawler settings and, for public releases, redirects.
+Private sites can block the check. Keep access controls in place and check
+those pages while signed in. A passing hosted check still requires an
+authorized fictional delivery test to verify the real inbox.
+
 ## Performance checks
 
 From `web`, run `npm run check:performance` with Node 24, Python 3.12 and
@@ -93,5 +117,4 @@ translated content and missing glyphs. Its licence is in
 `public/noto-sans-bengali-license.txt`.
 
 Business details live in `config/site.json`. Builds default to an unindexed
-preview. See the [root README](../README.md) for the public-build gate, email
-contact behavior, hosting requirements and deferred API work.
+preview. Restrict access in Netlify if the draft must remain private.

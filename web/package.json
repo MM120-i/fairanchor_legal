@@ -17,6 +17,7 @@
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
     "check:seo": "python ../scripts/check_seo.py",
     "check:seo:public": "python ../scripts/simulate_public_seo.py",
+    "check:release": "python ../scripts/simulate_public_seo.py --rehearse",
     "check:performance": "python ../scripts/simulate_public_seo.py --performance",
     "check:launch": "npm run check:publication -- --production && python ../scripts/simulate_public_seo.py --launch",
     "check:publication": "node --experimental-strip-types scripts/check-publication.mjs"

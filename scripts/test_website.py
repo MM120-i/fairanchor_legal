@@ -1,10 +1,10 @@
 """Test exported website files with a local static server; no API or database."""
 
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import Thread
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,9 +15,8 @@ class PreviewServer(ThreadingHTTPServer):
     request_queue_size = 128
 
 
-def main() -> int:
+def run_browser_tests(output: Path, arguments: list[str]) -> int:
     node = shutil.which("node")
-    output = ROOT / "web/out"
 
     if not node or not (output / "index.html").is_file():
         raise SystemExit("Install frontend dependencies and run npm run build first.")
@@ -59,7 +58,7 @@ def main() -> int:
 
         try:
             return subprocess.run(
-                [node, "node_modules/@playwright/test/cli.js", "test", *sys.argv[1:]],
+                [node, *arguments],
                 cwd=ROOT / "web",
                 check=False,
             ).returncode
@@ -68,4 +67,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    cli = ["node_modules/@playwright/test/cli.js", "test", *sys.argv[1:]]
+    raise SystemExit(run_browser_tests(ROOT / "web/out", cli))

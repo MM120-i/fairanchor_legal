@@ -12,21 +12,42 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Page(HTMLParser):
-    def __init__(self, file: Path):
+    def __init__(self, source: Path | str):
         super().__init__()
         self.fields = defaultdict(list)
         self.ids = set()
         self.links = []
         self.images = []
+        self.forms = []
+        self.assets = set()
         self.capture = None
-        self.feed(file.read_text(encoding="utf-8"))
+        self.feed(source.read_text(encoding="utf-8") if isinstance(source, Path) else source)
         self.close()
 
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
 
+        if tag == "form":
+            self.forms.append(attr)
+
+        if tag == "script" and attr.get("src"):
+            self.assets.add(attr["src"])
+
+        if (
+            tag == "link"
+            and attr.get("rel") in ("stylesheet", "icon", "preload", "modulepreload")
+            and attr.get("href")
+        ):
+            self.assets.add(attr["href"])
+
+        if tag in ("img", "source") and attr.get("srcset"):
+            for candidate in attr["srcset"].split(","):
+                if candidate.strip():
+                    self.assets.add(candidate.split()[0])
+
         if "id" in attr:
             self.ids.add(attr["id"])
+            
         if tag == "meta":
             key = attr.get("name") or attr.get("property")
             self.fields[key].append(attr.get("content", ""))
@@ -54,6 +75,7 @@ class Page(HTMLParser):
 def audit(output: Path, origin: str | None = None) -> None:
     config = json.loads((ROOT / "web/config/site.json").read_text(encoding="utf-8"))
     pages = {}
+
     for file in output.rglob("index.html"):
         path = "/" + file.relative_to(output).as_posix().removesuffix("index.html")
 
@@ -127,6 +149,21 @@ def audit(output: Path, origin: str | None = None) -> None:
             ):
                 errors.append(f"{path} missing image or alt attribute: {src}")
 
+        for asset in sorted(page.assets):
+            target = urlsplit(urljoin(base + path, asset))
+
+            if target.scheme not in ("http", "https") or target.netloc != urlsplit(base).netloc:
+                continue
+
+            file = (output / unquote(target.path).lstrip("/")).resolve()
+
+            if (
+                not file.is_relative_to(output.resolve())
+                or not file.is_file()
+                or file.stat().st_size == 0
+            ):
+                errors.append(f"{path} missing or empty local asset: {asset}")
+
         if not origin and (
             fields["script"] or fields["og:image"] or fields["twitter:image"]
         ):
@@ -163,6 +200,7 @@ def audit(output: Path, origin: str | None = None) -> None:
 
     if origin:
         expected_rules = ["user-agent: *", "allow: /", f"sitemap: {origin}/sitemap.xml"]
+
     if directives != expected_rules:
         errors.append(f"Unexpected crawler directives: {directives}")
 
@@ -224,6 +262,7 @@ def check_schema(page, origin, path, output, config):
 
     if config["notary_enabled"] and config["notary_verified"]:
         logo = practice["logo"]
+
         if (
             not logo.startswith(origin + "/")
             or not (output / urlsplit(logo).path.lstrip("/")).is_file()
@@ -234,6 +273,7 @@ def check_schema(page, origin, path, output, config):
 
     if path == "/":
         website = nodes["WebSite"]
+        
         if (
             website["url"] != origin + "/"
             or website["alternateName"] != practice["name"]

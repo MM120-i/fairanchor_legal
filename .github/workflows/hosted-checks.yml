@@ -1,0 +1,30 @@
+name: Check deployed FairAnchor website
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Expected state of www.fairanchor.ca (read-only)
+        required: true
+        type: choice
+        default: preview
+        options: [preview, public]
+
+permissions:
+  contents: read
+
+jobs:
+  hosted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check HTTPS, routing, indexing and form visibility
+        env:
+          EXPECTED_MODE: ${{ inputs.mode }}
+        run: python scripts/check_hosted.py "$EXPECTED_MODE"

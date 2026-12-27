@@ -7,7 +7,10 @@ import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+from check_deployment import audit_deployment
 from check_seo import audit
+from test_website import run_browser_tests
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -15,7 +18,11 @@ WEB = ROOT / "web"
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--launch", action="store_true", help="Require actual approvals")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--launch", action="store_true", help="Require actual approvals")
+    mode.add_argument(
+        "--rehearse", action="store_true", help="Exercise the public form locally with mock providers"
+    )
     parser.add_argument("--performance", action="store_true", help="Run local Lighthouse checks")
     args = parser.parse_args()
     launch = args.launch
@@ -64,13 +71,21 @@ def main() -> None:
 
         output = app / "out"
 
-        if 'name="fairanchor-live"' not in (output / "contact-definition.html").read_text(encoding="utf-8"):
-            raise SystemExit("Missing live Netlify form definition.")
-        
-        if "noindex" in (output / "_headers").read_text(encoding="utf-8").lower():
-            raise SystemExit("Public export still blocks indexing.")
-        
+        audit_deployment(output, fixture, public=True)
         audit(output, fixture["website_url"].rstrip("/"))
+
+        if args.rehearse:
+            status = run_browser_tests(
+                output,
+                [
+                    "--experimental-strip-types",
+                    "tests/release.test.mjs",
+                    str(app / "config/site.json"),
+                ],
+            )
+            
+            if status:
+                raise SystemExit(status)
 
         if args.performance:
             subprocess.run(
