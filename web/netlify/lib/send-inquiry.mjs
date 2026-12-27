@@ -3,7 +3,7 @@ export async function sendInquiry(data, mode, apiKey) {
   const { name, email, topic, message, service_title: service } = data;
 
   if (
-    ![name, email, service, topic, message].every(
+    ![name, email, service, data.preferred].every(
       (value) => typeof value === "string" && value.trim(),
     ) ||
     !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
@@ -35,6 +35,9 @@ export async function sendInquiry(data, mode, apiKey) {
         from: "FairAnchor <alerts@notify.fairanchor.ca>",
         to: ["info@fairanchor.ca"],
         reply_to: email,
+        ...(mode === "live"
+          ? { tags: [{ name: "inquiry_id", value: id }] }
+          : {}),
         subject:
           mode === "test"
             ? "FairAnchor delivery test"
@@ -46,11 +49,15 @@ export async function sendInquiry(data, mode, apiKey) {
           "",
           `Name: ${name}`,
           `Email: ${email}`,
-          `Service: ${service}`,
-          `Topic: ${topic}`,
+          "Preferred contact: " + data.preferred,
+          "Phone: " + (data.phone || "—"),
+          "Matter: " + service,
+          "Notice: " + (topic || "—"),
+          "Municipality or court: " + (data.court || "—"),
+          "Next date: " + (data.next_date || "—"),
           "",
-          "Message:",
-          message,
+          "Question:",
+          message || "—",
         ].join("\n"),
       }),
     });

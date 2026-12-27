@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { services } from "../src/lib/services";
 import { sitePaths } from "../src/lib/seo";
+import site from "../config/site.json";
 
 const testForm =
   process.env.CONTACT_MODE === "test" && process.env.NETLIFY !== "true";
@@ -68,12 +69,55 @@ test("the office map loads on scroll and has a direct directions link", async ({
   ).toBeLessThanOrEqual(375);
 });
 
+test("privacy notice reflects its own approval and preview form status", async ({
+  page,
+}) => {
+  await page.goto("/privacy/");
+  const main = page.locator("main");
+  const notice = main.locator(".privacy-status");
+  const dates = main.locator("time");
+
+  if (site.approvals.privacy) {
+    await expect(notice).toHaveCount(0);
+    await expect(dates).toHaveText([
+      site.privacy_effective_date,
+      site.privacy_last_updated,
+    ]);
+  } else {
+    await expect(notice).toBeVisible();
+    await expect(notice).toHaveText(
+      "Proposed policy for review. This policy is not yet in effect.",
+    );
+    await expect(dates).toHaveCount(0);
+  }
+
+  await expect(main).not.toContainText(
+    /Turnstile|Resend|Akismet|Netlify Forms|live inquiry form/,
+  );
+
+  await expect(main).toContainText(
+    testForm ? "for testing only" : "inquiry form is off",
+  );
+
+  await page.locator("header button.language-switch").click();
+
+  if (!site.approvals.privacy)
+    await expect(notice).toContainText("এটি এখনো কার্যকর হয়নি");
+
+  await expect(main).toContainText("স্থানীয় সংরক্ষণ");
+});
+
 test("all draft pages render with unique metadata", async ({ page }) => {
   const titles = new Set<string>();
 
   for (const route of sitePaths) {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
+    await expect(page.locator("body")).not.toContainText("@outlook.com");
+
+    if (!site.email_verified)
+      await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+
     await expect(page.locator("#draft-banner")).toBeVisible();
 
     if (route === "/") {
@@ -359,9 +403,8 @@ test("Bengali services, contact links and notary FAQs work without JavaScript", 
       "tel:+16473437382",
     );
 
-    await expect(main.locator('a[href^="mailto:"]')).toHaveAttribute(
-      "href",
-      "mailto:info@fairanchor.ca",
+    await expect(main.locator('a[href^="mailto:"]')).toHaveCount(
+      site.email_verified ? 1 : 0,
     );
 
     for (const service of services.filter(({ group }) => group !== "traffic")) {
@@ -430,8 +473,12 @@ test("the service directory, FAQs and inquiry options agree", async ({
   await expect(page).toHaveURL(/\/services\/notary\/$/);
   await page.getByRole("link", { name: "More ways to contact us" }).click();
   await expect(page).toHaveURL(/\/contact\/$/);
-  if (!testForm) return;
-  const options = page.getByLabel("Service", { exact: true }).locator("option");
+
+  if (!testForm) {
+    return;
+  }
+
+  const options = page.locator("#contact-service").locator("option");
 
   await expect(options).toHaveText([
     "Choose a service",
@@ -446,12 +493,9 @@ test("direct contact options work with or without the inquiry form", async ({
   await page.goto("/contact/");
   const main = page.locator("main");
 
-  for (const email of ["info@fairanchor.ca", "kemsali@outlook.com"]) {
-    await expect(main.getByRole("link", { name: email })).toHaveAttribute(
-      "href",
-      `mailto:${email}`,
-    );
-  }
+  await expect(main.locator('a[href^="mailto:"]')).toHaveCount(
+    site.email_verified ? 1 : 0,
+  );
 
   await expect(
     main.getByRole("link", { name: "+1 647-343-7382" }),
@@ -470,7 +514,7 @@ test("direct contact options work with or without the inquiry form", async ({
   await expect(qr).toHaveAttribute("src", "/images/whatsapp-qr.svg");
   await expect(main.locator('p[lang="bn"]')).toContainText("আমরা বাংলা");
   await expect(main).toContainText("Monday–Sunday");
-  await expect(page.getByRole("textbox")).toHaveCount(testForm ? 4 : 0);
+  await expect(page.getByRole("textbox")).toHaveCount(testForm ? 7 : 0);
 
   await page.screenshot({
     path: "test-results/contact-desktop.png",
@@ -511,7 +555,7 @@ test("content and navigation work without JavaScript", async ({ browser }) => {
       .click();
 
     await expect(
-      page.getByRole("heading", { name: "Email FairAnchor" }),
+      page.getByRole("heading", { name: "Call or text" }),
     ).toBeVisible();
   } finally {
     await context.close();
@@ -570,7 +614,7 @@ test("navigation identifies the current page and service section", async ({
     .click();
 
   await expect(
-    page.getByRole("heading", { name: "Email FairAnchor" }),
+    page.getByRole("heading", { name: "Call or text" }),
   ).toBeVisible();
 });
 
@@ -692,6 +736,7 @@ test("junk entries show translated errors before submission", async ({
   await page.locator("#contact-name").fill("12345");
   await page.locator("#contact-email").fill("a..b@example.com");
   await page.locator("#contact-service").selectOption("general");
+  await page.locator("#contact-preferred").selectOption("email");
   await page.locator("#contact-subject").fill("!!!!");
   await page.locator("#contact-message").fill("asdf".repeat(8));
   await page.getByRole("checkbox").check();
@@ -713,9 +758,9 @@ test("direct contact works without JavaScript and any form stays disabled", asyn
     const page = await context.newPage();
     await page.goto("http://127.0.0.1:3100/contact/");
 
-    await expect(
-      page.locator('main a[href="mailto:info@fairanchor.ca"]'),
-    ).toBeVisible();
+    await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(
+      site.email_verified ? 1 : 0,
+    );
 
     if (testForm) {
       await expect(

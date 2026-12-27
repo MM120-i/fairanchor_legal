@@ -7,7 +7,12 @@ const publishing = process.env.SITE_RELEASE === "public";
 const errors = [];
 let count = 0;
 
-const privateValues = ["RESEND_API_KEY", "RESEND_API", "TURNSTILE_SECRET_KEY"]
+const privateValues = [
+  "RESEND_API_KEY",
+  "RESEND_API",
+  "TURNSTILE_SECRET_KEY",
+  "RESEND_WEBHOOK_SECRET",
+]
   .map((key) => process.env[key]?.trim())
   .filter((value) => value && value.length >= 8);
 

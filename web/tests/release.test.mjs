@@ -1,6 +1,9 @@
+import { Webhook } from "svix";
+import { handleDelivery } from "../netlify/functions/inquiry-delivery.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import AxeBuilder from "@axe-core/playwright";
 import { chromium, expect } from "@playwright/test";
 import { catalog } from "../src/lib/service-catalog.ts";
 import { receive } from "../netlify/edge-functions/contact.ts";
@@ -70,10 +73,12 @@ test("public contact form reaches the practice email in both languages", async (
   const browser = await chromium.launch();
   t.after(() => browser.close());
 
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     baseURL: local,
     serviceWorkers: "block",
   });
+
+  const page = await context.newPage();
 
   page.setDefaultTimeout(10000);
 
@@ -104,6 +109,42 @@ test("public contact form reaches the practice email in both languages", async (
       ? route.continue()
       : route.abort();
   });
+
+  await page.goto("/privacy/");
+  const policy = page.locator("main");
+  await expect(policy).not.toContainText(/proposed|not yet in effect/i);
+
+  await expect(policy.locator("dt")).toHaveText([
+    "Effective date",
+    "Last updated",
+  ]);
+
+  await expect(policy.locator("time")).toHaveText([
+    site.privacy_effective_date,
+    site.privacy_last_updated,
+  ]);
+
+  for (const provider of [
+    "Turnstile",
+    "Netlify Forms",
+    "Akismet",
+    "Resend",
+    "Zoho Mail",
+  ]) {
+    await expect(policy).toContainText(provider);
+  }
+
+  const languageSwitch = page.locator("header button.language-switch");
+  await languageSwitch.click();
+  await expect(policy.locator("dt")).toHaveText([
+    "কার্যকর হওয়ার তারিখ",
+    "সর্বশেষ হালনাগাদ",
+  ]);
+
+  await expect(policy).not.toContainText("প্রস্তাবিত নীতি");
+  await expect(policy).toContainText("ক্লাউডফ্লেয়ার");
+  await languageSwitch.click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
   await page.goto("/contact-definition.html");
   const definition = page.locator('form[name="fairanchor-live"]');
@@ -141,6 +182,9 @@ test("public contact form reaches the practice email in both languages", async (
   const receipts = new Map();
 
   const store = {
+    async get(key) {
+      return receipts.get(key);
+    },
     async set(key, value, options) {
       if (options?.onlyIfNew && receipts.has(key)) {
         return { modified: false };
@@ -150,6 +194,24 @@ test("public contact form reaches the practice email in both languages", async (
       return { modified: true };
     },
   };
+
+  const secret = "whsec_" + Buffer.from(crypto.randomUUID()).toString("base64");
+  await page.route(
+    local + "/.netlify/functions/inquiry-delivery",
+    async (route) => {
+      const response = await handleDelivery(
+        new Request(route.request().url(), {
+          headers: route.request().headers(),
+        }),
+        store,
+        secret,
+      );
+      await route.fulfill({
+        status: response.status,
+        json: await response.json(),
+      });
+    },
+  );
 
   await page.route(local + "/contact/submit/", async (route) => {
     const post = route.request();
@@ -183,6 +245,10 @@ test("public contact form reaches the practice email in both languages", async (
   });
 
   for (const language of ["en", "bn"]) {
+    await page.setViewportSize({
+      width: language === "bn" ? 360 : 1366,
+      height: 900,
+    });
     await page.goto("/contact/");
     await expect(page.locator("#draft-banner")).toHaveCount(0);
     const toggle = page.locator("header button.language-switch");
@@ -195,28 +261,59 @@ test("public contact form reaches the practice email in both languages", async (
     await expect(page.locator("html")).toHaveAttribute("lang", language);
     const form = page.locator('form[data-contact-mode="live"]');
     const name = language === "bn" ? "কাল্পনিক উদাহরণ" : "Fictional Example";
-    const email = "fictional@example.invalid";
+    const email = "fictional@example.com";
     const subject = "Fictional speeding ticket";
 
     const message =
       "This is a fictional inquiry for a local delivery rehearsal.";
 
+    await expect(form.locator("#contact-phone")).not.toHaveAttribute(
+      "required",
+      "",
+    );
+
+    await expect(form.locator("#contact-message")).toHaveAttribute(
+      "maxlength",
+      "500",
+    );
+
+    await expect(form.locator("#submission-warning + button")).toBeVisible();
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+
+    assert.deepEqual(
+      violations.map((v) => v.id),
+      [],
+    );
+
+    await form.locator("#contact-preferred").selectOption("email");
     await form.locator("#contact-name").fill(name);
     await form.locator("#contact-email").fill(email);
     await form.locator("#contact-service").selectOption("speeding-tickets");
-    await form.locator("#contact-subject").fill(subject);
-    await form.locator("#contact-message").fill(message);
+
+    if (language === "en") {
+      await form.locator("#contact-phone").fill("416-555-0100");
+      await form.locator("#contact-subject").fill(subject);
+      await form.locator("#contact-court").fill("Example Court");
+      await form.locator("#contact-nextDate").fill("2030-02-15");
+      await form.locator("#contact-message").fill(message);
+    }
+
     await form.getByRole("checkbox").check();
     await expect(form.getByText("Widget ready")).toBeVisible();
-    await form.locator('button[type="submit"]').click();
-
-    await expect(form.getByRole("status")).toContainText(
-      language === "en"
-        ? "submitted for screening"
-        : "বার্তা যাচাইয়ের জন্য জমা হয়েছে",
+    const firstCheck = page.waitForResponse(
+      local + "/.netlify/functions/inquiry-delivery",
     );
 
-    assert.equal(submissions.length, 1);
+    await form.locator('button[type="submit"]').click();
+    assert.deepEqual(await (await firstCheck).json(), { delivered: false });
+
+    await expect.poll(() => submissions.length).toBe(1);
+    await expect(form.getByRole("status")).not.toContainText(
+      /was confirmed|নিশ্চিত হয়েছে/,
+    );
+
     const data = submissions.pop();
     assert.equal(data.get("form-name"), "fairanchor-live");
     data.delete("form-name");
@@ -229,7 +326,43 @@ test("public contact form reaches the practice email in both languages", async (
     assert.equal(sent.reply_to, email);
     assert.equal(sent.subject, "New FairAnchor website inquiry");
 
-    for (const field of [name, email, "Speeding tickets", subject, message])
+    for (const field of [
+      name,
+      email,
+      "Speeding tickets",
+      ...(language === "en"
+        ? [subject, message, "Example Court", "2030-02-15", "416-555-0100"]
+        : []),
+    ])
       assert.ok(sent.text.includes(field));
+    const tag = sent.tags.find((tag) => tag.name === "inquiry_id");
+    assert.equal(tag.value, data.get("submission_id"));
+
+    const payload = JSON.stringify({
+      type: "email.delivered",
+      data: { to: sent.to, tags: { inquiry_id: tag.value } },
+    });
+
+    const stamp = new Date();
+    const signed = new Webhook(secret).sign("fixture", stamp, payload);
+
+    const callback = new Request(
+      local + "/.netlify/functions/inquiry-delivery",
+      {
+        method: "POST",
+        body: payload,
+        headers: {
+          "svix-id": "fixture",
+          "svix-timestamp": String(Math.floor(stamp.getTime() / 1000)),
+          "svix-signature": signed,
+        },
+      },
+    );
+
+    assert.equal((await handleDelivery(callback, store, secret)).status, 200);
+    assert.equal(receipts.get("delivery/" + tag.value), "delivered");
+    await expect(form.getByRole("status")).toContainText(
+      language === "en" ? "was confirmed" : "নিশ্চিত হয়েছে",
+    );
   }
 });

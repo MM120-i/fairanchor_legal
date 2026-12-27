@@ -702,6 +702,10 @@
   color: #524b3b;
   font-size: 0.85rem;
 }
+.privacy-status {
+  font-size: 1rem;
+  color: var(--color-navy);
+}
 .split {
   display: grid;
   grid-template-columns: 1.6fr 1fr;

@@ -11,6 +11,17 @@ export const metadata = pageMetadata(
 );
 
 export default function Page() {
+  const dates = siteConfig.privacyDates;
+  const live = siteConfig.contactMode === "live";
+
+  // TODO(privacy): Confirm hosting logs, server-side analytics, processing regions
+  // (including the US), and log/backup retention with each provider.
+  // TODO(privacy): Verify Google Maps and Turnstile data handling, messaging
+  // and email provider terms, the Netlify Forms/Akismet settings and actual
+  // Resend delivery to Zoho Mail. Confirm retention of submission IDs and status.
+  // TODO(privacy): Practitioner to confirm authorized access, conflict-review
+  // use, the 30-day deletion review and exceptions, and who handles privacy
+  // requests and identity checks at info@fairanchor.ca.
   return (
     <PageFrame
       eyebrow="Privacy"
@@ -18,6 +29,34 @@ export default function Page() {
       intro="How FairAnchor handles website visits and initial inquiries."
     >
       <div className="prose-sections">
+        {dates ? (
+          <dl className="mb-8 flex flex-wrap gap-x-10 gap-y-3">
+            <div>
+              <dt className="font-semibold">
+                <T>Effective date</T>
+              </dt>
+              <dd>
+                <time dateTime={dates.effective}>{dates.effective}</time>
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">
+                <T>Last updated</T>
+              </dt>
+              <dd>
+                <time dateTime={dates.updated}>{dates.updated}</time>
+              </dd>
+            </div>
+          </dl>
+        ) : (
+          <p className="notice privacy-status">
+            <strong>
+              <T>
+                Proposed policy for review. This policy is not yet in effect.
+              </T>
+            </strong>
+          </p>
+        )}
         <section>
           <h2>
             <T>Using this website</T>
@@ -25,11 +64,11 @@ export default function Page() {
           <p>
             <T>
               {siteConfig.contactMode === "off"
-                ? "Call, text or email us directly."
+                ? "The website inquiry form is off. You can call or text us directly."
                 : siteConfig.localEmail
-                  ? "Local test: sends a real email to info@fairanchor.ca through Resend. Use fictional details and test@example.com. Netlify Forms is bypassed."
+                  ? "Local test: sends a real email to the practice inbox through Resend. Use fictional details and test@example.com. Netlify Forms is bypassed."
                   : siteConfig.contactMode === "test"
-                    ? "The delivery test stores your entries in Netlify Forms and emails them to the practice. Use fictional details only."
+                    ? "This form is for testing only. Use fictional details only."
                     : "We use your name, email address and inquiry details to review and respond to your request. Netlify Forms stores submissions and screens them for spam using Akismet. Keep sensitive information out of your message."}
             </T>{" "}
             <T>
@@ -37,17 +76,21 @@ export default function Page() {
               marketing analytics are installed.
             </T>
           </p>
+          {live && (
+            <p>
+              <T>
+                When you start the live inquiry form, Cloudflare Turnstile
+                checks your browser for spam using signals such as your IP
+                address and browser information. The site sends a verification
+                token to Cloudflare for this check, without the text of your
+                inquiry.
+              </T>
+            </p>
+          )}
           <p>
             <T>
-              When you start the live inquiry form, Cloudflare Turnstile checks
-              your browser for spam. The site sends a verification token to
-              Cloudflare for this check, without the text of your inquiry.
-            </T>
-          </p>
-          <p>
-            <T>
-              Your language preference is saved in this browser when you use the
-              language switch.
+              When you switch languages, we save your choice in this browser’s
+              local storage if available.
             </T>
           </p>
         </section>
@@ -109,13 +152,14 @@ export default function Page() {
               and backups may differ from ours.
             </T>
           </p>
-          {siteConfig.contactMode !== "off" && !siteConfig.localEmail && (
+          {live && (
             <p>
               <T>
                 When submissions are enabled, Netlify stores a random submission
-                ID and status to prevent duplicates. After spam screening,
-                Resend sends your name, email address, selected service, topic
-                and message to our Zoho Mail inbox.
+                ID and status to prevent duplicates and confirm delivery. After
+                spam screening, Resend sends your contact information, preferred
+                contact method, notice and matter type, and any court, date or
+                question you provide to our Zoho Mail inbox.
               </T>
             </p>
           )}
@@ -124,13 +168,6 @@ export default function Page() {
           <h2>
             <T>Privacy questions and retention</T>
           </h2>
-          {!siteConfig.isPublic && (
-            <p className="notice">
-              <T>
-                Proposed policy for review. This policy is not yet in effect.
-              </T>
-            </p>
-          )}
           <p>
             <T>
               Only the practitioner and people authorized to handle inquiries
@@ -141,7 +178,14 @@ export default function Page() {
           <p>
             <T>
               If we do not take your matter, we review the inquiry for deletion
-              from Netlify Forms and our mailbox within 30 days of closing it.
+              within 30 days of closing it.
+            </T>{" "}
+            <T>
+              {live
+                ? "This covers our mailbox and Netlify Forms."
+                : "This covers our mailbox."}
+            </T>{" "}
+            <T>
               We delete copies we no longer need and keep records needed for
               conflict checks or legal and professional obligations.
             </T>
@@ -151,9 +195,15 @@ export default function Page() {
               For a privacy question or a request to access, correct or delete
               your information, contact Syed Monzur Ali at
             </T>{" "}
-            <a className="underline" href="mailto:info@fairanchor.ca">
-              info@fairanchor.ca
-            </a>
+            {siteConfig.email ? (
+              <a className="underline" href={"mailto:" + siteConfig.email}>
+                {siteConfig.email}
+              </a>
+            ) : (
+              <a className="underline" href={"tel:" + siteConfig.phoneNumber}>
+                {siteConfig.phone}
+              </a>
+            )}
             <T>
               . We may need to verify your identity. Please do not email
               identification documents.

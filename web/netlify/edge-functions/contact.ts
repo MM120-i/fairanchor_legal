@@ -24,6 +24,10 @@ const fields = [
   "name",
   "email",
   "service",
+  "phone",
+  "preferred",
+  "court",
+  "next_date",
   "topic",
   "message",
   "consent",
@@ -141,6 +145,10 @@ export async function parseInquiry(
   const contact = {
     name: data.get("name")!,
     email: data.get("email")!,
+    phone: data.get("phone")!,
+    preferred: data.get("preferred")!,
+    court: data.get("court")!,
+    nextDate: data.get("next_date")!,
     subject: data.get("topic")!,
     service: data.get("service")!,
     message: data.get("message")!,
@@ -177,7 +185,7 @@ export async function parseInquiry(
   }
 
   // Use the server's mode and service title, never a visitor-supplied label.
-  for (const key of ["name", "email", "topic", "message"]) {
+  for (const key of ["name", "email", "phone", "court", "topic", "message"]) {
     data.set(key, data.get(key)!.trim());
   }
 

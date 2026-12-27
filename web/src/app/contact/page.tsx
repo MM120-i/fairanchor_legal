@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Contact our Scarborough office",
-  `Call ${siteConfig.phone} or email FairAnchor to arrange a consultation. Visit ${siteConfig.address} by appointment only.`,
+  `Call ${siteConfig.phone} or text FairAnchor to arrange a consultation. Visit ${siteConfig.address} by appointment only.`,
   "/contact/",
 );
 
@@ -96,21 +96,13 @@ export default function Page() {
             <T>Use the same number for imo, Telegram or Viber.</T>
           </p>
           {showForm && whatsapp}
-          <h2 className="mt-6" id="email-heading">
-            <T>Email FairAnchor</T>
-          </h2>
-          <EmailContact />
-          {siteConfig.alternateEmail && (
-            <p>
-              <T>Alternate email</T>
-              <br />
-              <a
-                className="text-link"
-                href={`mailto:${siteConfig.alternateEmail}`}
-              >
-                {siteConfig.alternateEmail}
-              </a>
-            </p>
+          {siteConfig.email && (
+            <>
+              <h2 className="mt-6" id="email-heading">
+                <T>Email FairAnchor</T>
+              </h2>
+              <EmailContact />
+            </>
           )}
           <h2 className="mt-6" id="office">
             <T>Visit by appointment</T>

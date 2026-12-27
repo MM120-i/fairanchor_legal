@@ -2,12 +2,19 @@ export const contactLimits = {
   name: 100,
   email: 254,
   subject: 120,
-  message: 2000,
+  message: 500,
+  phone: 25,
+  court: 120,
+  nextDate: 10,
 } as const;
 
 export type ContactValues = {
   name: string;
   email: string;
+  phone: string;
+  preferred: string;
+  court: string;
+  nextDate: string;
   service: string;
   subject: string;
   message: string;
@@ -78,12 +85,19 @@ export function validateContact(
 ): ContactErrors {
   const errors: ContactErrors = {};
 
-  for (const field of ["name", "email", "subject", "message"] as const) {
+  for (const field of [
+    "name",
+    "email",
+    "phone",
+    "subject",
+    "court",
+    "nextDate",
+    "message",
+  ] as const) {
     const value = values[field].trim();
 
-    if (!value) {
-      errors[field] =
-        `Enter your ${field === "subject" ? "subject or topic" : field}.`;
+    if (!value && (field === "name" || field === "email")) {
+      errors[field] = `Enter your ${field}.`;
     } else if (values[field].length > contactLimits[field]) {
       errors[field] = `Use ${contactLimits[field]} characters or fewer.`;
     } else if (
@@ -117,14 +131,35 @@ export function validateContact(
   const subject = values.subject.trim();
   const message = values.message.trim().replace(/\s+/g, " ");
 
-  if (!errors.subject && subject.length < 3)
-    errors.subject = "Use at least 3 characters for the subject.";
-  else if (!errors.subject && !hasDescription(subject, 2))
-    errors.subject = "Describe the topic in words, such as a traffic ticket.";
+  if (!["email", "phone"].includes(values.preferred))
+    errors.preferred = "Select a preferred contact method.";
 
-  if (!errors.message && message.length < 20)
-    errors.message = "Please give a brief outline of at least 20 characters.";
-  else if (!errors.message && !hasDescription(message, 5))
+  const phone = values.phone.trim();
+  if (values.preferred === "phone" && !phone)
+    errors.phone = "Enter a phone number or choose email.";
+  else if (
+    phone &&
+    (!/^\+?[0-9 ().-]+$/.test(phone) ||
+      !/^\d{7,15}$/.test(phone.replace(/\D/g, "")))
+  )
+    errors.phone = "Enter a valid phone number.";
+
+  const date = values.nextDate;
+  if (
+    date &&
+    (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isFinite(Date.parse(date)) ||
+      !new Date(date).toISOString().startsWith(date))
+  )
+    errors.nextDate = "Enter a valid calendar date.";
+
+  if (values.court.trim() && !errors.court && !hasDescription(values.court, 2))
+    errors.court = "Enter a municipality or court name.";
+
+  if (subject && !errors.subject && !hasDescription(subject, 2))
+    errors.subject = "Enter the type of notice in words.";
+
+  if (message && !errors.message && !hasDescription(message, 2))
     errors.message =
       "Briefly describe what you need help with in your own words.";
 

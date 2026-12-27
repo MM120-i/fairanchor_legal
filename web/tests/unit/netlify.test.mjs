@@ -140,6 +140,7 @@ test("verified inquiries go to the practice with reply-to and stable keys", asyn
     name: "Fictional Example",
     email: "other@example.com",
     service_title: "Speeding tickets",
+    preferred: "email",
     topic: "Private topic",
     message: "Test inquiry\nবাংলা <b>example</b>",
   };

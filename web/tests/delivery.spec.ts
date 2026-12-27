@@ -4,15 +4,16 @@ const challenge = "https://challenges.cloudflare.com/turnstile/v0/api.js**";
 const widgetEnabled = process.env.TURNSTILE_SITE_KEY === "ci-widget";
 
 async function fillTestInquiry(page: Page) {
-  await page.getByLabel("Name", { exact: true }).fill("Example Tester");
-  await page.getByLabel("Email", { exact: true }).fill("tester@example.com");
-  await page.getByLabel("Subject / topic").fill("Fictional ticket");
+  await page.locator("#contact-name").fill("Example Tester");
+  await page.locator("#contact-email").fill("tester@example.com");
+  await page.locator("#contact-subject").fill("Fictional ticket");
 
   await page
-    .getByLabel("Your inquiry")
+    .locator("#contact-message")
     .fill("This is a typed fictional inquiry.");
 
-  await page.getByLabel("Service", { exact: true }).selectOption("general");
+  await page.locator("#contact-service").selectOption("general");
+  await page.locator("#contact-preferred").selectOption("email");
   await page.getByRole("checkbox").check();
 
   if (widgetEnabled) {
@@ -88,8 +89,8 @@ if (process.env.CONTACT_MODE === "test") {
 
     await fillTestInquiry(page);
     const submit = page.getByRole("button", { name: "Send fictional test" });
-    const email = page.getByLabel("Email", { exact: true });
-    await email.fill("tester@fairanchor.ca");
+    const email = page.locator("#contact-email");
+    await email.fill("tester@example.invalid");
     await submit.click();
 
     await expect(page.getByRole("status")).toContainText(
@@ -158,8 +159,6 @@ if (process.env.CONTACT_MODE === "test") {
       page.getByRole("button", { name: "Send fictional test" }),
     ).toBeDisabled();
 
-    await expect(page.getByLabel("Service", { exact: true })).toHaveValue(
-      "general",
-    );
+    await expect(page.locator("#contact-service")).toHaveValue("general");
   });
 }

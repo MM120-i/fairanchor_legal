@@ -28,14 +28,21 @@ widget. No Cloudflare keys belong in GitHub or the repository.
    `notify.fairanchor.ca`. Leave Zoho Mail's root MX records unchanged.
 3. In [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/),
    create a Managed widget for `www.fairanchor.ca`. Leave pre-clearance off.
-4. Add the two values in Netlify's Production environment. Use these scopes
+4. Add the following values in Netlify's Production environment. Use these scopes
    where available. The edge function needs the secret at runtime.
 
-| Name                   | Scope     | Purpose                        |
-| ---------------------- | --------- | ------------------------------ |
-| `TURNSTILE_SITE_KEY`   | Builds    | Public widget identifier       |
-| `TURNSTILE_SECRET_KEY` | Functions | Secret for server verification |
-| `RESEND_API_KEY`       | Functions | Existing sending-only secret   |
+| Name                    | Scope     | Purpose                        |
+| ----------------------- | --------- | ------------------------------ |
+| `TURNSTILE_SITE_KEY`    | Builds    | Public widget identifier       |
+| `TURNSTILE_SECRET_KEY`  | Functions | Secret for server verification |
+| `RESEND_API_KEY`        | Functions | Existing sending-only secret   |
+| `RESEND_WEBHOOK_SECRET` | Functions | Resend webhook signing secret  |
+
+In Resend register `email.delivered` for the sending domain at
+`https://www.fairanchor.ca/.netlify/functions/inquiry-delivery`. Use the signing
+secret for this endpoint. A signed event for the practice inbox records a
+delivery marker by inquiry ID. Success means the receiving server accepted
+the message. A missing or delayed confirmation leaves delivery unconfirmed.
 
 Never paste a secret into a public key field, source code, chat or logs.
 Keep secrets out of previews. The live build needs a valid site key. Missing
@@ -44,7 +51,18 @@ provider access with the practitioner before release.
 
 ## Before public launch
 
-- Confirm the practitioner can access the practice inbox. Assign an authorized
+- Restore and verify practitioner access to `info@fairanchor.ca` in Zoho.
+  Before public release, an authorized tester must run `npm run dev:email`
+  from `web` and submit a fictional inquiry using `tester@example.com`.
+  Open the real inbox and verify receipt, all fields and Reply-To without
+  replying. This tests the form through Resend to Zoho and bypasses Netlify.
+  Leave `email_verified` false until confirmed. Then record it as true in
+  `web/config/site.json`. This alone does not approve hosted delivery.
+- Before directing public traffic to the site, repeat the fictional end-to-end
+  test on the controlled production deployment through Turnstile, Netlify Forms
+  and Resend. Check for one inbox message and a confirmed delivery on screen.
+  If either fails, stop rollout and investigate before retrying.
+- Assign an authorized
   person to reconcile delivery failures and check spam in Forms. Review access,
   processing locations, retention and deletion for Netlify Forms, Resend and
   Zoho Mail, including backups and provider logs. Review Privacy and Terms.
@@ -54,6 +72,12 @@ provider access with the practitioner before release.
   practitioner must confirm the retention workflow, including who checks
   closed inquiries and deletes unnecessary copies. No automated deletion
   is configured. Set `content_status` to `approved` only after content sign-off.
+- Leave `privacy_effective_date` and `privacy_last_updated` empty until the
+  practitioner approves the policy. Review both translations and the live
+  form disclosures in `web/src/app/privacy/page.tsx`, including its TODOs.
+  Record both real dates as `YYYY-MM-DD` in the same change that sets
+  `approvals.privacy` to true. This replaces the proposed notice on the next
+  build, even in preview. Rehearsal dates are test data only.
 - Set the public `TURNSTILE_SITE_KEY` in your shell for the launch check.
   Run `npm run check:launch` in `web`. This uses the real approvals and
   rehearses the release without overwriting `web/out`.
@@ -62,7 +86,7 @@ provider access with the practitioner before release.
   Functions. Keep `RESEND_API_KEY` available to Functions. Leave branch and
   deploy previews off. No changes to the local .env are needed.
 - Check the deploy log for the rate limit rule, both edge functions and the
-  inquiry-alert function. Verify the widget and `fairanchor-live` registration,
+  `inquiry-alert` and `inquiry-delivery` functions. Verify the widget and `fairanchor-live` registration,
   delivery with fictional data, and the
   Reply-To address on the canonical domain. Check robots.txt and sitemap.xml.
   For rollback, restore the previous deploy and reset Production variables
@@ -70,7 +94,8 @@ provider access with the practitioner before release.
 
 ## Operations
 
-Only /contact/submit/ accepts visitor POSTs. Review the guard before adding
+Only `/contact/submit/` accepts visitor form POSTs. The delivery endpoint
+accepts signed Resend JSON events. Review the guard before adding
 other endpoints. The configured limit is five attempts per minute per IP and
 domain. Netlify Forms stores submissions and screens spam. Netlify Blobs
 stores random IDs and receipt states per deploy. A pending ID blocks repeat

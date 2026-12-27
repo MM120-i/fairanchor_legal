@@ -130,6 +130,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("preview", "public"))
     public = parser.parse_args().mode == "public"
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+
+    if config.get("email_verified") is not True:
+        warning = f"Delivery to {config['business_email']} is unverified."
+        
+        if public:
+            raise SystemExit(f"Launch blocked: {warning}")
+        print(f"Warning: {warning}")
+
     errors = [f"{HOST}: {error}" for error in audit_host(public)]
     
     if not public:

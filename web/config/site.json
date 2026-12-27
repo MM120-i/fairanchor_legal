@@ -1,9 +1,12 @@
 {
   "content_status": "draft",
+  "privacy_effective_date": "",
+  "privacy_last_updated": "",
   "firm_name": "FairAnchor Paralegal & Notary Services",
   "website_url": "https://www.fairanchor.ca",
   "netlify_hostname": "fairanchorr.netlify.app",
   "business_phone": "+1 647-343-7382",
+  "email_verified": false,
   "business_email": "info@fairanchor.ca",
   "address": {
     "streetAddress": "3205 Danforth Avenue",
@@ -29,6 +32,5 @@
     "delivery": true,
     "deployment": false
   },
-  "alternate_email": "kemsali@outlook.com",
   "consultation_minutes": 15
 }

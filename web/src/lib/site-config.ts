@@ -18,13 +18,20 @@ const address = `${office.streetAddress}, ${office.addressLocality}, ${office.ad
 const notary = rawConfig.notary_enabled && rawConfig.notary_verified;
 
 const contactMode: ContactMode =
-  process.env.SITE_RELEASE === "public"
+  process.env.SITE_RELEASE === "public" && process.env.CONTACT_MODE === "live"
     ? "live"
     : process.env.CONTACT_MODE === "test" && process.env.NETLIFY !== "true"
       ? "test"
       : "off";
 
 export const siteConfig = {
+  privacyDates:
+    rawConfig.approvals.privacy === true
+      ? {
+          effective: rawConfig.privacy_effective_date,
+          updated: rawConfig.privacy_last_updated,
+        }
+      : null,
   contactMode,
   localEmail:
     process.env.NODE_ENV === "development" &&
@@ -35,14 +42,10 @@ export const siteConfig = {
   websiteUrl: publicOrigin(rawConfig.website_url),
   // A draft address must not become a working link by accident.
   email:
+    rawConfig.email_verified === true &&
     rawConfig.approvals.business_details &&
     isBusinessEmail(rawConfig.business_email)
       ? rawConfig.business_email
-      : null,
-  alternateEmail:
-    rawConfig.approvals.business_details &&
-    isBusinessEmail(rawConfig.alternate_email)
-      ? rawConfig.alternate_email
       : null,
   phone: rawConfig.business_phone,
   phoneNumber: rawConfig.business_phone.replace(/[^+0-9]/g, ""),

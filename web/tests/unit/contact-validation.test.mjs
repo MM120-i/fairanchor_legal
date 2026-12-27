@@ -8,7 +8,11 @@ import {
 
 const values = {
   name: "Fictional Example",
-  email: "fictional@example.invalid",
+  email: "fictional@example.com",
+  preferred: "email",
+  phone: "",
+  court: "",
+  nextDate: "",
   service: "general",
   subject: "A test inquiry",
   message: "This is a fictional inquiry for development.",
@@ -17,6 +21,20 @@ const values = {
 
 test("complete fictional inquiry passes", () =>
   assert.deepEqual(validateContact(values, ["general"]), {}));
+
+test("only callbacks need a phone number and optional details are validated", () => {
+  const minimal = { ...values, subject: "", message: "" };
+  const check = (fields) =>
+    validateContact({ ...minimal, ...fields }, ["general"]);
+
+  assert.deepEqual(check({}), {});
+  assert.ok(check({ preferred: "phone" }).phone);
+  assert.deepEqual(check({ preferred: "phone", phone: "416-555-0100" }), {});
+  assert.ok(check({ preferred: "fax" }).preferred);
+  assert.ok(check({ phone: "abc" }).phone);
+  assert.ok(check({ nextDate: "2030-02-30" }).nextDate);
+  assert.ok(check({ message: "a".repeat(501) }).message);
+});
 
 test("only delivery tests restrict the email domain", () => {
   const inquiry = { ...values, email: "visitor+inquiry@fixture-practice.ca" };
@@ -32,6 +50,10 @@ test("empty and whitespace-only entries are rejected", () => {
     {
       name: " ",
       email: "",
+      preferred: "",
+      phone: "",
+      court: "",
+      nextDate: "",
       service: "",
       subject: " ",
       message: "",
@@ -40,7 +62,7 @@ test("empty and whitespace-only entries are rejected", () => {
     ["general"],
   );
 
-  assert.equal(Object.keys(errors).length, 6);
+  assert.equal(Object.keys(errors).length, 5);
 });
 
 test("invalid email, tampered service and short text are rejected", () => {
@@ -49,8 +71,8 @@ test("invalid email, tampered service and short text are rejected", () => {
       ...values,
       email: "bad address",
       service: "unknown",
-      subject: "ab",
-      message: "short",
+      subject: "!!",
+      message: "!!!!",
     },
     ["general"],
   );
@@ -138,7 +160,7 @@ test("reject obvious junk without relying on the browser", () => {
     message: [
       "1".repeat(25),
       "abcd".repeat(8),
-      "hi" + " ".repeat(30) + "there",
+      "hi" + " ".repeat(500) + "there",
       "https://example.com/just-a-link",
       "!".repeat(20),
     ],

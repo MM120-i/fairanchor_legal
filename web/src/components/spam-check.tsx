@@ -88,7 +88,7 @@ export function SpamCheck({
       <div ref={target} />
       {failed && (
         <p className="field-error" role="alert">
-          <T>The spam check is unavailable. Please call or email us.</T>
+          <T>The spam check is unavailable. Please call us.</T>
         </p>
       )}
     </div>

@@ -11,8 +11,11 @@ function approvedConfig() {
   // Syntax-only fixture, never deployed or contacted.
   return {
     content_status: "approved",
+    privacy_effective_date: "2026-02-01",
+    privacy_last_updated: "2026-02-05",
     firm_name: "Fixture Practice",
     website_url: "https://fixture-practice.ca",
+    email_verified: true,
     business_email: "hello@fixture-practice.ca",
     business_phone: "+1 416-555-0100",
     address: {
@@ -49,6 +52,11 @@ test("preview supports missing business details without authorizing publication"
   assert.ok(validatePublication(config, "public").length >= 3);
 });
 
+test("an unverified inbox blocks release even with all approvals", () => {
+  const config = { ...approvedConfig(), email_verified: false };
+  assert.match(validatePublication(config, "public").join(" "), /unverified/);
+});
+
 test("a complete approved configuration can be published", () => {
   assert.deepEqual(validatePublication(approvedConfig(), "public"), []);
 });
@@ -75,6 +83,30 @@ test("public builds require usable local business information", () => {
   ]) {
     assert.ok(validatePublication({ ...config, ...invalid }, "public").length);
   }
+});
+
+test("privacy approval and calendar dates must agree even in preview", () => {
+  for (const field of ["privacy_effective_date", "privacy_last_updated"]) {
+    for (const value of ["", "invalid", "2026-02-29", "2026-13-01"]) {
+      const config = { ...approvedConfig(), [field]: value };
+      for (const mode of ["preview", "public"]) {
+        assert.ok(
+          validatePublication(config, mode).some((error) =>
+            error.includes(field),
+          ),
+        );
+      }
+    }
+  }
+  const draft = approvedConfig();
+  draft.approvals.privacy = false;
+  assert.equal(validatePublication(draft, "preview").length, 2);
+  draft.privacy_effective_date = "";
+  draft.privacy_last_updated = "";
+  assert.deepEqual(validatePublication(draft, "preview"), []);
+  assert.deepEqual(validatePublication(draft, "public"), [
+    "Approval required: privacy.",
+  ]);
 });
 
 test("each outstanding approval prevents publication", () => {

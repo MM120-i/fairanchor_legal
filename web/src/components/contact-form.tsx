@@ -22,6 +22,10 @@ import {
 
 const emptyValues: ContactValues = {
   name: "",
+  phone: "",
+  preferred: "",
+  court: "",
+  nextDate: "",
   email: "",
   service: "",
   subject: "",
@@ -30,11 +34,15 @@ const emptyValues: ContactValues = {
 };
 
 const fieldLabels = {
-  name: "Name",
+  name: "Full name",
+  phone: "Phone",
+  preferred: "Preferred contact method",
+  court: "Municipality or court",
+  nextDate: "Next date",
   email: "Email",
-  service: "Service",
-  subject: "Subject / topic",
-  message: "Your inquiry",
+  service: "Alleged offence or matter type",
+  subject: "Type of notice",
+  message: "Short question",
   consent: "Privacy acknowledgement",
 };
 
@@ -47,14 +55,30 @@ const feedback = {
   idle: "",
   sending: "Submitting your inquiry…",
   received:
-    "Your inquiry was submitted for screening. This does not confirm representation. Do not wait for a reply if you have a deadline.",
+    "Delivery to the practice mail server was confirmed. This does not establish representation.",
   limited: "Too many attempts. Wait a minute before trying again.",
-  verify: "Complete the spam check below and try again, or call or email us.",
+  verify: "Complete the spam check below and try again, or call us.",
   rejected:
     "Your message was not accepted. Check the fields or contact us by phone.",
   uncertain:
-    "We could not confirm receipt. Please call to check before sending again.",
+    "We could not confirm receipt or email delivery. Please call before sending again.",
 };
+
+async function confirmDelivery(id: string) {
+  // A Forms receipt alone says nothing about delivery to the practice.
+  for (let attempt = 0; attempt < 8; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const response = await fetch("/.netlify/functions/inquiry-delivery", {
+      headers: { "X-Inquiry-ID": id },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) return false;
+    if ((await response.json()).delivered === true) return true;
+  }
+  return false;
+}
 
 export function ContactForm({
   serviceOptions,
@@ -108,7 +132,19 @@ export function ContactForm({
     setValues(updated);
 
     // Correct the summary without moving focus away from the field being edited.
-    if (errors[field]) {
+    if (field === "preferred" && errors.phone) {
+      const next = { ...errors };
+
+      if (!validate(updated).phone) {
+        delete next.phone;
+      }
+
+      if (value) {
+        delete next.preferred;
+      }
+
+      setErrors(next);
+    } else if (errors[field]) {
       const error = validate(updated)[field];
 
       if (error !== errors[field]) {
@@ -162,6 +198,10 @@ export function ContactForm({
         submission_id: submissionId.current,
         name: values.name.trim(),
         email: values.email.trim(),
+        phone: values.phone.trim(),
+        preferred: values.preferred,
+        court: values.court.trim(),
+        next_date: values.nextDate,
         service: values.service,
         topic: values.subject.trim(),
         message: values.message.trim(),
@@ -186,6 +226,11 @@ export function ContactForm({
       } else if ([400, 403, 413, 415, 422].includes(response.status)) {
         setStatus("rejected");
       } else if (response.ok && (await response.json()).received === true) {
+        if (!testing && !(await confirmDelivery(submissionId.current))) {
+          setStatus("uncertain");
+          return;
+        }
+
         setStatus("received");
         setValues(emptyValues);
       } else {
@@ -211,28 +256,45 @@ export function ContactForm({
     ) : null;
   }
 
+  function fieldLabel(field: keyof ContactValues, required = false) {
+    return (
+      <label htmlFor={`contact-${field}`}>
+        {t(fieldLabels[field])}{" "}
+        {required ? (
+          <span aria-hidden="true">*</span>
+        ) : (
+          t(
+            field === "nextDate"
+              ? "(optional, strongly recommended)"
+              : "(optional)",
+          )
+        )}
+      </label>
+    );
+  }
+
   return (
     <section aria-labelledby="inquiry-heading">
       <h2 id="inquiry-heading">{t("Send an inquiry")}</h2>
       <p className="notice contact-notice" id="contact-notice">
         {t(
           localEmail
-            ? "Local test: sends a real email to info@fairanchor.ca through Resend. Use fictional details and test@example.com. Netlify Forms is bypassed."
+            ? "Local test: sends a real email to the practice inbox through Resend. Use fictional details and test@example.com. Netlify Forms is bypassed."
             : testing
-              ? "Delivery test only. Use fictional details and an address like test@example.com. Your entries will be stored by Netlify Forms and emailed to the practice after screening."
+              ? "This form is for testing only. Use fictional details only."
               : "Netlify Forms stores your inquiry and Resend emails it to the practice after screening. For an urgent matter, call the practice.",
         )}
       </p>
       <p className="contact-intro">
         {t(
-          "All fields are required. Leave out confidential details, names of other people involved, identification numbers and financial or medical information.",
+          "Fields marked * are required. Leave out other people’s names and identification numbers.",
         )}
       </p>
       {!ready && (
         <p className="notice">
           {t("JavaScript is needed to send this form.")}
           {t(" ")}
-          {t("You can use the email contact information instead.")}
+          {t("Please call the practice instead.")}
         </p>
       )}
       <form
@@ -300,19 +362,27 @@ export function ContactForm({
             )}
           </div>
           <div className="contact-fields">
-            {(["name", "email"] as const).map((field) => (
+            {(["name", "email", "phone"] as const).map((field) => (
               <div className="contact-field" key={field}>
-                <label htmlFor={`contact-${field}`}>
-                  {t(fieldLabels[field])}
-                </label>
+                {fieldLabel(
+                  field,
+                  field !== "phone" || values.preferred === "phone",
+                )}
                 <input
                   id={`contact-${field}`}
                   name={field}
-                  autoCapitalize={field === "email" ? "none" : "words"}
-                  type={field === "email" ? "email" : "text"}
-                  autoComplete={testing ? "off" : field}
+                  type={
+                    field === "phone"
+                      ? "tel"
+                      : field === "email"
+                        ? "email"
+                        : "text"
+                  }
+                  autoComplete={
+                    testing ? "off" : field === "phone" ? "tel" : field
+                  }
                   maxLength={contactLimits[field]}
-                  required
+                  required={field !== "phone" || values.preferred === "phone"}
                   value={values[field]}
                   onChange={(event) => change(field, event.target.value)}
                   aria-invalid={Boolean(errors[field])}
@@ -323,8 +393,27 @@ export function ContactForm({
                 {fieldError(field)}
               </div>
             ))}
+            <div className="contact-field">
+              {fieldLabel("preferred", true)}
+              <select
+                id="contact-preferred"
+                name="preferred"
+                required
+                value={values.preferred}
+                onChange={(event) => change("preferred", event.target.value)}
+                aria-invalid={Boolean(errors.preferred)}
+                aria-describedby={
+                  errors.preferred ? "contact-preferred-error" : undefined
+                }
+              >
+                <option value="">{t("Choose a method")}</option>
+                <option value="email">{t("Email")}</option>
+                <option value="phone">{t("Phone")}</option>
+              </select>
+              {fieldError("preferred")}
+            </div>
             <div className="contact-field contact-wide">
-              <label htmlFor="contact-service">{t("Service")}</label>
+              {fieldLabel("service", true)}
               <select
                 id="contact-service"
                 name="service"
@@ -345,32 +434,37 @@ export function ContactForm({
               </select>
               {fieldError("service")}
             </div>
-            <div className="contact-field contact-wide">
-              <label htmlFor="contact-subject">{t("Subject / topic")}</label>
-              <input
-                id="contact-subject"
-                name="subject"
-                type="text"
-                required
-                minLength={3}
-                maxLength={contactLimits.subject}
-                value={values.subject}
-                onChange={(event) => change("subject", event.target.value)}
-                aria-invalid={Boolean(errors.subject)}
-                aria-describedby={
-                  errors.subject ? "contact-subject-error" : undefined
+            {(["subject", "court", "nextDate"] as const).map((field) => (
+              <div
+                key={field}
+                className={
+                  field === "subject"
+                    ? "contact-field contact-wide"
+                    : "contact-field"
                 }
-              />
-              {fieldError("subject")}
-            </div>
+              >
+                {fieldLabel(field)}
+                <input
+                  id={`contact-${field}`}
+                  name={field}
+                  type={field === "nextDate" ? "date" : "text"}
+                  maxLength={contactLimits[field]}
+                  value={values[field]}
+                  onChange={(event) => change(field, event.target.value)}
+                  aria-invalid={Boolean(errors[field])}
+                  aria-describedby={
+                    errors[field] ? `contact-${field}-error` : undefined
+                  }
+                />
+                {fieldError(field)}
+              </div>
+            ))}
             <div className="contact-field contact-wide">
-              <label htmlFor="contact-message">{t("Your inquiry")}</label>
+              {fieldLabel("message")}
               <textarea
                 id="contact-message"
                 name="message"
                 rows={6}
-                required
-                minLength={20}
                 maxLength={contactLimits.message}
                 value={values.message}
                 onChange={(event) => change("message", event.target.value)}
@@ -379,7 +473,7 @@ export function ContactForm({
               />
               <p className="field-help" id="contact-message-help">
                 {mode !== "live" && t("Use a fictional example only. ")}
-                {t("Do not paste documents or evidence. 20–")}
+                {t("Do not paste documents or evidence. Maximum ")}
                 {contactLimits.message}
                 {t(" ")}
                 {t("characters. ")}
@@ -403,6 +497,7 @@ export function ContactForm({
               }
             />
             <label htmlFor="contact-consent">
+              <span aria-hidden="true">* </span>
               {t("I have read the ")}
               <Link href="/privacy/">{t("privacy notice")}</Link>
               {t(
@@ -417,7 +512,18 @@ export function ContactForm({
             status !== "uncertain" && (
               <SpamCheck key={attempt} siteKey={siteKey} onToken={setToken} />
             )}
+          <p className="notice mt-4" id="submission-warning">
+            <strong>
+              {t(
+                "Do not include licence numbers, medical or financial information, or detailed confidential material.",
+              )}
+            </strong>{" "}
+            {t(
+              "Submission is not a retainer, does not guarantee a reply time and does not extend any deadline.",
+            )}
+          </p>
           <button
+            aria-describedby="submission-warning"
             className="button button-primary contact-submit"
             type="submit"
           >

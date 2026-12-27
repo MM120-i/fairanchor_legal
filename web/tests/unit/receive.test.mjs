@@ -18,6 +18,10 @@ const fields = {
   name: "Fictional Example",
   email: "tester@example.com",
   service: "general",
+  preferred: "email",
+  phone: "",
+  court: "",
+  next_date: "",
   topic: "Delivery check",
   message: "This is an editable fictional inquiry.",
   consent: "yes",
@@ -79,7 +83,10 @@ function harness(
 
 const approved = {
   ...site,
+  email_verified: true,
   content_status: "approved",
+  privacy_effective_date: "2026-02-01",
+  privacy_last_updated: "2026-02-05",
   website_url: origin,
   approvals: Object.fromEntries(
     Object.keys(site.approvals).map((k) => [k, true]),
@@ -102,7 +109,7 @@ test("only an approved live origin accepts a validated inquiry", async (t) => {
     "form-name": "fairanchor-live",
     name: "নাম Example",
     service: "speeding-tickets",
-    email: "fictional@example.invalid",
+    email: "fictional@example.com",
     message: "I have received a fictional traffic ticket.",
   };
 
@@ -291,11 +298,11 @@ test("reject invalid requests and non-test email domains before storage", async 
 
   for (const change of [
     { name: " " },
-    { email: "someone@fairanchor.ca" },
+    { email: "someone@example.invalid" },
     { email: "one@example.com,two@example.com" },
     { email: "one@example.com\r\nBcc: two@example.com" },
     { service_title: "spoofed" },
-    { message: "short" },
+    { preferred: "phone" },
     { topic: "bad\nheader" },
     { consent: "no" },
     { service: "unknown" },

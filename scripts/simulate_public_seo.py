@@ -50,7 +50,11 @@ def main() -> None:
         if not launch:
             print("Rehearsal only. Approvals are simulated in a temporary directory.", flush=True)
             fixture["website_url"] = fixture["website_url"] or "https://seo-fixture.fairanchor.ca"
+            fixture["email_verified"] = True
             fixture["content_status"] = "approved"
+            # Synthetic dates only in this temporary review copy.
+            fixture["privacy_effective_date"] = "2026-02-01"
+            fixture["privacy_last_updated"] = "2026-02-05"
             fixture["approvals"] = dict.fromkeys(fixture["approvals"], True)
 
         (app / "config").mkdir()

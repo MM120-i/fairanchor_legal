@@ -1,7 +1,10 @@
 export type PublicSiteConfig = {
   content_status: string;
+  privacy_effective_date: string;
+  privacy_last_updated: string;
   firm_name: string;
   website_url: string | null;
+  email_verified: boolean;
   business_email: string | null;
   business_phone: string;
   address: {
@@ -74,6 +77,19 @@ export function publicOrigin(value: unknown): string | null {
   }
 }
 
+function validPolicyDate(value: string): boolean {
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const timestamp = Date.parse(value + "T00:00:00Z");
+
+  return (
+    Number.isFinite(timestamp) &&
+    new Date(timestamp).toISOString().startsWith(value)
+  );
+}
+
 export function validatePublication(
   config: PublicSiteConfig,
   release: string | undefined,
@@ -86,6 +102,21 @@ export function validatePublication(
 
   if (!["draft", "approved"].includes(config.content_status)) {
     errors.push("content_status must be draft or approved.");
+  }
+
+  for (const field of [
+    "privacy_effective_date",
+    "privacy_last_updated",
+  ] as const) {
+    if (config.approvals.privacy === true) {
+      if (!validPolicyDate(config[field])) {
+        errors.push(
+          `Approved privacy policy requires a valid ${field} (YYYY-MM-DD).`,
+        );
+      }
+    } else if (config[field] !== "") {
+      errors.push(`Leave ${field} empty until privacy approval.`);
+    }
   }
 
   if (release !== "public") return errors;
@@ -104,6 +135,14 @@ export function validatePublication(
   if (!publicOrigin(config.website_url)) {
     errors.push(
       "A verified HTTPS website origin is required (no placeholder domains).",
+    );
+  }
+
+  if (config.email_verified !== true) {
+    errors.push(
+      "Launch blocked: delivery to " +
+        config.business_email +
+        " is unverified.",
     );
   }
 
