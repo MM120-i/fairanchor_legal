@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactWarning } from "./contact-warning";
 import { useLanguage } from "@/components/language";
 import Link from "next/link";
 import { SpamCheck } from "./spam-check";
@@ -297,6 +298,7 @@ export function ContactForm({
           {t("Please call the practice instead.")}
         </p>
       )}
+      <ContactWarning />
       <form
         data-contact-mode={mode}
         method="post"

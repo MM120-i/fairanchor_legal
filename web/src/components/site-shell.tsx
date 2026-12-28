@@ -1,4 +1,5 @@
 import { ConsultationLink } from "@/components/consultation";
+import { ContactWarning } from "./contact-warning";
 import { Tagline } from "@/components/tagline";
 import { PracticeHours } from "@/components/practice-hours";
 import { T, LanguageSwitch, LocalizedNav } from "@/components/language";
@@ -145,6 +146,7 @@ export function SiteFooter() {
             <h2>
               <T>Contact the practice</T>
             </h2>
+            <ContactWarning />
             <p>
               <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
                 {siteConfig.phone}
@@ -179,6 +181,9 @@ export function SiteFooter() {
             </T>
           </p>
           <div>
+            <Link href="/accessibility/" prefetch={false}>
+              <T>Accessibility</T>
+            </Link>
             <Link href="/privacy/" prefetch={false}>
               <T>Privacy</T>
             </Link>

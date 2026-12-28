@@ -84,6 +84,13 @@ provider access with the practitioner before release.
   practitioner must confirm the retention workflow, including who checks
   closed inquiries and deletes unnecessary copies. No automated deletion
   is configured. Set `content_status` to `approved` only after content sign-off.
+- Confirm the practice phone, WhatsApp reply hours, messaging retention and
+  accessibility feedback process. Keep printed contact instructions consistent
+  with the first-message warning.
+- After approval, enter `terms.effective_date` as YYYY-MM-DD and `terms.version`
+  as text in `web/config/site.json`. Match the effective date to publication.
+  The local rehearsal warns and uses temporary values if either field is blank.
+  The real release check requires both.
 - Leave `privacy_effective_date` and `privacy_last_updated` empty until the
   practitioner approves the policy. Review both translations and the live
   form disclosures in `web/src/app/privacy/page.tsx`, including its TODOs.

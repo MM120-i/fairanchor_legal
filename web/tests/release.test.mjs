@@ -1,4 +1,5 @@
 import { Webhook } from "svix";
+import { auditBrowserRequests } from "./browser-requests.mjs";
 import { handleDelivery } from "../netlify/functions/inquiry-delivery.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -33,6 +34,17 @@ test("every sitemap URL serves its canonical HTML from the local export", async 
   );
 
   assert.ok(urls.length > 0);
+  assert.ok(urls.includes(origin + "/accessibility/"));
+
+  await auditBrowserRequests(
+    page,
+    urls.map((url) => new URL(url).pathname),
+    {
+      map: site.receives_clients_in_person,
+      live: true,
+    },
+  );
+
   const topics = catalog.filter((service) => service.group === "traffic");
   assert.ok(topics.length >= 17);
 
@@ -110,8 +122,25 @@ test("public contact form reaches the practice email in both languages", async (
       : route.abort();
   });
 
+  await page.goto("/terms/");
+  await expect(page.locator("#terms-details dd")).toHaveText([
+    site.terms.effective_date,
+    site.terms.version,
+  ]);
+
+  await page.goto("/accessibility/");
+  await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute(
+    "href",
+    "mailto:" + site.business_email,
+  );
+
   await page.goto("/privacy/");
   const policy = page.locator("main");
+  await expect(policy).toContainText("clearance cookie");
+
+  if (site.receives_clients_in_person)
+    await expect(policy).toContainText("Google may use cookies");
+
   const map = page.locator('#location a[href*="google.com/maps"]');
   await expect(map).toHaveCount(site.receives_clients_in_person ? 1 : 0);
 
@@ -264,7 +293,13 @@ test("public contact form reaches the practice email in both languages", async (
       width: language === "bn" ? 360 : 1366,
       height: 900,
     });
+
     await page.goto("/contact/");
+    await expect(
+      page.locator('main .channel-warning + div a[href^="mailto:"]'),
+    ).toHaveCount(1);
+
+    await expect(page.locator(".channel-warning + form")).toHaveCount(1);
     await expect(page.locator("#draft-banner")).toHaveCount(0);
     const toggle = page.locator("header button.language-switch");
     await expect(toggle).toBeVisible();

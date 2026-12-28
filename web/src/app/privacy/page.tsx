@@ -6,7 +6,7 @@ import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
   "Website privacy notice",
-  "How FairAnchor handles website visits, form entries and contact by email or messaging app.",
+  "How FairAnchor handles website visits, language settings, messages and initial inquiries.",
   "/privacy/",
 );
 
@@ -72,8 +72,7 @@ export default function Page() {
                     : "We use your name, email address and inquiry details to review and respond to your request. Netlify Forms stores submissions and screens them for spam using Akismet. Keep sensitive information out of your message."}
             </T>{" "}
             <T>
-              There is no account login, payment facility or document upload. No
-              marketing analytics are installed.
+              There is no account login, payment facility or document upload.
             </T>
           </p>
           {live && (
@@ -87,12 +86,35 @@ export default function Page() {
               </T>
             </p>
           )}
+        </section>
+        <section>
+          <h2>
+            <T>Cookies, language and external links</T>
+          </h2>
           <p>
             <T>
               When you switch languages, we save your choice in this browser’s
-              local storage if available.
+              local storage if available. Clear this site’s data in your browser
+              to remove the preference.
             </T>
           </p>
+          <p>
+            <T>
+              Our website code does not set cookies or load advertising or
+              analytics scripts. Fonts come from this site or your device.
+              Social media and WhatsApp links open external services only when
+              you follow them.
+            </T>
+          </p>
+          {live && (
+            <p>
+              <T>
+                Cloudflare Turnstile returns a one-time verification token.
+                Depending on its security settings, Cloudflare may also use a
+                clearance cookie.
+              </T>
+            </p>
+          )}
         </section>
         {siteConfig.receivesClients && (
           <section>
@@ -113,6 +135,12 @@ export default function Page() {
               </a>{" "}
               <T>for details.</T>
             </p>
+            <p>
+              <T>
+                Google may use cookies when the map loads, depending on your
+                browser and Google settings.
+              </T>
+            </p>
           </section>
         )}
         <section>
@@ -121,15 +149,16 @@ export default function Page() {
           </h2>
           <p>
             <T>
-              When you use a messaging app, the provider’s own privacy terms
-              apply. Avoid sharing sensitive details by text or messaging app.
+              WhatsApp messages go to the practice phone. Texts and messages on
+              WhatsApp, imo, Telegram and Viber may remain on devices or in
+              backups. Each provider has its own privacy and retention
+              practices. These channels are not for secure document sharing.
             </T>
           </p>
           <p>
             <T>
-              Email links open your email application. Messages are handled by
-              the email providers and the practice’s mailbox, rather than stored
-              by this website. Call before sending sensitive information or
+              Direct email goes through your email provider and the practice’s
+              Zoho Mail inbox. Call before sending sensitive information or
               documents. Our
             </T>{" "}
             <Link className="underline" href="/disclaimer/">

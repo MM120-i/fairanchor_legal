@@ -13,6 +13,7 @@ function approvedConfig() {
     content_status: "approved",
     privacy_effective_date: "2026-02-01",
     privacy_last_updated: "2026-02-05",
+    terms: { effective_date: "2026-02-01", version: "1.0" },
     firm_name: "Fixture Practice",
     website_url: "https://fixture-practice.ca",
     email_verified: true,
@@ -90,6 +91,20 @@ test("public builds require usable local business information", () => {
   ]) {
     assert.ok(validatePublication({ ...config, ...invalid }, "public").length);
   }
+});
+
+test("terms need a calendar date and version for public release", () => {
+  const config = approvedConfig();
+  config.terms = { effective_date: "", version: "" };
+  assert.deepEqual(validatePublication(config, "preview"), []);
+  const errors = validatePublication(config, "public").join(" ");
+  assert.match(errors, /terms\.effective_date/);
+  assert.match(errors, /terms\.version/);
+  config.terms = { effective_date: "2026-02-30", version: "1.0" };
+  assert.match(
+    validatePublication(config, "public").join(" "),
+    /terms\.effective_date/,
+  );
 });
 
 test("privacy approval and calendar dates must agree even in preview", () => {

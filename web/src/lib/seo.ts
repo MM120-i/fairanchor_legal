@@ -12,6 +12,7 @@ export const sitePaths = [
   "/contact/",
   "/faqs/",
   "/privacy/",
+  "/accessibility/",
   "/disclaimer/",
   "/terms/",
   ...services.map((service) => `/services/${service.slug}/`),

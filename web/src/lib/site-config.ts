@@ -31,6 +31,7 @@ const hoursParts = [
 ].filter(Boolean);
 
 export const siteConfig = {
+  terms: rawConfig.terms,
   privacyDates:
     rawConfig.approvals.privacy === true
       ? {

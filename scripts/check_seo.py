@@ -181,6 +181,7 @@ def audit(output: Path, origin: str | None = None, *, config: dict | None = None
         "/faqs/",
         "/fees/",
         "/privacy/",
+        "/accessibility/",
         "/terms/",
         "/disclaimer/",
         "/services/provincial-offences/",

@@ -60,6 +60,11 @@ def main() -> None:
             # Synthetic dates only in this temporary review copy.
             fixture["privacy_effective_date"] = "2026-02-01"
             fixture["privacy_last_updated"] = "2026-02-05"
+            if not fixture["terms"]["effective_date"] or not fixture["terms"]["version"].strip():
+                print("Warning: terms.effective_date or terms.version missing. Using rehearsal values only.", flush=True)
+                fixture["terms"]["effective_date"] = fixture["terms"]["effective_date"] or "2026-02-01"
+                if not fixture["terms"]["version"].strip():
+                    fixture["terms"]["version"] = "1.0"
             fixture["approvals"] = dict.fromkeys(fixture["approvals"], True)
 
         (app / "config").mkdir()

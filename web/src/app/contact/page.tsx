@@ -2,7 +2,8 @@ import { ConsultationDetails } from "@/components/consultation";
 import { PracticeHours } from "@/components/practice-hours";
 import { T, BengaliLink } from "@/components/language";
 import Link from "next/link";
-import Image from "next/image";
+import { ContactWarning } from "@/components/contact-warning";
+import { WhatsAppQR } from "@/components/whatsapp-qr";
 import { services } from "@/lib/services";
 import { PageFrame } from "@/components/page-frame";
 import { ContactForm } from "@/components/contact-form";
@@ -39,23 +40,22 @@ export default function Page() {
       <p>
         <T>Scan the code or tap it to open WhatsApp.</T>
       </p>
+      <ContactWarning />
       <a
         className="mt-3 inline-flex max-w-full flex-col items-center gap-2"
         href={`https://wa.me/${siteConfig.phoneNumber.slice(1)}`}
       >
-        <Image
-          src="/images/whatsapp-qr.svg"
-          width={296}
-          height={296}
-          alt=""
-          className="h-auto w-full max-w-74"
-        />
+        <WhatsAppQR phone={siteConfig.phone} />
         <span className="text-link">
           <T>Open WhatsApp chat</T> <span aria-hidden="true">↗</span>
         </span>
       </a>
       <p className="text-sm">
-        <T>Please leave out documents and confidential details.</T>
+        <T>
+          Messages go to the practice phone. WhatsApp is not a secure channel
+          for documents. We reply during appointment hours
+        </T>{" "}
+        (<PracticeHours />)<T>.</T>
       </p>
     </section>
   );
@@ -70,21 +70,9 @@ export default function Page() {
       <div className="split contact-layout">
         <aside className="side-note">
           <h2>
-            <T>Before you send a message</T>
-          </h2>
-          <p>
-            <T>
-              {
-                "Share only your contact details, the general topic and any upcoming deadline. Keep confidential details and attachments out of email, texts and messaging apps. Call first to ask how to share documents securely."
-              }
-            </T>
-          </p>
-          <Link href="/disclaimer/" className="text-link">
-            <T>Read the legal disclaimer</T>
-          </Link>
-          <h2 className="mt-6">
             <T>Call or text</T>
           </h2>
+          <ContactWarning />
           <p>
             <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>
               {siteConfig.phone}
@@ -93,8 +81,7 @@ export default function Page() {
             <a className="text-link" href={`sms:${siteConfig.phoneNumber}`}>
               <T>Send a text</T>
             </a>
-          </p>
-          <p>
+            <br />
             <T>Use the same number for imo, Telegram or Viber.</T>
           </p>
           {showForm && whatsapp}
@@ -103,6 +90,7 @@ export default function Page() {
               <h2 className="mt-6" id="email-heading">
                 <T>Email FairAnchor</T>
               </h2>
+              <ContactWarning />
               <EmailContact />
             </>
           )}
@@ -124,13 +112,9 @@ export default function Page() {
             আমরা বাংলা ভাষায়ও কথা বলি।{" "}
             <BengaliLink className="underline">বাংলায় সেবার তথ্য</BengaliLink>
           </p>
-          <p>
-            <T>
-              {
-                "Contacting us does not confirm representation or extend a deadline."
-              }
-            </T>
-          </p>
+          <Link href="/disclaimer/" className="text-link">
+            <T>Read the legal disclaimer</T>
+          </Link>
         </aside>
         {siteConfig.contactMode === "off" ? (
           whatsapp

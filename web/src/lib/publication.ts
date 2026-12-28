@@ -2,6 +2,7 @@ export type PublicSiteConfig = {
   content_status: string;
   privacy_effective_date: string;
   privacy_last_updated: string;
+  terms: { effective_date: string; version: string };
   firm_name: string;
   website_url: string | null;
   email_verified: boolean;
@@ -123,7 +124,22 @@ export function validatePublication(
     }
   }
 
-  if (release !== "public") return errors;
+  if (
+    (release === "public" || config.terms?.effective_date) &&
+    !validPolicyDate(config.terms?.effective_date)
+  ) {
+    errors.push(
+      "Provide a valid terms.effective_date (YYYY-MM-DD) before publication.",
+    );
+  }
+
+  if (release !== "public") {
+    return errors;
+  }
+
+  if (!config.terms?.version?.trim()) {
+    errors.push("Provide the approved terms.version before publication.");
+  }
 
   if (config.content_status !== "approved") {
     errors.push("Public build blocked: content is still a draft.");

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { auditBrowserRequests } from "./browser-requests.mjs";
 import { services } from "../src/lib/services";
 import { notaryServices } from "../src/lib/service-catalog";
 import { sitePaths } from "../src/lib/seo";
@@ -327,12 +328,76 @@ test("all draft pages render with unique metadata", async ({ page }) => {
   expect(titles.size).toBe(sitePaths.length);
 });
 
+test("the preview export only contacts disclosed services", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium" || testForm);
+  await auditBrowserRequests(page, sitePaths, {
+    map: site.receives_clients_in_person === true,
+    live: false,
+  });
+});
+
+test("accessibility is linked and terms show only configured details", async ({
+  page,
+}) => {
+  await page.goto("/terms/");
+  await expect(page.locator("#terms-details dd")).toHaveText(
+    [site.terms.effective_date, site.terms.version].filter(Boolean),
+  );
+
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Accessibility", exact: true })
+    .click();
+
+  await expect(page).toHaveURL(/\/accessibility\/$/);
+  await expect(page.locator('main a[href^="tel:"]')).toContainText(
+    site.business_phone,
+  );
+
+  await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(
+    site.email_verified ? 1 : 0,
+  );
+});
+
 test("the contact warning and footer lead to the legal disclaimer", async ({
   page,
 }) => {
   await page.goto("/contact/");
   const main = page.locator("main");
-  await expect(main).toContainText("Keep confidential details and attachments");
+  const warning =
+    "Do not send documents, ID, or confidential details in your first message. Messaging us does not create a paralegal-client relationship and does not extend any deadline. Call first to ask how to share documents securely.";
+
+  for (const language of ["en", "bn"]) {
+    if (language === "bn")
+      await page.locator("header button.language-switch").click();
+
+    const expected = language === "en" ? warning : bn[warning];
+    const warnings = page.locator(".channel-warning");
+    await expect(warnings).toHaveText(
+      Array(3 + Number(testForm) + Number(site.email_verified)).fill(expected),
+    );
+
+    await expect(
+      main.locator('.channel-warning + p a[href^="sms:"]'),
+    ).toHaveCount(1);
+
+    await expect(
+      main.locator('.channel-warning + a[href^="https://wa.me/"] img'),
+    ).toHaveCount(1);
+
+    await expect(
+      page.locator('footer .channel-warning + p a[href^="tel:"]'),
+    ).toHaveCount(1);
+  }
+
+  await expect(
+    main.locator('img[src="/images/whatsapp-qr.svg"]'),
+  ).toHaveAttribute("alt", /কিউআর/);
+
+  await page.locator("header button.language-switch").click();
 
   if (testForm) {
     await expect(main.locator("form")).toContainText(
@@ -672,8 +737,8 @@ test("direct contact options work with or without the inquiry form", async ({
   );
 
   await expect(
-    main.getByRole("link", { name: "+1 647-343-7382" }),
-  ).toHaveAttribute("href", "tel:+16473437382");
+    main.getByRole("link", { name: site.business_phone, exact: true }),
+  ).toHaveAttribute("href", "tel:+" + site.business_phone.replace(/\D/g, ""));
 
   await expect(main.getByRole("link", { name: "Send a text" })).toHaveAttribute(
     "href",
@@ -681,8 +746,19 @@ test("direct contact options work with or without the inquiry form", async ({
   );
 
   const whatsapp = main.getByRole("link", { name: "Open WhatsApp chat" });
-  await expect(whatsapp).toHaveAttribute("href", "https://wa.me/16473437382");
+  await expect(whatsapp).toHaveAttribute(
+    "href",
+    "https://wa.me/" + site.business_phone.replace(/\D/g, ""),
+  );
+
   const qr = whatsapp.locator("img");
+
+  await expect(qr).toHaveAttribute(
+    "alt",
+    "QR code to start a WhatsApp chat with FairAnchor at " +
+      site.business_phone,
+  );
+
   await qr.scrollIntoViewIfNeeded();
   await qr.evaluate((img: HTMLImageElement) => img.decode());
   await expect(qr).toHaveAttribute("src", "/images/whatsapp-qr.svg");

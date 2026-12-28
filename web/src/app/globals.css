@@ -934,6 +934,14 @@
   color: var(--color-muted);
   font-size: 0.9rem;
 }
+.channel-warning {
+  border-inline-start: 3px solid var(--color-gold);
+  margin-block: 1rem;
+  padding-inline-start: 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-align: start;
+}
 .footer-grid ul {
   margin-top: 0.6rem;
 }

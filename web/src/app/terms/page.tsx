@@ -1,6 +1,7 @@
 import { T } from "@/components/language";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/site-config";
 import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
@@ -10,6 +11,7 @@ export const metadata = pageMetadata(
 );
 
 export default function Page() {
+  const { effective_date: effective, version } = siteConfig.terms;
   return (
     <PageFrame
       eyebrow="Website terms"
@@ -17,6 +19,28 @@ export default function Page() {
       intro="General information about using this website and contacting the practice."
     >
       <div className="prose-sections">
+        {(effective || version.trim()) && (
+          <dl className="mb-8 flex flex-wrap gap-8" id="terms-details">
+            {effective && (
+              <div>
+                <dt className="font-semibold">
+                  <T>Effective date</T>
+                </dt>
+                <dd>
+                  <time dateTime={effective}>{effective}</time>
+                </dd>
+              </div>
+            )}
+            {version.trim() && (
+              <div>
+                <dt className="font-semibold">
+                  <T>Version</T>
+                </dt>
+                <dd>{version}</dd>
+              </div>
+            )}
+          </dl>
+        )}
         <section>
           <h2>
             <T>General information</T>

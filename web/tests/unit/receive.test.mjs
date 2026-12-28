@@ -89,6 +89,7 @@ const approved = {
   content_status: "approved",
   privacy_effective_date: "2026-02-01",
   privacy_last_updated: "2026-02-05",
+  terms: { effective_date: "2026-02-01", version: "1.0" },
   website_url: origin,
   approvals: Object.fromEntries(
     Object.keys(site.approvals).map((k) => [k, true]),
