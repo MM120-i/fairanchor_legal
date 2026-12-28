@@ -28,7 +28,8 @@ function loadBengali() {
 function translate(dictionary: Dictionary, text: string) {
   const key = text.trim().replace(/\s+/g, " ");
 
-  return Object.hasOwn(dictionary, key)
+  // An empty translation awaits owner review. Keep the original copy visible.
+  return Object.hasOwn(dictionary, key) && dictionary[key]
     ? text.replace(text.trim(), () => dictionary[key])
     : text;
 }
@@ -101,8 +102,13 @@ export function useLanguage() {
   return context;
 }
 
-export function T({ children }: { children: ReactNode }) {
-  const { t } = useLanguage();
+export function T({ children, bn }: { children: ReactNode; bn?: string }) {
+  const { t, language } = useLanguage();
+
+  if (language === "bn" && bn) {
+    return bn;
+  }
+
   return typeof children === "string" ? t(children) : children;
 }
 

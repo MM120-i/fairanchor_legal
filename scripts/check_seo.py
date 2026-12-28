@@ -5,7 +5,7 @@ import os
 from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urljoin, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -143,8 +143,8 @@ class Page(HTMLParser):
             self.capture = None
 
 
-def audit(output: Path, origin: str | None = None) -> None:
-    config = json.loads((ROOT / "web/config/site.json").read_text(encoding="utf-8"))
+def audit(output: Path, origin: str | None = None, *, config: dict | None = None) -> None:
+    config = config or json.loads((ROOT / "web/config/site.json").read_text(encoding="utf-8"))
     pages = {}
 
     for file in output.rglob("index.html"):
@@ -157,6 +157,19 @@ def audit(output: Path, origin: str | None = None) -> None:
     seen = {}
     graph = defaultdict(set)
     base = origin or "https://preview.invalid"
+
+    if config["receives_clients_in_person"] is not True:
+        street = config["address"]["streetAddress"]
+        markers = [s.encode() for s in (street, quote(street), config["address_bn"]) if s]
+
+        for asset in output.rglob("*"):
+            if asset.suffix not in {".html", ".txt", ".js", ".json", ".xml"}:
+                continue
+
+            data = asset.read_bytes()
+
+            if any(marker in data for marker in markers):
+                errors.append(f"Unconfirmed address exposed in {asset.relative_to(output)}")
 
     for required in (
         "/",
@@ -300,12 +313,24 @@ def check_schema(page, origin, path, output, config):
     
     phone = "+" + "".join(c for c in config["business_phone"] if c.isdigit())
     contact = practice["contactPoint"]
+    hours = ", ".join(filter(None, [
+        config["hours"], config["appointment_note"], config["holiday_note"].strip()
+    ]))
+
+    if config["receives_clients_in_person"]:
+        if (
+            practice.get("address") != {"@type": "PostalAddress", **office}
+            or practice.get("hasMap") not in page.links
+            or parse_qs(urlsplit(practice["hasMap"]).query).get("query") != [address]
+        ):
+            raise ValueError("check office address and map")
+    elif "address" in practice or "hasMap" in practice:
+        raise ValueError("street address or map published without confirmed visits")
 
     if (
         practice["@id"] != origin + "/#practice"
         or practice["name"] != config["firm_name"]
         or practice["url"] != origin + "/"
-        or practice["address"] != {"@type": "PostalAddress", **office}
         or practice["areaServed"] != config["service_area"]
         or practice["member"]["@type"] != "Person"
     ):
@@ -315,13 +340,11 @@ def check_schema(page, origin, path, output, config):
         contact["@type"] != "ContactPoint"
         or contact["url"] != origin + "/contact/"
         or contact["availableLanguage"] != config["languages"]
-        or contact["description"] != config["hours"]
+        or contact["description"] != hours
         or not (practice["telephone"] == contact["telephone"] == phone)
         or not (practice["email"] == contact["email"] == config["business_email"])
         or "tel:" + phone not in page.links
         or "mailto:" + config["business_email"] not in page.links
-        or practice["hasMap"] not in page.links
-        or parse_qs(urlsplit(practice["hasMap"]).query).get("query") != [address]
     ):
         raise ValueError("check appointment details, contact links and map address")
 
@@ -341,7 +364,7 @@ def check_schema(page, origin, path, output, config):
         
         if (
             website["url"] != origin + "/"
-            or website["alternateName"] != practice["name"]
+            or website["name"] != practice["name"]
             or website["publisher"]["@id"] != practice["@id"]
             or website["inLanguage"] != ["en-CA", "bn"]
         ):

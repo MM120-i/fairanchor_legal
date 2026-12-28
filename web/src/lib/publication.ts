@@ -15,6 +15,10 @@ export type PublicSiteConfig = {
     addressCountry: string;
   };
   hours: string;
+  appointment_note: string;
+  holiday_note: string;
+  hours_confirmed: boolean;
+  receives_clients_in_person: boolean | null;
   languages: string[];
   service_area: string[];
   notary_enabled: boolean;
@@ -158,24 +162,40 @@ export function validatePublication(
     errors.push("Provide the Canadian business phone number including +1.");
   }
 
+  if (typeof config.receives_clients_in_person !== "boolean") {
+    errors.push(
+      "Confirm receives_clients_in_person before publishing the address or choosing a Google Business Profile type.",
+    );
+  }
+
+  if (
+    config.hours_confirmed !== true ||
+    !config.hours?.trim() ||
+    !config.appointment_note?.trim()
+  ) {
+    errors.push(
+      "Confirm hours, including weekends, and appointment arrangements (hours_confirmed).",
+    );
+  }
+
   const address = config.address;
 
   if (
-    !address?.streetAddress?.trim() ||
-    !address.addressLocality?.trim() ||
-    !address.addressRegion?.trim() ||
-    address.addressCountry !== "CA" ||
-    !/^[A-Z]\d[A-Z] ?\d[A-Z]\d$/i.test(address.postalCode)
+    config.receives_clients_in_person === true &&
+    (!address?.streetAddress?.trim() ||
+      !address.addressLocality?.trim() ||
+      !address.addressRegion?.trim() ||
+      address.addressCountry !== "CA" ||
+      !/^[A-Z]\d[A-Z] ?\d[A-Z]\d$/i.test(address.postalCode))
   ) {
     errors.push("Provide a complete Canadian office address and postal code.");
   }
 
   if (
-    !config.hours?.trim() ||
     !config.languages?.length ||
     config.languages.some((name) => !name.trim())
   ) {
-    errors.push("Confirm appointment availability and service languages.");
+    errors.push("Confirm service languages.");
   }
 
   if (

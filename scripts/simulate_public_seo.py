@@ -51,6 +51,11 @@ def main() -> None:
             print("Rehearsal only. Approvals are simulated in a temporary directory.", flush=True)
             fixture["website_url"] = fixture["website_url"] or "https://seo-fixture.fairanchor.ca"
             fixture["email_verified"] = True
+            fixture["hours_confirmed"] = True
+
+            if fixture["receives_clients_in_person"] is None:
+                fixture["receives_clients_in_person"] = True
+
             fixture["content_status"] = "approved"
             # Synthetic dates only in this temporary review copy.
             fixture["privacy_effective_date"] = "2026-02-01"
@@ -76,7 +81,7 @@ def main() -> None:
         output = app / "out"
 
         audit_deployment(output, fixture, public=True)
-        audit(output, fixture["website_url"].rstrip("/"))
+        audit(output, fixture["website_url"].rstrip("/"), config=fixture)
 
         if args.rehearse:
             status = run_browser_tests(

@@ -1,7 +1,8 @@
 import { T, LocalizedSection, LocalizedNav } from "@/components/language";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ButtonLink, Container } from "@/components/ui";
+import { Container } from "@/components/ui";
+import { ConsultationLink } from "@/components/consultation";
 import { siteConfig } from "@/lib/site-config";
 import type { Service } from "@/lib/services";
 import { PageData } from "./business-data";
@@ -10,10 +11,9 @@ import { StockPhoto, type PhotoName } from "./stock-photo";
 type PageFrameProps = {
   eyebrow: string;
   title: string;
-  intro: string;
+  intro: ReactNode;
   children: ReactNode;
   service?: Service;
-
   showPhone?: boolean;
   banner?: PhotoName;
   highlights?: ReactNode;
@@ -92,19 +92,10 @@ export function ContactCTA() {
           <T>Get in touch</T>
         </p>
         <h2>
-          <T>{siteConfig.consultation}</T>
+          <T>Ready to discuss your matter?</T>
         </h2>
-        <p>
-          <T>
-            {
-              "Arrange a time in person, by phone or online. There’s no obligation to proceed."
-            }
-          </T>
-        </p>
       </div>
-      <ButtonLink href="/contact/">
-        <T>Contact FairAnchor</T> <span aria-hidden="true">→</span>
-      </ButtonLink>
+      <ConsultationLink />
     </aside>
   );
 }

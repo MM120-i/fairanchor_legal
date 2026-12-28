@@ -24,6 +24,12 @@ const contactMode: ContactMode =
       ? "test"
       : "off";
 
+const hoursParts = [
+  rawConfig.hours,
+  rawConfig.appointment_note,
+  rawConfig.holiday_note.trim(),
+].filter(Boolean);
+
 export const siteConfig = {
   privacyDates:
     rawConfig.approvals.privacy === true
@@ -38,6 +44,8 @@ export const siteConfig = {
     process.env.FAIRANCHOR_LOCAL_EMAIL === "1",
   isPublic: process.env.SITE_RELEASE === "public",
   displayName: rawConfig.firm_name,
+  tagline: rawConfig.tagline,
+  solePractitioner: rawConfig.sole_practitioner_statement.trim(),
   serviceArea: rawConfig.service_area,
   websiteUrl: publicOrigin(rawConfig.website_url),
   // A draft address must not become a working link by accident.
@@ -49,15 +57,18 @@ export const siteConfig = {
       : null,
   phone: rawConfig.business_phone,
   phoneNumber: rawConfig.business_phone.replace(/[^+0-9]/g, ""),
+  addressBn: rawConfig.address_bn,
   postalAddress: office,
   address,
   mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
-  hours: rawConfig.hours,
+  receivesClients: rawConfig.receives_clients_in_person === true,
+  hoursParts,
+  hours: hoursParts.join(", "),
   languages: rawConfig.languages.join(" and "),
   languageNames: rawConfig.languages,
   consultationMinutes: rawConfig.consultation_minutes,
-  consultation: `Free ${rawConfig.consultation_minutes}-minute initial consultation`,
-  hourlyRate: `C$${rawConfig.fees.hourly_cad}`,
+  onePerMatter: rawConfig.one_consultation_per_matter === true,
+  fees: rawConfig.fees,
   notary,
   logo: notary ? "/images/fairanchor-logo.webp" : null,
 };

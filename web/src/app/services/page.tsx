@@ -1,3 +1,4 @@
+import { FeeSummary } from "@/components/fee-summary";
 import { T, BengaliLink } from "@/components/language";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, ContactCTA } from "@/components/page-frame";
@@ -6,7 +7,7 @@ import { ServiceList } from "@/components/service-list";
 
 export const metadata = pageMetadata(
   "Paralegal & Notary Services in Toronto and the GTA",
-  "Explore FairAnchor’s traffic ticket, Small Claims Court, Landlord and Tenant Board and notary services in English and Bengali.",
+  "Explore traffic ticket, Small Claims Court, Landlord and Tenant Board and notary services in English and Bengali.",
   "/services/",
 );
 
@@ -36,6 +37,12 @@ export default function Page() {
         </T>
       </p>
       <ServiceList items={trafficServices} />
+      <h2 className="service-list-heading mt-10">
+        <T>Fees</T>
+      </h2>
+      <p>
+        <FeeSummary />
+      </p>
       <ContactCTA />
     </PageFrame>
   );

@@ -88,10 +88,7 @@ export default function Page() {
             <T>Questions and updates</T>
           </h2>
           <p>
-            <T>
-              For questions, contact FairAnchor Paralegal &amp; Notary Services
-              through our
-            </T>{" "}
+            <T>For questions, use our</T>{" "}
             <Link className="underline" href="/contact/">
               <T>Contact page</T>
             </Link>

@@ -94,31 +94,35 @@ export default function Page() {
             </T>
           </p>
         </section>
-        <section>
-          <h2>
-            <T>Office map</T>
-          </h2>
-          <p>
-            <T>
-              When the office map comes into view, your browser connects to
-              Google Maps to display it. Google receives your IP address and
-              browser information. See
-            </T>{" "}
-            <a className="underline" href="https://policies.google.com/privacy">
-              <T>Google’s privacy policy</T>
-            </a>{" "}
-            <T>for details.</T>
-          </p>
-        </section>
+        {siteConfig.receivesClients && (
+          <section>
+            <h2>
+              <T>Office map</T>
+            </h2>
+            <p>
+              <T>
+                When the office map comes into view, your browser connects to
+                Google Maps to display it. Google receives your IP address and
+                browser information. See
+              </T>{" "}
+              <a
+                className="underline"
+                href="https://policies.google.com/privacy"
+              >
+                <T>Google’s privacy policy</T>
+              </a>{" "}
+              <T>for details.</T>
+            </p>
+          </section>
+        )}
         <section>
           <h2>
             <T>Email and messaging</T>
           </h2>
           <p>
             <T>
-              When you use a messaging app or open the map, the provider’s own
-              privacy terms apply. Avoid sharing sensitive details by text or
-              messaging app.
+              When you use a messaging app, the provider’s own privacy terms
+              apply. Avoid sharing sensitive details by text or messaging app.
             </T>
           </p>
           <p>

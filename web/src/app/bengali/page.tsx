@@ -1,3 +1,7 @@
+import { notaryServices } from "@/lib/service-catalog";
+import { ConsultationDetails } from "@/components/consultation";
+import { PracticeHours } from "@/components/practice-hours";
+import { FeeSummary } from "@/components/fee-summary";
 import { T } from "@/components/language";
 import Link from "next/link";
 import { PageFrame } from "@/components/page-frame";
@@ -10,8 +14,6 @@ export const metadata = pageMetadata(
   "/bengali/",
   "bn_CA",
 );
-
-const minutes = siteConfig.consultationMinutes.toString();
 
 export default function BengaliPage() {
   return (
@@ -78,11 +80,7 @@ export default function BengaliPage() {
                 <T>Notarization and affidavits</T>
               </h2>
               <p>
-                <T>
-                  {
-                    "Call ahead for help with notarization or an affidavit. Tell us the document name and the requesting organization’s instructions. Ask what to bring and how much it will cost."
-                  }
-                </T>
+                <T>{notaryServices}</T>
               </p>
               <Link className="text-link" href="/services/notary/">
                 <T>Notary services &amp; affidavits →</T>
@@ -95,12 +93,7 @@ export default function BengaliPage() {
             <T>Would you like to speak Bengali?</T>
           </h2>
           <p>
-            <T>Your first</T> <T>{minutes}</T>
-            <T>
-              {
-                " minutes of consultation are free. Speak by phone, video call or in our office by appointment."
-              }
-            </T>
+            <ConsultationDetails />
           </p>
           <p>
             <T>
@@ -122,28 +115,21 @@ export default function BengaliPage() {
             </a>
           )}
           <h3>
-            <T>Office address and hours</T>
+            <T>Consultation hours</T>
           </h3>
+          {siteConfig.receivesClients && (
+            <p>
+              <T bn={siteConfig.addressBn}>{siteConfig.address}</T>
+            </p>
+          )}
           <p>
-            <T>{siteConfig.address}</T>
-          </p>
-          <p>
-            <T>
-              {
-                "Daily from 9 am to 5 pm. Arrange an appointment before visiting."
-              }
-            </T>
+            <PracticeHours />
           </p>
           <h3>
             <T>What are the fees?</T>
           </h3>
           <p>
-            <T>Our rate per hour is</T> {siteConfig.hourlyRate}
-            <T>
-              {
-                ". You can also agree on a fixed fee before work starts. Applicable taxes and expenses are separate."
-              }
-            </T>
+            <FeeSummary />
           </p>
           <Link className="text-link" href="/fees/">
             <T>Fees and expenses →</T>

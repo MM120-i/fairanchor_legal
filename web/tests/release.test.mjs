@@ -112,6 +112,21 @@ test("public contact form reaches the practice email in both languages", async (
 
   await page.goto("/privacy/");
   const policy = page.locator("main");
+  const map = page.locator('#location a[href*="google.com/maps"]');
+  await expect(map).toHaveCount(site.receives_clients_in_person ? 1 : 0);
+
+  if (site.receives_clients_in_person) {
+    await expect(page.locator("#location")).toContainText(
+      site.address.streetAddress,
+    );
+
+    await page.locator("#location").scrollIntoViewIfNeeded();
+    await expect(page.locator("#location iframe")).toHaveAttribute(
+      "title",
+      new RegExp(site.address.streetAddress),
+    );
+  }
+
   await expect(policy).not.toContainText(/proposed|not yet in effect/i);
 
   await expect(policy.locator("dt")).toHaveText([

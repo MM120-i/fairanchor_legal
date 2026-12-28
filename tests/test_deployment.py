@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from scripts.check_deployment import ROOT, check_export, check_settings
-from scripts.check_hosted import ORIGIN, PAGES, audit_host
+from scripts.check_hosted import ORIGIN, PAGES, SITE, audit_host
 from scripts.check_seo import Page
 
 
@@ -90,7 +90,7 @@ def hosted_fixture(public, broken_redirect=False, stale_form=False):
             return 404, {}, banner + '<a href="/">Home</a>'
 
         headers = {"Content-Security-Policy": "default-src 'self'"}
-        html = banner + "<title>FairAnchor</title><h1>Welcome</h1>"
+        html = banner + f"<title>{SITE['firm_name']}</title><h1>Welcome</h1>"
 
         if public:
             html += f'<link rel="canonical" href="{ORIGIN}{path}">'

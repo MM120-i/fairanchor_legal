@@ -28,8 +28,7 @@ export function WebsiteData() {
       data={{
         "@type": "WebSite",
         "@id": `${origin}/#website`,
-        name: "FairAnchor",
-        alternateName: siteConfig.displayName,
+        name: siteConfig.displayName,
         url: `${origin}/`,
         inLanguage: ["en-CA", "bn"],
         publisher: { "@id": practiceId },
@@ -57,8 +56,10 @@ export function BusinessData() {
         email: siteConfig.email,
         telephone: siteConfig.phoneNumber,
         areaServed: siteConfig.serviceArea,
-        address: { "@type": "PostalAddress", ...siteConfig.postalAddress },
-        hasMap: siteConfig.mapUrl,
+        ...(siteConfig.receivesClients && {
+          address: { "@type": "PostalAddress", ...siteConfig.postalAddress },
+          hasMap: siteConfig.mapUrl,
+        }),
         knowsLanguage: siteConfig.languageNames,
         contactPoint: {
           "@type": "ContactPoint",

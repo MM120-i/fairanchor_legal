@@ -1,7 +1,6 @@
 import { T, LocalizedNav } from "@/components/language";
 import Link from "next/link";
 import { Container } from "./ui";
-import { siteConfig } from "@/lib/site-config";
 
 const icons = {
   scales: (
@@ -46,7 +45,12 @@ const home = [
     "What to expect from your first call.",
     "/how-it-works/",
   ],
-  ["calendar", "Fees & consultations", `${siteConfig.consultation}.`, "/fees/"],
+  [
+    "calendar",
+    "Fees & consultations",
+    "Compare hourly and flat fees",
+    "/fees/",
+  ],
   [
     "messages",
     "Common questions",

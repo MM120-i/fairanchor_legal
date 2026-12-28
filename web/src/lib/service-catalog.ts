@@ -12,6 +12,9 @@ export type Service = {
   questions: [question: string, answer: string][];
 };
 
+export const notaryServices =
+  "Document notarization, affidavits and statutory declarations, and document commissioning where authorized.";
+
 export const catalog: Service[] = [
   {
     slug: "speeding-tickets",
@@ -589,9 +592,8 @@ export const catalog: Service[] = [
     title: "Notary services & affidavits",
     searchTitle: "Notary Public & Affidavits in Scarborough",
     searchDescription:
-      "Ask about notarization, certified copies and affidavits in Scarborough. Contact Syed Monzur Ali for an appointment in English or Bengali.",
-    intro:
-      "Need a document notarized or an affidavit commissioned? Call before visiting our Scarborough office so we can check what your document requires.",
+      "Ask about document notarization, affidavits, statutory declarations and authorized document commissioning in Scarborough.",
+    intro: notaryServices,
     description:
       "Syed Monzur Ali is a Notary Public and Commissioner for Taking Affidavits. We offer appointments in English and Bengali. Tell us who requested the document and what they need you to provide.",
     group: "notary",
@@ -612,11 +614,7 @@ export const catalog: Service[] = [
       ],
       [
         "Can I get a certified copy?",
-        "Tell us what kind of document you have and whether the original is available. We’ll confirm whether we can help with that document before you visit.",
-      ],
-      [
-        "How much will my appointment cost?",
-        "Call with the document type and number of copies to confirm the fee. The free initial consultation covers a discussion of your needs. Ask about the cost of the document work separately.",
+        "Tell us what kind of document you have and whether the original is available. We’ll confirm whether we can help with that document.",
       ],
       [
         "Should I email my ID or the document?",

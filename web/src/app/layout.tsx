@@ -8,8 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: siteConfig.displayName,
-  description:
-    "Learn about FairAnchor’s services and how to contact the practice.",
+  description: `Learn about ${siteConfig.displayName} and how to contact the practice.`,
   ...(siteConfig.isPublic && siteConfig.websiteUrl
     ? { metadataBase: new URL(siteConfig.websiteUrl) }
     : {}),

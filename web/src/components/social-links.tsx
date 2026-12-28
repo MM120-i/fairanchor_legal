@@ -1,3 +1,4 @@
+import { siteConfig } from "@/lib/site-config";
 import {
   BsFacebook,
   BsInstagram,
@@ -41,10 +42,14 @@ export function SocialLinks() {
       <ul>
         {profiles.map(({ label, href, Icon }) => (
           <li key={href}>
-            <a href={href} rel="noreferrer" title={label}>
+            <a
+              href={href}
+              rel="noreferrer"
+              title={`${label} — ${siteConfig.displayName}`}
+            >
               <Icon size={20} aria-hidden="true" />
               <span className="sr-only">
-                <T>{label}</T>
+                <T>{label}</T> — {siteConfig.displayName}
               </span>
             </a>
           </li>

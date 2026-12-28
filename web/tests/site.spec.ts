@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { services } from "../src/lib/services";
+import { notaryServices } from "../src/lib/service-catalog";
 import { sitePaths } from "../src/lib/seo";
 import site from "../config/site.json";
+import bn from "../src/lib/bn.json";
 
 const testForm =
   process.env.CONTACT_MODE === "test" && process.env.NETLIFY !== "true";
@@ -41,11 +43,128 @@ test("footer social links are accessible in both languages", async ({
     await expect(link).toHaveAccessibleName(/[\u0980-\u09ff]/);
 });
 
-test("the office map loads on scroll and has a direct directions link", async ({
+test("the firm identity and consultation links agree across the site", async ({
+  page,
+}) => {
+  const label = `Book a free ${site.consultation_minutes}-minute consultation`;
+  await page.goto("/");
+
+  for (const region of [".home-hero", "footer"]) {
+    await expect(page.locator(region + " .firm-tagline")).toHaveText(
+      site.tagline,
+    );
+  }
+
+  await expect(page.locator("h1")).not.toContainText(site.tagline);
+  await expect(page.locator("footer .firm-identity")).toContainText(
+    `© ${new Date().getUTCFullYear()} ${site.firm_name}`,
+  );
+  await expect(page.locator(".firm-identity p")).toHaveCount(
+    site.sole_practitioner_statement.trim() ? 2 : 1,
+  );
+
+  for (const region of ["header", ".home-hero", "footer"]) {
+    await expect(
+      page.locator(region).getByRole("link", { name: label, exact: true }),
+    ).toHaveAttribute("href", "/contact/");
+  }
+  await page.locator(".home-hero").getByRole("link", { name: label }).click();
+  const intro = page.locator("main .lead").first();
+  await expect(intro).toContainText("conflicts of interest");
+  await expect(intro).toContainText("no obligation");
+
+  if (site.one_consultation_per_matter !== true)
+    await expect(intro).not.toContainText("per matter");
+
+  if (!site.receives_clients_in_person)
+    await expect(intro).not.toContainText("in person");
+
+  await page.goto("/404.html");
+  expect(await page.title()).toContain(site.firm_name);
+});
+
+test("notary services and fees reflect only the configured offering", async ({
+  page,
+}) => {
+  test.skip(!site.notary_enabled || !site.notary_verified);
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Notary services & affidavits", exact: true })
+    .click();
+
+  await expect(page.locator(".service-slide:visible")).toContainText(
+    notaryServices,
+  );
+
+  for (const path of ["/services/", "/services/notary/"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).toContainText(notaryServices);
+  }
+
+  const main = page.locator("main");
+  const prices = Object.entries(site.fees.notary).filter(
+    ([key, value]) => key.endsWith("_cad") && typeof value === "number",
+  );
+
+  await expect(main.locator("tbody tr")).toHaveCount(prices.length);
+  await expect(
+    main.getByText(/Call with your document type and number of copies/),
+  ).toHaveCount(prices.length ? 0 : 1);
+
+  await expect(main).not.toContainText("per hour plus HST");
+  await page.goto("/bengali/");
+  await expect(main).toContainText(bn[notaryServices]);
+});
+
+test("fee terms match the configured rate in both languages", async ({
+  page,
+}) => {
+  await page.goto("/fees/");
+  const main = page.locator("main");
+  await expect(main).toContainText(
+    `$${site.fees.hourly_cad} per hour plus HST`,
+  );
+
+  if (site.fees.flat_fee)
+    await expect(main).toContainText("quoted in writing before work begins");
+
+  if (!site.fees.minimum_charge)
+    await expect(main).not.toContainText("Minimum charge");
+
+  if (!site.fees.billing_increment)
+    await expect(main).not.toContainText("Billing increment");
+
+  if (!site.fees.hourly_coverage)
+    await expect(main).not.toContainText("Hourly work covered");
+
+  await page.locator("header button.language-switch").click();
+  await expect(main).toContainText(
+    "প্রতি ঘণ্টায় $" + site.fees.hourly_cad.toLocaleString("bn-BD"),
+  );
+
+  await expect(main).toContainText("ভিকটিম সারচার্জ");
+  await expect(main).not.toContainText("per hour");
+});
+
+test("the map and directions require confirmed in-person visits", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/about/");
+
+  if (!site.receives_clients_in_person) {
+    await expect(page.locator("#location")).toContainText(site.hours);
+    await expect(page.locator("body")).not.toContainText(
+      site.address.streetAddress,
+    );
+
+    await expect(
+      page.locator('iframe, a[href*="google.com/maps"]'),
+    ).toHaveCount(0);
+
+    return;
+  }
+
   const office = page.getByRole("region", { name: "Our Scarborough office" });
   const frame = office.locator("iframe");
   await expect(frame).toHaveCount(0);
@@ -118,6 +237,38 @@ test("all draft pages render with unique metadata", async ({ page }) => {
     if (!site.email_verified)
       await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
 
+    const bengali = route === "/bengali/";
+    const translations: Record<string, string> = bn;
+
+    const schedule = [
+      site.hours,
+      site.appointment_note,
+      site.holiday_note.trim(),
+    ]
+      .filter(Boolean)
+      .map((part) => (bengali ? (translations[part] ?? part) : part))
+      .join(", ");
+
+    for (const area of ["header", "footer"])
+      await expect(page.locator(area).first()).toContainText(schedule);
+
+    if (!site.receives_clients_in_person) {
+      await expect(page.locator("body")).not.toContainText(
+        site.address.streetAddress,
+      );
+    }
+
+    if (
+      ["/fees/", "/faqs/", "/bengali/"].includes(route) ||
+      (route.startsWith("/services/") && route !== "/services/notary/")
+    ) {
+      await expect(page.locator("main")).toContainText(
+        bengali
+          ? "প্রতি ঘণ্টায় $" + site.fees.hourly_cad.toLocaleString("bn-BD")
+          : `$${site.fees.hourly_cad} per hour plus HST`,
+      );
+    }
+
     await expect(page.locator("#draft-banner")).toBeVisible();
 
     if (route === "/") {
@@ -157,7 +308,20 @@ test("all draft pages render with unique metadata", async ({ page }) => {
       page.locator('script[type="application/ld+json"]'),
     ).toHaveCount(0);
 
-    titles.add(await page.title());
+    const title = await page.title();
+    expect(title).toContain(site.firm_name);
+
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+      "content",
+      site.firm_name,
+    );
+
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      "content",
+      title,
+    );
+
+    titles.add(title);
   }
 
   expect(titles.size).toBe(sitePaths.length);
@@ -361,7 +525,17 @@ test("Bengali pages fit narrow screens and include translated FAQ answers", asyn
       return missing;
     });
 
-    expect(untranslated, route).toEqual([]);
+    const tagline = (bn as Record<string, string>)[site.tagline];
+    const pendingTagline = route === "/" && !tagline;
+
+    if (pendingTagline) {
+      await expect(page.locator("main .firm-tagline")).toHaveAttribute(
+        "lang",
+        "en",
+      );
+    }
+
+    expect(untranslated, route).toEqual(pendingTagline ? [site.tagline] : []);
 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -423,7 +597,7 @@ test("Bengali services, contact links and notary FAQs work without JavaScript", 
     await question.locator("summary").focus();
     await page.keyboard.press("Enter");
     await expect(question.locator("p")).toBeVisible();
-    await expect(main).toContainText("by appointment only");
+    await expect(main).toContainText(site.appointment_note);
   } finally {
     await context.close();
   }
@@ -513,7 +687,7 @@ test("direct contact options work with or without the inquiry form", async ({
   await qr.evaluate((img: HTMLImageElement) => img.decode());
   await expect(qr).toHaveAttribute("src", "/images/whatsapp-qr.svg");
   await expect(main.locator('p[lang="bn"]')).toContainText("আমরা বাংলা");
-  await expect(main).toContainText("Monday–Sunday");
+  await expect(main).toContainText(site.hours);
   await expect(page.getByRole("textbox")).toHaveCount(testForm ? 7 : 0);
 
   await page.screenshot({
@@ -551,7 +725,10 @@ test("content and navigation work without JavaScript", async ({ browser }) => {
 
     await page
       .locator("main")
-      .getByRole("link", { name: "Contact FairAnchor", exact: true })
+      .getByRole("link", {
+        name: `Book a free ${site.consultation_minutes}-minute consultation`,
+        exact: true,
+      })
       .click();
 
     await expect(

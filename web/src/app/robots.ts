@@ -4,9 +4,8 @@ import { siteConfig } from "@/lib/site-config";
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
-  if (!siteConfig.isPublic || !siteConfig.websiteUrl) {
+  if (!siteConfig.isPublic || !siteConfig.websiteUrl)
     return { rules: { userAgent: "*", disallow: "/" } };
-  }
 
   return {
     // A single wildcard includes Googlebot, Bingbot, OAI-SearchBot and

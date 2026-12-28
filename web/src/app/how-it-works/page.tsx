@@ -1,3 +1,4 @@
+import { ConsultationDetails } from "@/components/consultation";
 import { T } from "@/components/language";
 import Link from "next/link";
 import { StockPhoto } from "@/components/stock-photo";
@@ -6,7 +7,7 @@ import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
   "Your first consultation and next steps",
-  "Start with a free 15-minute consultation in person, by phone or online. There’s no obligation to proceed.",
+  "Find out how to prepare for your first consultation, what we review and how we agree on next steps.",
   "/how-it-works/",
 );
 
@@ -15,7 +16,7 @@ export default function Page() {
     <PageFrame
       eyebrow="How it works"
       title="How your first consultation works"
-      intro="Start with a free 15-minute consultation in person, by phone or online. There’s no obligation to proceed."
+      intro={<ConsultationDetails />}
     >
       <div className="process-with-photo">
         <div className="prose-sections">

@@ -1,3 +1,6 @@
+import { ConsultationDetails } from "@/components/consultation";
+import { PracticeHours } from "@/components/practice-hours";
+import { FeeSummary } from "@/components/fee-summary";
 import { T, BengaliLink } from "@/components/language";
 import Link from "next/link";
 import { QuestionList } from "@/components/question-list";
@@ -30,12 +33,12 @@ const questions = [
     </>,
   ],
   [
-    "Where is the Scarborough office? Can I walk in?",
+    "When can I contact FairAnchor?",
     <>
-      <T>Our office is at</T> <T>{siteConfig.address}</T>
-      <T>. Visits are by appointment only.</T>{" "}
+      <PracticeHours />
+      <T>.</T>{" "}
       <Link className="underline" href="/contact/#office">
-        <T>Get directions and appointment details</T>
+        <T>Contact details</T>
       </Link>
       <T>.</T>
     </>,
@@ -71,8 +74,7 @@ const questions = [
   [
     "How are fees calculated?",
     <>
-      <T>Our hourly rate is</T> {siteConfig.hourlyRate}
-      <T>. You can also ask for a flat fee agreed in advance.</T>{" "}
+      <FeeSummary />{" "}
       <Link href="/fees/" className="underline">
         <T>See rates, taxes and additional costs</T>
       </Link>
@@ -81,7 +83,7 @@ const questions = [
   ],
   [
     "Is the first consultation free?",
-    `Yes. Your first ${siteConfig.consultationMinutes} minutes are free, with no obligation to proceed. Meet in person by appointment, by phone or virtually.`,
+    <ConsultationDetails key="consultation" />,
   ],
   [
     "Can I discuss my matter in Bengali?",
@@ -145,8 +147,8 @@ const serviceQuestions = [
           "Can I walk in to have a document notarized?",
           <>
             <T>
-              Visits are by appointment only. Call with the document name and
-              any instructions you received.
+              Call first with the document name and any instructions you
+              received.
             </T>{" "}
             <Link href="/services/notary/" className="underline">
               <T>See how to prepare for a notary appointment</T>

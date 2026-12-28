@@ -25,7 +25,7 @@ function subscribeMotion(callback: () => void) {
 }
 
 const reducedMotion = () => window.matchMedia(motionQuery).matches;
-const photos = ["traffic", "contracts", "housing"] as const;
+const photos = ["traffic", "contracts", "housing", "notebook"] as const;
 type ServiceSummary = { slug: string; title: string; intro: string };
 
 export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {

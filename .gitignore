@@ -1,5 +1,6 @@
 # Private planning and account inventories
 /docs/
+/DAD-CONFIRMATIONS.md
 accounts.md
 
 # Secrets (sanitized examples may be committed)
@@ -36,3 +37,4 @@ Thumbs.db
 api/.data/
 web/test-results/
 web/playwright-report/
+*.vscode

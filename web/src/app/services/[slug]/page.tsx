@@ -1,3 +1,6 @@
+import { NotaryFees } from "@/components/notary-fees";
+import { PracticeHours } from "@/components/practice-hours";
+import { FeeSummary } from "@/components/fee-summary";
 import { T, BengaliLink, LocalizedNav } from "@/components/language";
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -141,6 +144,18 @@ export default async function Page({ params }: Props) {
               </Link>
             </section>
           )}
+          {isNotary ? (
+            <NotaryFees />
+          ) : (
+            <details className="mt-6">
+              <summary className="cursor-pointer font-semibold underline">
+                <T>What are the fees?</T>
+              </summary>
+              <p>
+                <FeeSummary />
+              </p>
+            </details>
+          )}
           <p className="notice mt-6">
             <T>
               General information, not advice for your case. Outcomes are not
@@ -194,11 +209,13 @@ export default async function Page({ params }: Props) {
               <h2>
                 <T>Arrange an appointment</T>
               </h2>
+              {siteConfig.receivesClients && (
+                <p>
+                  <T bn={siteConfig.addressBn}>{siteConfig.address}</T>
+                </p>
+              )}
               <p>
-                <T>{siteConfig.address}</T>
-              </p>
-              <p>
-                <T>{siteConfig.hours}</T>
+                <PracticeHours />
                 <T>.</T>
               </p>
               <Link className="text-link" href="/contact/">
@@ -232,7 +249,7 @@ export default async function Page({ params }: Props) {
           <ServiceList items={trafficServices} />
         </section>
       )}
-      {!isNotary && <ContactCTA />}
+      <ContactCTA />
     </PageFrame>
   );
 }

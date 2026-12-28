@@ -28,7 +28,7 @@ export function pageMetadata(
       ? new URL(path, siteConfig.websiteUrl).href
       : undefined;
 
-  const brandedTitle = `${title} | FairAnchor`;
+  const brandedTitle = `${title} | ${siteConfig.displayName}`;
 
   const image =
     url && siteConfig.logo

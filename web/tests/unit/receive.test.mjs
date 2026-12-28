@@ -84,6 +84,8 @@ function harness(
 const approved = {
   ...site,
   email_verified: true,
+  hours_confirmed: true,
+  receives_clients_in_person: true,
   content_status: "approved",
   privacy_effective_date: "2026-02-01",
   privacy_last_updated: "2026-02-05",

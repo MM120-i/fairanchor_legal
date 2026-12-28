@@ -16,6 +16,8 @@ function approvedConfig() {
     firm_name: "Fixture Practice",
     website_url: "https://fixture-practice.ca",
     email_verified: true,
+    hours_confirmed: true,
+    receives_clients_in_person: true,
     business_email: "hello@fixture-practice.ca",
     business_phone: "+1 416-555-0100",
     address: {
@@ -25,7 +27,9 @@ function approvedConfig() {
       postalCode: "M1A 1A1",
       addressCountry: "CA",
     },
-    hours: "By appointment only",
+    hours: "Monday to Friday",
+    appointment_note: "by appointment only",
+    holiday_note: "",
     languages: ["English"],
     service_area: ["Toronto"],
     notary_enabled: false,
@@ -80,6 +84,9 @@ test("public builds require usable local business information", () => {
     { languages: ["English", ""] },
     { languages: [] },
     { hours: "" },
+    { hours_confirmed: false },
+    { appointment_note: "" },
+    { receives_clients_in_person: null },
   ]) {
     assert.ok(validatePublication({ ...config, ...invalid }, "public").length);
   }

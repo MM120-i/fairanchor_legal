@@ -51,6 +51,18 @@ provider access with the practitioner before release.
 
 ## Before public launch
 
+- Confirm the weekday and weekend schedule with the practitioner. Review
+  `hours`, `appointment_note` and optional `holiday_note` in `web/config/site.json`.
+  Set `hours_confirmed` to true only after review. Reset it when the schedule changes.
+- Confirm whether clients attend the listed address. Record a boolean for
+  `receives_clients_in_person` before choosing a Google Business Profile type.
+  Only true displays the street address, directions, map and address schema.
+  Check the map pin and `address_bn` before enabling visits.
+- Review `fees.hourly_cad` and the written flat-fee terms. Leave `hourly_coverage`,
+  `minimum_charge` and `billing_increment` empty unless confirmed. Use plain
+  text with units for those details and add Bengali translations of new fee
+  and schedule text in `web/src/lib/bn.json`.
+
 - Restore and verify practitioner access to `info@fairanchor.ca` in Zoho.
   Before public release, an authorized tester must run `npm run dev:email`
   from `web` and submit a fictional inquiry using `tester@example.com`.

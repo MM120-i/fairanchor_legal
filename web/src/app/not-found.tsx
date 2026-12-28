@@ -1,6 +1,10 @@
+import { siteConfig } from "@/lib/site-config";
 import { T } from "@/components/language";
 import { PageFrame } from "@/components/page-frame";
 import { ButtonLink } from "@/components/ui";
+
+export const metadata = { title: `404 | ${siteConfig.displayName}` };
+
 export default function NotFound() {
   return (
     <PageFrame

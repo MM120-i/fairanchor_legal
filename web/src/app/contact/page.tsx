@@ -1,3 +1,5 @@
+import { ConsultationDetails } from "@/components/consultation";
+import { PracticeHours } from "@/components/practice-hours";
 import { T, BengaliLink } from "@/components/language";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,8 +11,8 @@ import { siteConfig } from "@/lib/site-config";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
-  "Contact our Scarborough office",
-  `Call ${siteConfig.phone} or text FairAnchor to arrange a consultation. Visit ${siteConfig.address} by appointment only.`,
+  "Contact us in Scarborough",
+  `Call or text ${siteConfig.phone} to arrange a consultation with ${siteConfig.displayName}.`,
   "/contact/",
 );
 
@@ -63,7 +65,7 @@ export default function Page() {
       eyebrow="Contact"
       banner="notebook"
       title="Contact FairAnchor in Scarborough"
-      intro={`We serve Toronto and the GTA in ${siteConfig.languages}. Arrange a free ${siteConfig.consultationMinutes}-minute initial consultation in person, by phone or online.`}
+      intro={<ConsultationDetails />}
     >
       <div className="split contact-layout">
         <aside className="side-note">
@@ -105,15 +107,17 @@ export default function Page() {
             </>
           )}
           <h2 className="mt-6" id="office">
-            <T>Visit by appointment</T>
+            <T>Consultation hours</T>
           </h2>
+          {siteConfig.receivesClients && (
+            <p>
+              <a className="text-link" href={siteConfig.mapUrl}>
+                <T bn={siteConfig.addressBn}>{siteConfig.address}</T>
+              </a>
+            </p>
+          )}
           <p>
-            <a className="text-link" href={siteConfig.mapUrl}>
-              <T>{siteConfig.address}</T>
-            </a>
-          </p>
-          <p>
-            <T>{siteConfig.hours}</T>
+            <PracticeHours />
             <T>.</T>
           </p>
           <p lang="bn">

@@ -1,10 +1,11 @@
+import { PracticeHours } from "@/components/practice-hours";
 import { T, BengaliLink } from "@/components/language";
 import Link from "next/link";
 import { Highlights } from "@/components/highlights";
 import { PractitionerPortrait } from "@/components/practitioner-portrait";
 import { pageMetadata } from "@/lib/seo";
 import { PageFrame, ContactCTA } from "@/components/page-frame";
-import { ButtonLink } from "@/components/ui";
+import { ConsultationLink } from "@/components/consultation";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
@@ -64,9 +65,7 @@ export default function Page() {
               </Link>
             </p>
           )}
-          <ButtonLink href="/contact/" variant="secondary">
-            <T>Contact the practice</T>
-          </ButtonLink>
+          <ConsultationLink variant="secondary" />
         </div>
       </div>
       <section className="approach-section" aria-labelledby="approach-title">
@@ -126,11 +125,17 @@ export default function Page() {
           </BengaliLink>
         </p>
         <p>
-          <T>Meet in person by appointment at</T> <T>{siteConfig.address}</T>
-          <T>, by phone or virtually.</T>
+          <T>Meet by phone or online.</T>
         </p>
+        {siteConfig.receivesClients && (
+          <p>
+            <T>Our office is at</T>{" "}
+            <T bn={siteConfig.addressBn}>{siteConfig.address}</T>
+            <T>.</T>
+          </p>
+        )}
         <p>
-          <T>{siteConfig.hours}</T>
+          <PracticeHours />
           <T>.</T>
         </p>
       </section>

@@ -1,3 +1,6 @@
+import { ConsultationLink } from "@/components/consultation";
+import { Tagline } from "@/components/tagline";
+import { PracticeHours } from "@/components/practice-hours";
 import { T, LanguageSwitch, LocalizedNav } from "@/components/language";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,6 +9,10 @@ import { OfficeMap } from "./office-map";
 import { SocialLinks } from "./social-links";
 import { SiteNavigation } from "@/components/site-navigation";
 import { siteConfig } from "@/lib/site-config";
+
+// Google Maps → Share → Embed a map. Refresh this if the office moves.
+const embedUrl =
+  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2884.8839873483607!2d-79.2832518!3d43.69217520000001!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89d4ce9bdfdc1a2d%3A0x73f6255e920b453b!2s3205%20Danforth%20Ave%2C%20Scarborough%2C%20ON%20M1L%201B8!5e0!3m2!1sen!2sca!4v1797286476176!5m2!1sen!2sca";
 
 const footerLinks = [
   ["/", "Home"],
@@ -20,7 +27,7 @@ function SiteLogo({ eager = false }: { eager?: boolean }) {
   return (
     <Link href="/" prefetch={false} className="wordmark">
       <span className="sr-only">
-        <T>FairAnchor home</T>
+        {siteConfig.displayName} · <T>Home</T>
       </span>
       {siteConfig.logo ? (
         <Image
@@ -31,7 +38,7 @@ function SiteLogo({ eager = false }: { eager?: boolean }) {
           loading={eager ? "eager" : "lazy"}
         />
       ) : (
-        <T>FairAnchor Paralegal Services</T>
+        <span aria-hidden="true">{siteConfig.displayName}</span>
       )}
     </Link>
   );
@@ -48,7 +55,7 @@ export function SiteHeader() {
       <div className="utility-bar">
         <Container>
           <p>
-            <T>Scarborough, Ontario · By appointment only</T>
+            <T>Scarborough, Ontario</T> · <PracticeHours />
           </p>
           <a href={`tel:${siteConfig.phoneNumber}`}>{siteConfig.phone}</a>
           <LanguageSwitch className="language-switch" />
@@ -57,13 +64,7 @@ export function SiteHeader() {
       <Container className="header-inner">
         <SiteLogo eager />
         <SiteNavigation />
-        <Link
-          className="button consultation-link"
-          href="/contact/"
-          prefetch={false}
-        >
-          <T>Free consultation</T> <span aria-hidden="true">→</span>
-        </Link>
+        <ConsultationLink className="consultation-link" />
       </Container>
     </header>
   );
@@ -80,27 +81,38 @@ export function SiteFooter() {
         >
           <div>
             <p className="eyebrow">
-              <T>Visit FairAnchor</T>
+              <T>Based in Scarborough</T>
             </p>
             <h2 id="office-title">
-              <T>Our Scarborough office</T>
+              <T>
+                {siteConfig.receivesClients
+                  ? "Our Scarborough office"
+                  : "Consultation hours"}
+              </T>
             </h2>
-            <address>
-              <T>{siteConfig.address}</T>
-            </address>
+            {siteConfig.receivesClients && (
+              <address>
+                <T bn={siteConfig.addressBn}>{siteConfig.address}</T>
+              </address>
+            )}
             <p>
-              <T>{siteConfig.hours}</T>
+              <PracticeHours />
               <T>.</T>
             </p>
-            <a className="text-link" href={siteConfig.mapUrl}>
-              <T>Open in Google Maps</T> <span aria-hidden="true">↗</span>
-            </a>
+            {siteConfig.receivesClients && (
+              <a className="text-link" href={siteConfig.mapUrl}>
+                <T>Open in Google Maps</T> <span aria-hidden="true">↗</span>
+              </a>
+            )}
           </div>
-          <OfficeMap />
+          {siteConfig.receivesClients && (
+            <OfficeMap embedUrl={embedUrl} address={siteConfig.address} />
+          )}
         </section>
         <div className="footer-grid">
           <div>
             <SiteLogo />
+            <Tagline text={siteConfig.tagline} />
             <p>
               <T>Serving Toronto and the GTA in</T>{" "}
               <T>{siteConfig.languages}</T>
@@ -144,11 +156,19 @@ export function SiteFooter() {
                 </a>
               )}
             </p>
-            <Link href="/contact/" className="text-link">
-              <T>All contact information</T> <span aria-hidden="true">→</span>
-            </Link>
+            <ConsultationLink className="mt-3" />
             <SocialLinks />
           </div>
+        </div>
+        <div className="firm-identity">
+          <p>
+            © {new Date().getUTCFullYear()} {siteConfig.displayName}
+          </p>
+          {siteConfig.solePractitioner && (
+            <p>
+              <T>{siteConfig.solePractitioner}</T>
+            </p>
+          )}
         </div>
         <div className="footer-bottom">
           <p>

@@ -1,3 +1,5 @@
+import { ConsultationLink } from "@/components/consultation";
+import { Tagline } from "@/components/tagline";
 import { T } from "@/components/language";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
@@ -12,8 +14,8 @@ import { PractitionerPortrait } from "@/components/practitioner-portrait";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
-  "Scarborough Paralegal & Notary Services",
-  "FairAnchor serves Toronto and the GTA in English and Bengali. Ask about traffic tickets, small claims, tenancy disputes and notary services.",
+  "Scarborough, Toronto & the GTA",
+  "Get help with traffic tickets, small claims, tenancy disputes and notary services in Scarborough and the GTA. Speak with us in English or Bengali.",
   "/",
 );
 
@@ -34,6 +36,7 @@ export default function Home() {
                 <T>in Scarborough</T>
               </em>
             </h1>
+            <Tagline text={siteConfig.tagline} />
             <p className="lead">
               <T>
                 {
@@ -47,9 +50,7 @@ export default function Home() {
               <ButtonLink href="#services">
                 <T>Find your service</T> <span aria-hidden="true">↓</span>
               </ButtonLink>
-              <ButtonLink href="/contact/" variant="secondary">
-                <T>Free consultation</T>
-              </ButtonLink>
+              <ConsultationLink variant="secondary" />
             </div>
           </div>
         </Container>
@@ -75,23 +76,13 @@ export default function Home() {
             </p>
           </div>
           <ServiceCarousel
-            items={practiceAreas
-              .filter(({ group }) => group === "practice")
-              .map(({ slug, title, intro }) => ({
-                slug,
-                title,
-                intro,
-              }))}
+            items={practiceAreas.map(({ slug, title, intro }) => ({
+              slug,
+              title,
+              intro,
+            }))}
           />
           <p className="section-footnote">
-            {siteConfig.notary && (
-              <>
-                <Link href="/services/notary/">
-                  <T>Notary services and affidavits</T>
-                </Link>{" "}
-                <T>·</T>{" "}
-              </>
-            )}
             <Link href="/services/">
               <T>Browse all services</T>
             </Link>
@@ -118,11 +109,7 @@ export default function Home() {
               </T>
             </p>
             <p>
-              <T>Meet by phone, online or by appointment at our</T>{" "}
-              <Link className="underline" href="/contact/#office">
-                <T>Danforth Avenue office</T>
-              </Link>
-              <T>. Consultations are available in</T>{" "}
+              <T>Meet by phone or online. Consultations are available in</T>{" "}
               <T>{siteConfig.languages}</T>
               <T>.</T>
             </p>

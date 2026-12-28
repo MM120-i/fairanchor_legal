@@ -3,6 +3,8 @@
   "privacy_effective_date": "",
   "privacy_last_updated": "",
   "firm_name": "FairAnchor Paralegal & Notary Services",
+  "tagline": "Dedicated to Advancing Your Rights. Committed to Your Peace of Mind.",
+  "sole_practitioner_statement": "",
   "website_url": "https://www.fairanchor.ca",
   "netlify_hostname": "fairanchorr.netlify.app",
   "business_phone": "+1 647-343-7382",
@@ -15,15 +17,33 @@
     "postalCode": "M1L 1B8",
     "addressCountry": "CA"
   },
-  "hours": "Monday–Sunday, 9 am–5 pm, by appointment only",
+  "address_bn": "৩২০৫ ড্যানফোর্থ অ্যাভিনিউ, স্কারবরো, অন্টারিও M1L 1B8",
+  "hours": "Monday–Sunday, 9 am–5 pm",
+  "appointment_note": "by appointment only",
+  "holiday_note": "",
+  "hours_confirmed": false,
+  "receives_clients_in_person": null,
   "consultation_fee": 0,
+  "one_consultation_per_matter": null,
   "service_area": ["Scarborough", "Toronto", "Greater Toronto Area"],
   "languages": ["English", "Bengali"],
   "notary_enabled": true,
   "notary_verified": true,
   "fees": {
     "hourly_cad": 100,
-    "flat_fee": true
+    "hourly_coverage": "",
+    "minimum_charge": "",
+    "billing_increment": "",
+    "flat_fee": true,
+    "notary": {
+      "per_document_cad": null,
+      "per_signature_cad": null,
+      "extra_copy_cad": null,
+      "travel_cad": null,
+      "after_hours_cad": null,
+      "hst_treatment": "",
+      "payment_methods": ""
+    }
   },
   "approvals": {
     "business_details": true,

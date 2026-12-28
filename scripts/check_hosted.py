@@ -13,7 +13,8 @@ else:
 
 HOST = "www.fairanchor.ca"
 CONFIG = Path(__file__).resolve().parents[1] / "web/config/site.json"
-NETLIFY_HOST = json.loads(CONFIG.read_text(encoding="utf-8"))["netlify_hostname"]
+SITE = json.loads(CONFIG.read_text(encoding="utf-8"))
+NETLIFY_HOST = SITE["netlify_hostname"]
 ORIGIN = f"https://{HOST}"
 PAGES = ("/", "/services/speeding-tickets/", "/bengali/", "/contact/")
 
@@ -49,7 +50,7 @@ def audit_host(public, get=read):
         if ("draft-banner" in page.ids) == public:
             errors.append(f"{path} unexpected draft banner state")
 
-        if len(page.fields["h1"]) != 1 or "FairAnchor" not in " ".join(
+        if len(page.fields["h1"]) != 1 or SITE["firm_name"] not in " ".join(
             page.fields["title"]
         ):
             errors.append(f"{path} did not serve the expected website")

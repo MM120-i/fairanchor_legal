@@ -258,15 +258,13 @@
   object-fit: cover;
 }
 .consultation-link {
+  max-width: 15rem;
+  text-wrap: balance;
   background: var(--color-navy);
   color: white;
   font-size: 0.95rem;
   padding-inline: 1.15rem;
   border-bottom: 3px solid var(--color-gold);
-}
-.consultation-link span {
-  color: #f5d17b;
-  font-size: 1.25rem;
 }
 .consultation-link:hover {
   background: #234673;
@@ -622,7 +620,8 @@
   max-width: 38rem;
 }
 .contact-panel .button {
-  flex-shrink: 0;
+  max-width: 100%;
+  text-wrap: balance;
   background: #e6c56a;
   color: var(--color-navy);
 }
@@ -974,8 +973,19 @@
   border-color: var(--color-navy);
   color: #ffda7d;
 }
-.footer-bottom {
+.firm-identity {
   margin-top: 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.hero-copy .firm-tagline {
+  margin-top: 1rem;
+  color: #ffda85;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  text-wrap: balance;
+}
+.footer-bottom {
+  margin-top: 1rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--color-line);
   display: flex;
@@ -999,7 +1009,7 @@
   text-underline-offset: 3px;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1120px) {
   .header-inner {
     grid-template-columns: 1fr auto;
     padding-bottom: 0;
@@ -1142,9 +1152,6 @@
   }
 }
 @media (max-width: 365px) {
-  .consultation-link span {
-    display: none;
-  }
   .hero-actions .button {
     width: 100%;
   }
@@ -1457,7 +1464,8 @@
 }
 .carousel-picker {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 .carousel-picker button {
   text-align: left;
@@ -1516,6 +1524,7 @@
     min-height: 260px;
   }
   .carousel-picker {
+    grid-auto-flow: row;
     grid-template-columns: 1fr;
   }
   .carousel-toolbar > span {

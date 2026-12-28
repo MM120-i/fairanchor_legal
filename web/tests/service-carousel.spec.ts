@@ -1,3 +1,4 @@
+import { practiceAreas } from "../src/lib/services";
 import { test, expect } from "@playwright/test";
 
 test("service slideshow rotates, pauses and supports direct selection", async ({
@@ -134,7 +135,7 @@ test("all service cards remain available without JavaScript", async ({
 
     await expect(
       carousel.getByRole("link", { name: "Explore this service" }),
-    ).toHaveCount(3);
+    ).toHaveCount(practiceAreas.length);
 
     for (const link of await carousel
       .getByRole("link", { name: "Explore this service" })
