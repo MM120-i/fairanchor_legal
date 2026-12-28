@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { LocalizedLink as Link } from "@/components/language";
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
 
 type ContainerProps = {

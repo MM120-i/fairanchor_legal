@@ -1,4 +1,5 @@
-import { T, LanguageProvider } from "@/components/language";
+import { T, LanguageProvider, SiteDocument } from "@/components/language";
+import { LocalizedPageState } from "@/components/page-state";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { siteConfig } from "@/lib/site-config";
@@ -24,7 +25,7 @@ type RootLayoutProps = {
 
 const RootLayout = ({ children }: RootLayoutProps) => {
   return (
-    <html lang="en">
+    <SiteDocument>
       <body className="flex min-h-screen flex-col antialiased">
         <LanguageProvider>
           <BusinessData />
@@ -33,12 +34,12 @@ const RootLayout = ({ children }: RootLayoutProps) => {
           </a>
           <SiteHeader />
           <main id="main-content" tabIndex={-1} className="flex-1">
-            {children}
+            <LocalizedPageState>{children}</LocalizedPageState>
           </main>
           <SiteFooter />
         </LanguageProvider>
       </body>
-    </html>
+    </SiteDocument>
   );
 };
 

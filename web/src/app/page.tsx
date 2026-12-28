@@ -1,7 +1,6 @@
 import { ConsultationLink } from "@/components/consultation";
 import { Tagline } from "@/components/tagline";
-import { T } from "@/components/language";
-import Link from "next/link";
+import { LocalizedLink as Link, T } from "@/components/language";
 import { pageMetadata } from "@/lib/seo";
 import { ButtonLink, Container } from "@/components/ui";
 import { ContactCTA } from "@/components/page-frame";
@@ -10,7 +9,7 @@ import { WebsiteData } from "@/components/business-data";
 import { Highlights } from "@/components/highlights";
 import { practiceAreas } from "@/lib/services";
 import { StockPhoto } from "@/components/stock-photo";
-import { PractitionerPortrait } from "@/components/practitioner-portrait";
+import { AboutPreview } from "@/components/about-preview";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
@@ -89,36 +88,7 @@ export default function Home() {
           </p>
         </Container>
       </section>
-      <section className="section about-band">
-        <Container className="about-preview">
-          <PractitionerPortrait />
-          <div>
-            <p className="eyebrow">
-              <T>About FairAnchor</T>
-            </p>
-            <h2>
-              <T>Meet Syed Monzur Ali, MBA</T>
-            </h2>
-            <p className="lead">
-              <T>Syed is a licensed paralegal</T>
-              <T>{siteConfig.notary && " and notary public"}</T>
-              <T>
-                {
-                  " serving Toronto and the Greater Toronto Area from Scarborough."
-                }
-              </T>
-            </p>
-            <p>
-              <T>Meet by phone or online. Consultations are available in</T>{" "}
-              <T>{siteConfig.languages}</T>
-              <T>.</T>
-            </p>
-            <Link className="text-link" href="/about/">
-              <T>About the practice</T> <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        </Container>
-      </section>
+      <AboutPreview />
       <section className="section">
         <Container>
           <div className="section-heading">

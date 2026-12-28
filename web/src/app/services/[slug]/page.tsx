@@ -1,10 +1,16 @@
 import { NotaryFees } from "@/components/notary-fees";
 import { PracticeHours } from "@/components/practice-hours";
 import { FeeSummary } from "@/components/fee-summary";
-import { T, BengaliLink, LocalizedNav } from "@/components/language";
+
+import {
+  LocalizedLink as Link,
+  T,
+  BengaliLink,
+  LocalizedNav,
+} from "@/components/language";
+
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 
 import {
   services,
@@ -49,6 +55,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function Page({ params }: Props) {
   const service = await findService(params);
+  const review = service.review;
   const related = relatedTrafficTopics(service.slug);
   const isNotary = service.group === "notary";
 
@@ -79,6 +86,24 @@ export default async function Page({ params }: Props) {
               <T>{service.description}</T>
             </p>
           </section>
+          {review && (
+            <div lang="en" className="legal-review">
+              <a className="underline" href={review.source.url}>
+                Ontario e-Laws · {review.source.name}
+              </a>
+              {review.statute_section && (
+                <span> · {review.statute_section}</span>
+              )}
+              {review.last_reviewed && (
+                <p>
+                  General information only — last reviewed{" "}
+                  <time dateTime={review.last_reviewed}>
+                    {review.last_reviewed}
+                  </time>
+                </p>
+              )}
+            </div>
+          )}
           {service.sections.map((section) => (
             <section key={section.title}>
               <h2>

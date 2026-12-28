@@ -16,7 +16,7 @@ CONFIG = Path(__file__).resolve().parents[1] / "web/config/site.json"
 SITE = json.loads(CONFIG.read_text(encoding="utf-8"))
 NETLIFY_HOST = SITE["netlify_hostname"]
 ORIGIN = f"https://{HOST}"
-PAGES = ("/", "/services/speeding-tickets/", "/bengali/", "/contact/")
+PAGES = ("/", "/services/speeding-tickets/", "/bengali/", "/contact/", "/bengali/contact/")
 
 
 def read(path, host=HOST):
@@ -71,7 +71,7 @@ def audit_host(public, get=read):
 
         modes = [form.get("data-contact-mode") for form in page.forms]
 
-        if modes != (["live"] if public and path == "/contact/" else []):
+        if modes != (["live"] if public and path.endswith("/contact/") else []):
             errors.append(f"{path} unexpected inquiry form for this release mode")
 
     status, _, html = get("/missing-page-deployment-check/")

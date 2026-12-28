@@ -1,5 +1,4 @@
-import { T } from "@/components/language";
-import Link from "next/link";
+import { LocalizedLink as Link, T } from "@/components/language";
 import { PageFrame } from "@/components/page-frame";
 import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";

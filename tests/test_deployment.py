@@ -98,7 +98,7 @@ def hosted_fixture(public, broken_redirect=False, stale_form=False):
             headers["X-Robots-Tag"] = "noindex, nofollow"
             html += '<meta name="robots" content="noindex, nofollow">'
 
-        if path == "/contact/" and (public or stale_form):
+        if path.endswith("/contact/") and (public or stale_form):
             mode = "test" if stale_form else "live"
             html += f'<form data-contact-mode="{mode}"></form>'
 

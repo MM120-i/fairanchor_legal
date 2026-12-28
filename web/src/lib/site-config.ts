@@ -61,7 +61,7 @@ export const siteConfig = {
   addressBn: rawConfig.address_bn,
   postalAddress: office,
   address,
-  mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
+  mapUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`,
   receivesClients: rawConfig.receives_clients_in_person === true,
   hoursParts,
   hours: hoursParts.join(", "),

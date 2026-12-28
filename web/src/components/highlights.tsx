@@ -1,5 +1,4 @@
-import { T, LocalizedNav } from "@/components/language";
-import Link from "next/link";
+import { LocalizedLink as Link, T, LocalizedNav } from "@/components/language";
 import { Container } from "./ui";
 
 const icons = {

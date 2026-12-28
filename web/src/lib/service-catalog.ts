@@ -1,5 +1,15 @@
 // Concise editorial summaries of the supplied conditional content draft.
 // Practitioner approval remains required before publication.
+const highwayTrafficAct = {
+  name: "Highway Traffic Act",
+  url: "https://www.ontario.ca/laws/statute/90h08",
+};
+
+const insuranceAct = {
+  name: "Compulsory Automobile Insurance Act",
+  url: "https://www.ontario.ca/laws/statute/90c25",
+};
+
 export type Service = {
   slug: string;
   title: string;
@@ -7,10 +17,19 @@ export type Service = {
   description: string;
   searchTitle?: string;
   searchDescription: string;
-  group: "traffic" | "practice" | "notary";
   sections: { title: string; items: string[] }[];
   questions: [question: string, answer: string][];
-};
+} & (
+  | {
+      group: "traffic";
+      review: {
+        statute_section: string;
+        last_reviewed: string;
+        source: typeof highwayTrafficAct;
+      };
+    }
+  | { group: "practice" | "notary"; review?: never }
+);
 
 export const notaryServices =
   "Document notarization, affidavits and statutory declarations, and document commissioning where authorized.";
@@ -32,6 +51,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -58,6 +82,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -84,6 +113,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -111,6 +145,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -137,6 +176,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -163,6 +207,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -190,6 +239,7 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: { statute_section: "", last_reviewed: "", source: insuranceAct },
     sections: [
       {
         title: "What to have ready",
@@ -217,6 +267,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -245,6 +300,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -273,6 +333,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -299,6 +364,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -326,6 +396,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -352,6 +427,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -378,6 +458,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -404,6 +489,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -430,6 +520,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",
@@ -456,6 +551,11 @@ export const catalog: Service[] = [
       ],
     ],
     group: "traffic",
+    review: {
+      statute_section: "",
+      last_reviewed: "",
+      source: highwayTrafficAct,
+    },
     sections: [
       {
         title: "What to have ready",

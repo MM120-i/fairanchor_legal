@@ -142,3 +142,30 @@ translated content and missing glyphs. Its licence is in
 
 Business details live in `config/site.json`. Builds default to an unindexed
 preview. Restrict access in Netlify if the draft must remain private.
+
+## English and Bengali navigation
+
+The static export uses the original English URLs and a matching set under
+`/bengali/`. The existing Bengali overview serves as the Bengali landing page.
+This keeps existing links working and makes Bengali pages readable by crawlers
+and visitors without JavaScript. For example, `/fees/` pairs with
+`/bengali/fees/`. A shared list in `src/lib/navigation.ts` drives both menus.
+
+The URL determines the language on every visit, including reloads and shared
+links. There is no language cookie or local storage preference. The previous
+`fairanchor.language` key is ignored. Switching languages with JavaScript
+retains open questions and unsent form fields in memory on the same page.
+Visiting another page or reloading discards that state.
+
+When adding pages, update `sitePaths` and the Bengali page registry in
+`src/app/bengali/[...path]/page.tsx`. Services come from the catalogue.
+Use reviewed dictionary entries for metadata. The public sitemap lists both
+versions. Each HTML page has a self-canonical and reciprocal `en`, `bn` and
+`x-default` links, with English as the default. Preview stays unindexed.
+Run `npm run check:release` to verify exported URLs, titles, language tags,
+metadata, map fallback and links under simulated approvals.
+
+Each traffic entry has a `review` block in `src/lib/service-catalog.ts`.
+Keep `statute_section` and `last_reviewed` empty until the practitioner
+confirms the source, section and actual review date (YYYY-MM-DD). The official
+source remains visible when those fields are blank.

@@ -1,5 +1,4 @@
-import { T } from "@/components/language";
-import Link from "next/link";
+import { LocalizedLink as Link, T } from "@/components/language";
 import { PageFrame, ContactCTA } from "@/components/page-frame";
 import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-config";
@@ -93,9 +92,8 @@ export default function Page() {
           </h2>
           <p>
             <T>
-              When you switch languages, we save your choice in this browser’s
-              local storage if available. Clear this site’s data in your browser
-              to remove the preference.
+              The page address keeps your language choice as you browse. The
+              switch does not use local storage.
             </T>
           </p>
           <p>

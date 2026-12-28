@@ -1,8 +1,7 @@
 import { ConsultationDetails } from "@/components/consultation";
 import { PracticeHours } from "@/components/practice-hours";
 import { FeeSummary } from "@/components/fee-summary";
-import { T, BengaliLink } from "@/components/language";
-import Link from "next/link";
+import { LocalizedLink as Link, T, BengaliLink } from "@/components/language";
 import { QuestionList } from "@/components/question-list";
 import { siteConfig } from "@/lib/site-config";
 import { pageMetadata } from "@/lib/seo";

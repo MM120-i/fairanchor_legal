@@ -1,19 +1,5 @@
-import type { Service } from "@/lib/services";
+import { JsonLd } from "./json-ld";
 import { siteConfig } from "@/lib/site-config";
-
-function JsonLd({ data }: { data: Record<string, unknown> }) {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify({
-          "@context": "https://schema.org",
-          ...data,
-        }).replace(/</g, "\\u003c"),
-      }}
-    />
-  );
-}
 
 const origin = siteConfig.isPublic ? siteConfig.websiteUrl : null;
 const practiceId = `${origin}/#practice`;
@@ -85,53 +71,5 @@ export function BusinessData() {
         },
       }}
     />
-  );
-}
-
-export function PageData({
-  label,
-  service,
-}: {
-  label: string;
-  service?: Service;
-}) {
-  if (!origin) {
-    return null;
-  }
-
-  const parents = [{ name: "Home", item: `${origin}/` }];
-
-  if (service) {
-    parents.push({ name: "Services", item: `${origin}/services/` });
-  }
-
-  return (
-    <>
-      <JsonLd
-        data={{
-          "@type": "BreadcrumbList",
-          itemListElement: [...parents, { name: label }].map(
-            (crumb, index) => ({
-              "@type": "ListItem",
-              position: index + 1,
-              ...crumb,
-            }),
-          ),
-        }}
-      />
-      {service && (
-        <JsonLd
-          data={{
-            "@type": "Service",
-            "@id": `${origin}/services/${service.slug}/#service`,
-            name: service.title,
-            description: service.description,
-            url: `${origin}/services/${service.slug}/`,
-            provider: { "@id": practiceId },
-            areaServed: siteConfig.serviceArea,
-          }}
-        />
-      )}
-    </>
   );
 }

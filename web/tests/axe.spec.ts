@@ -28,13 +28,15 @@ for (const language of ["en", "bn"]) {
   // The delivery build only changes Contact and the privacy notice.
   const routes = testingForm
     ? ["/contact/", "/privacy/"]
-    : [...sitePaths, "/404.html"];
+    : language === "bn"
+      ? sitePaths
+      : [...sitePaths, "/404.html"];
 
   for (const route of routes) {
     test(`WCAG A and AA · ${language} · ${route}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 820 });
 
-      await page.route("https://www.google.com/maps/embed**", (req) =>
+      await page.route("https://www.google.com/maps?**", (req) =>
         req.fulfill({ contentType: "text/html", body: "<p>Map fixture</p>" }),
       );
 
@@ -42,11 +44,10 @@ for (const language of ["en", "bn"]) {
         req.abort(),
       );
 
-      await page.addInitScript((locale) => {
-        localStorage.setItem("fairanchor.language", locale);
-      }, language);
+      const response = await page.goto(
+        language === "bn" ? "/bengali" + route : route,
+      );
 
-      const response = await page.goto(route);
       expect(response?.ok()).toBe(true);
       await expect(page.locator("header button.language-switch")).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", language);

@@ -1,20 +1,13 @@
 "use client";
 
-import { useLanguage } from "@/components/language";
-import Link from "next/link";
+import { LocalizedLink as Link, useLanguage } from "@/components/language";
 import { usePathname } from "next/navigation";
-const navigation = [
-  { href: "/", label: "Home" },
-  { href: "/services/", label: "Services" },
-  { href: "/about/", label: "About us" },
-  { href: "/how-it-works/", label: "How it works" },
-  { href: "/faqs/", label: "FAQs" },
-  { href: "/contact/", label: "Contact us" },
-] as const;
+import { navigation } from "@/lib/navigation";
+import { englishPath } from "@/lib/locales";
 
 export function SiteNavigation() {
   const { t } = useLanguage();
-  const pathname = usePathname();
+  const pathname = englishPath(usePathname());
   const currentPath =
     pathname === "/" ? "/" : `${pathname.replace(/\/$/, "")}/`;
 

@@ -3,13 +3,8 @@
 import { useLanguage } from "@/components/language";
 import { useEffect, useRef, useState } from "react";
 
-export function OfficeMap({
-  embedUrl,
-  address,
-}: {
-  embedUrl: string;
-  address: string;
-}) {
+export function OfficeMap({ address }: { address: string }) {
+  const query = new URLSearchParams({ q: address, output: "embed" });
   const { t, language } = useLanguage();
   const panel = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -36,9 +31,7 @@ export function OfficeMap({
       {visible && (
         <iframe
           title={t("Google Maps") + " — " + address}
-          src={
-            language === "bn" ? embedUrl.replaceAll("!1sen", "!1sbn") : embedUrl
-          }
+          src={`https://www.google.com/maps?${query}&hl=${language}`}
           width="600"
           height="320"
           referrerPolicy="no-referrer"

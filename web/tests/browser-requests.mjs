@@ -5,7 +5,7 @@ import { expect } from "@playwright/test";
 // Provider-internal traffic and hosting-layer logging require a hosted review.
 export async function auditBrowserRequests(page, paths, { map, live }) {
   const local = "http://127.0.0.1:3100";
-  const maps = "https://www.google.com/maps/embed";
+  const maps = "https://www.google.com/maps";
   const turnstile = "https://challenges.cloudflare.com/turnstile/v0/api.js";
   const requests = new Set();
   const fonts = new Set();
@@ -79,6 +79,7 @@ export async function auditBrowserRequests(page, paths, { map, live }) {
   }
 
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), []);
+  await page.goto(local + "/fees/");
   await page.locator("header button.language-switch").click();
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
   const state = await page.context().storageState({ indexedDB: true });
@@ -86,7 +87,7 @@ export async function auditBrowserRequests(page, paths, { map, live }) {
 
   assert.deepEqual(
     state.origins.flatMap((entry) => entry.localStorage),
-    [{ name: "fairanchor.language", value: "bn" }],
+    [],
   );
 
   assert.deepEqual(
@@ -106,6 +107,6 @@ export async function auditBrowserRequests(page, paths, { map, live }) {
     thirdParty: [...requests],
     fonts: [...fonts],
     cookies: state.cookies.length,
-    storage: ["fairanchor.language"],
+    storage: [],
   });
 }

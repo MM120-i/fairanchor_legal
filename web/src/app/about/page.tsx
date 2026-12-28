@@ -1,6 +1,5 @@
 import { PracticeHours } from "@/components/practice-hours";
-import { T, BengaliLink } from "@/components/language";
-import Link from "next/link";
+import { LocalizedLink as Link, T, BengaliLink } from "@/components/language";
 import { Highlights } from "@/components/highlights";
 import { PractitionerPortrait } from "@/components/practitioner-portrait";
 import { pageMetadata } from "@/lib/seo";

@@ -78,6 +78,23 @@ test("every sitemap URL serves its canonical HTML from the local export", async 
     );
 
     assert.equal(canonical, url);
+    const topic = topics.find(({ slug }) =>
+      pathname.endsWith("/services/" + slug + "/"),
+    );
+
+    if (topic) {
+      const html = await response.text();
+      assert.ok(html.includes('href="' + topic.review.source.url + '"'));
+      assert.match(
+        topic.review.source.url,
+        /^https:\/\/www\.ontario\.ca\/laws\//,
+      );
+
+      assert.equal(
+        html.includes("General information only — last reviewed"),
+        Boolean(topic.review.last_reviewed),
+      );
+    }
   }
 });
 
@@ -149,7 +166,49 @@ test("public contact form reaches the practice email in both languages", async (
       site.address.streetAddress,
     );
 
+    const address = site.address;
+    const destination = `${address.streetAddress}, ${address.addressLocality}, ${address.addressRegion} ${address.postalCode}`;
+    const fallback = await browser.newPage({
+      baseURL: local,
+      javaScriptEnabled: false,
+    });
+
+    await fallback.goto("/contact/");
+    await expect(fallback.locator("#location address")).toHaveText(destination);
+    const directions = fallback.locator(
+      '#location a[href*="google.com/maps/dir/"]',
+    );
+
+    await expect(directions).toBeVisible();
+    assert.equal(
+      new URL(await directions.getAttribute("href")).searchParams.get(
+        "destination",
+      ),
+      destination,
+    );
+
+    await expect(fallback.locator("#location iframe")).toHaveCount(0);
+    await fallback.close();
+
+    const frame = page.locator("#location iframe");
+    await expect(frame).toHaveCount(0);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const measure = () =>
+      page.evaluate(() => [
+        document.querySelector(".office-map").offsetHeight,
+        document.querySelector(".footer-grid").getBoundingClientRect().top +
+          window.scrollY,
+      ]);
+
+    const before = await measure();
+    assert.ok(before[0] > 0);
     await page.locator("#location").scrollIntoViewIfNeeded();
+    await expect(frame).toBeVisible();
+    assert.deepEqual(await measure(), before);
+    const src = new URL(await frame.getAttribute("src"));
+    assert.equal(src.searchParams.get("q"), destination);
+    assert.equal(src.searchParams.get("output"), "embed");
+    await expect(frame).toHaveAttribute("loading", "lazy");
     await expect(page.locator("#location iframe")).toHaveAttribute(
       "title",
       new RegExp(site.address.streetAddress),

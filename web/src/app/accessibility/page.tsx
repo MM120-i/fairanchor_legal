@@ -31,9 +31,7 @@ export default function Page() {
           </p>
           <p>
             <T>
-              Without JavaScript, the language link opens the Bengali overview
-              or English homepage instead of translating the current page. If
-              you cannot scan the WhatsApp code, use the text link below it.
+              If you cannot scan the WhatsApp code, use the text link below it.
             </T>
           </p>
           {siteConfig.contactMode !== "off" && (

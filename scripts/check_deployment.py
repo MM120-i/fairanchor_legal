@@ -96,6 +96,7 @@ def check_export(output: Path, site: dict, public: bool) -> None:
         redirect.exists()
         or definition.exists()
         or Page(output / "contact/index.html").forms
+        or Page(output / "bengali/contact/index.html").forms
     ):
         raise ValueError("Hosted previews must not redirect or accept inquiries")
 

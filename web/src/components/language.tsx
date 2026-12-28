@@ -1,21 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { englishPath, bengaliPath, isBengali } from "@/lib/locales";
+import { useRouter, usePathname } from "next/navigation";
 
 import {
   createContext,
   use,
   useContext,
-  useEffect,
-  useState,
   useSyncExternalStore,
   type ReactNode,
   type ComponentProps,
 } from "react";
 
 type Language = "en" | "bn";
-const storageKey = "fairanchor.language";
 type Dictionary = Record<string, string>;
 let bengali: Promise<Dictionary> | undefined;
 
@@ -40,53 +38,39 @@ const LanguageContext = createContext<{
   language: Language;
   ready: boolean;
   t: typeof identity;
-  choose: (language: Language) => void;
 } | null>(null);
 
 const subscribe = () => () => {};
 const client = () => true;
 const server = () => false;
 
-function readPreference() {
-  try {
-    const saved = localStorage.getItem(storageKey);
+export function SiteDocument({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  return <html lang={isBengali(path) ? "bn" : "en"}>{children}</html>;
+}
 
-    if (saved === "bn" || saved === "en") {
-      return saved;
-    }
-  } catch {}
+export function LocalizedLink({ href, ...props }: ComponentProps<typeof Link>) {
+  const { language } = useLanguage();
+  const target =
+    language === "bn" && typeof href === "string" && /^\/(?!\/)/.test(href)
+      ? bengaliPath(href)
+      : href;
+
+  return <Link {...props} href={target} />;
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const path = usePathname();
   const ready = useSyncExternalStore(subscribe, client, server);
-  const [selected, setSelected] = useState<Language>();
-
-  const [initial] = useState<Language>(() =>
-    /^\/bengali\/?$/.test(path) ? "bn" : "en",
-  );
-
-  const language = selected ?? ((ready && readPreference()) || initial);
+  const language = isBengali(path) ? "bn" : "en";
   const dictionary = language === "bn" ? use(loadBengali()) : null;
 
   const t = dictionary
     ? (text: string) => translate(dictionary, text)
     : identity;
 
-  useEffect(() => {
-    document.documentElement.lang = language;
-  }, [language]);
-
-  function choose(next: Language) {
-    setSelected(next);
-
-    try {
-      localStorage.setItem(storageKey, next);
-    } catch {}
-  }
-
   return (
-    <LanguageContext.Provider value={{ language, ready, t, choose }}>
+    <LanguageContext.Provider value={{ language, ready, t }}>
       {children}
     </LanguageContext.Provider>
   );
@@ -129,23 +113,24 @@ export function BengaliLink({
   className?: string;
   children: ReactNode;
 }) {
-  const { choose } = useLanguage();
-
   return (
-    <Link
-      href="/bengali/"
-      lang="bn"
-      className={className}
-      onNavigate={() => choose("bn")}
-    >
+    <Link href="/bengali/" lang="bn" className={className}>
       {children}
     </Link>
   );
 }
 
 export function LanguageSwitch({ className }: { className?: string }) {
-  const { language, ready, choose } = useLanguage();
+  const { language, ready } = useLanguage();
   const next = language === "bn" ? "en" : "bn";
+  const router = useRouter();
+  const path = usePathname();
+
+  const base = ["/404.html", "/_not-found", "/404"].includes(path)
+    ? "/"
+    : englishPath(path);
+
+  const href = next === "bn" ? bengaliPath(base) : base;
 
   const label = (
     <>
@@ -156,7 +141,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
   if (!ready) {
     return (
       <Link
-        href={next === "en" ? "/" : "/bengali/"}
+        href={href}
         prefetch={false}
         className={className}
         lang={next}
@@ -172,7 +157,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
       type="button"
       className={className}
       lang={next}
-      onClick={() => choose(next)}
+      onClick={() => router.push(href, { scroll: false })}
     >
       {label}
     </button>

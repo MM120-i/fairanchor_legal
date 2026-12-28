@@ -1,7 +1,6 @@
 import { ConsultationDetails } from "@/components/consultation";
 import { PracticeHours } from "@/components/practice-hours";
-import { T, BengaliLink } from "@/components/language";
-import Link from "next/link";
+import { LocalizedLink as Link, T, BengaliLink } from "@/components/language";
 import { ContactWarning } from "@/components/contact-warning";
 import { WhatsAppQR } from "@/components/whatsapp-qr";
 import { services } from "@/lib/services";

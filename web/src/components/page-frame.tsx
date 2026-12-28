@@ -1,11 +1,16 @@
-import { T, LocalizedSection, LocalizedNav } from "@/components/language";
-import Link from "next/link";
+import {
+  LocalizedLink as Link,
+  T,
+  LocalizedSection,
+  LocalizedNav,
+} from "@/components/language";
+
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui";
 import { ConsultationLink } from "@/components/consultation";
 import { siteConfig } from "@/lib/site-config";
 import type { Service } from "@/lib/services";
-import { PageData } from "./business-data";
+import { PageData } from "./page-data";
 import { StockPhoto, type PhotoName } from "./stock-photo";
 
 type PageFrameProps = {
@@ -34,7 +39,14 @@ export function PageFrame({
 
   return (
     <>
-      {eyebrow !== "404" && <PageData label={label} service={service} />}
+      {siteConfig.isPublic && siteConfig.websiteUrl && eyebrow !== "404" && (
+        <PageData
+          origin={siteConfig.websiteUrl}
+          areaServed={siteConfig.serviceArea}
+          label={label}
+          service={service}
+        />
+      )}
       <LocalizedSection
         className={banner ? "page-hero photo-hero" : "page-hero"}
       >

@@ -1,8 +1,8 @@
 "use client";
 
+import { feedback, emptyValues, usePageState } from "./page-state";
 import { ContactWarning } from "./contact-warning";
-import { useLanguage } from "@/components/language";
-import Link from "next/link";
+import { LocalizedLink as Link, useLanguage } from "@/components/language";
 import { SpamCheck } from "./spam-check";
 
 import {
@@ -17,22 +17,8 @@ import {
   contactLimits,
   validateContact,
   type ContactMode,
-  type ContactErrors,
   type ContactValues,
 } from "@/lib/contact-validation";
-
-const emptyValues: ContactValues = {
-  name: "",
-  phone: "",
-  preferred: "",
-  court: "",
-  nextDate: "",
-  email: "",
-  service: "",
-  subject: "",
-  message: "",
-  consent: false,
-};
 
 const fieldLabels = {
   name: "Full name",
@@ -51,19 +37,6 @@ const fieldLabels = {
 const subscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
-
-const feedback = {
-  idle: "",
-  sending: "Submitting your inquiry…",
-  received:
-    "Delivery to the practice mail server was confirmed. This does not establish representation.",
-  limited: "Too many attempts. Wait a minute before trying again.",
-  verify: "Complete the spam check below and try again, or call us.",
-  rejected:
-    "Your message was not accepted. Check the fields or contact us by phone.",
-  uncertain:
-    "We could not confirm receipt or email delivery. Please call before sending again.",
-};
 
 async function confirmDelivery(id: string) {
   // A Forms receipt alone says nothing about delivery to the practice.
@@ -95,11 +68,18 @@ export function ContactForm({
   const { t } = useLanguage();
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const testing = mode === "test";
-  const [values, setValues] = useState<ContactValues>(emptyValues);
-  const [errors, setErrors] = useState<ContactErrors>({});
-  const [status, setStatus] = useState<keyof typeof feedback>("idle");
-  const submissionId = useRef<string | null>(null);
-  const busy = useRef(false);
+
+  const {
+    values,
+    setValues,
+    errors,
+    setErrors,
+    status,
+    setStatus,
+    submissionIdRef,
+    busyRef,
+  } = usePageState();
+
   const [started, setStarted] = useState(false);
   const [token, setToken] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -162,13 +142,13 @@ export function ContactForm({
     }
 
     setStatus("idle");
-    submissionId.current = null;
+    submissionIdRef.current = null;
   }
 
   async function checkInquiry(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!ready || locked || busy.current) {
+    if (!ready || locked || busyRef.current) {
       return;
     }
 
@@ -186,17 +166,17 @@ export function ContactForm({
       return;
     }
 
-    busy.current = true;
+    busyRef.current = true;
     setStatus("sending");
 
     try {
       const form = new FormData(event.currentTarget);
-      submissionId.current ??= crypto.randomUUID();
+      submissionIdRef.current ??= crypto.randomUUID();
 
       const body = new URLSearchParams({
         "form-name": "fairanchor-" + mode,
         "bot-field": String(form.get("bot-field") ?? ""),
-        submission_id: submissionId.current,
+        submission_id: submissionIdRef.current,
         name: values.name.trim(),
         email: values.email.trim(),
         phone: values.phone.trim(),
@@ -227,7 +207,7 @@ export function ContactForm({
       } else if ([400, 403, 413, 415, 422].includes(response.status)) {
         setStatus("rejected");
       } else if (response.ok && (await response.json()).received === true) {
-        if (!testing && !(await confirmDelivery(submissionId.current))) {
+        if (!testing && !(await confirmDelivery(submissionIdRef.current))) {
           setStatus("uncertain");
           return;
         }
@@ -245,7 +225,7 @@ export function ContactForm({
         setAttempt((value) => value + 1);
       }
 
-      busy.current = false;
+      busyRef.current = false;
     }
   }
 

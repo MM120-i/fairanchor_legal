@@ -2,7 +2,8 @@ import { test, expect } from "@playwright/test";
 import { auditBrowserRequests } from "./browser-requests.mjs";
 import { services } from "../src/lib/services";
 import { notaryServices } from "../src/lib/service-catalog";
-import { sitePaths } from "../src/lib/seo";
+import { bengaliPath } from "../src/lib/locales";
+import { publicPaths, sitePaths } from "../src/lib/seo";
 import site from "../config/site.json";
 import bn from "../src/lib/bn.json";
 
@@ -15,7 +16,7 @@ test.beforeEach(async ({ page }) => {
     route.abort(),
   );
 
-  await page.route("https://www.google.com/maps/embed**", (route) =>
+  await page.route("https://www.google.com/maps?**", (route) =>
     route.fulfill({ contentType: "text/html", body: "<p>Map fixture</p>" }),
   );
 });
@@ -171,16 +172,21 @@ test("the map and directions require confirmed in-person visits", async ({
   await expect(frame).toHaveCount(0);
   await page.getByRole("link", { name: /Based in Scarborough/ }).click();
   await expect(office).toBeInViewport();
-  await expect(frame).toHaveAttribute("title", /3205 Danforth Avenue/);
+  const { streetAddress, addressLocality, addressRegion, postalCode } =
+    site.address;
 
-  await expect(frame).toHaveAttribute(
-    "src",
-    /^https:\/\/www\.google\.com\/maps\/embed\?pb=.*3205%20Danforth%20Ave/,
+  const address = `${streetAddress}, ${addressLocality}, ${addressRegion} ${postalCode}`;
+  await expect(frame).toHaveAttribute("title", "Google Maps — " + address);
+  const source = new URL((await frame.getAttribute("src"))!);
+  expect(source.searchParams.get("q")).toBe(address);
+  expect(source.searchParams.get("output")).toBe("embed");
+  const directions = office.getByRole("link", { name: "Open in Google Maps" });
+
+  await expect(directions).toHaveAttribute(
+    "href",
+    "https://www.google.com/maps/dir/?api=1&destination=" +
+      encodeURIComponent(address),
   );
-
-  await expect(
-    office.getByRole("link", { name: "Open in Google Maps" }),
-  ).toHaveAttribute("href", /query=3205%20Danforth%20Avenue/);
 
   await expect(frame.contentFrame().getByText("Map fixture")).toBeVisible();
 
@@ -230,7 +236,7 @@ test("privacy notice reflects its own approval and preview form status", async (
 test("all draft pages render with unique metadata", async ({ page }) => {
   const titles = new Set<string>();
 
-  for (const route of sitePaths) {
+  for (const route of [...sitePaths, "/bengali/"]) {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     await expect(page.locator("body")).not.toContainText("@outlook.com");
@@ -325,7 +331,7 @@ test("all draft pages render with unique metadata", async ({ page }) => {
     titles.add(title);
   }
 
-  expect(titles.size).toBe(sitePaths.length);
+  expect(titles.size).toBe(sitePaths.length + 1);
 });
 
 test("the preview export only contacts disclosed services", async ({
@@ -333,7 +339,7 @@ test("the preview export only contacts disclosed services", async ({
   browserName,
 }) => {
   test.skip(browserName !== "chromium" || testForm);
-  await auditBrowserRequests(page, sitePaths, {
+  await auditBrowserRequests(page, publicPaths, {
     map: site.receives_clients_in_person === true,
     live: false,
   });
@@ -420,6 +426,33 @@ test("the contact warning and footer lead to the legal disclaimer", async ({
   await expect(main).toContainText("does not extend a deadline");
 });
 
+test("header and footer stay aligned at menu breakpoints in both languages", async ({
+  page,
+}) => {
+  for (const route of ["/fees/", "/bengali/fees/"]) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const header = page.locator("header nav a");
+    const footer = page.locator("footer nav").first().locator("a");
+    await expect(header).toHaveCount(7);
+    await expect(footer).toHaveText(await header.allTextContents());
+
+    for (const width of [320, 741, 1024, 1241, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 850 });
+      const fits = await page.locator(".header-inner").evaluate((el) => {
+        const box = el.getBoundingClientRect();
+
+        return [...el.querySelectorAll("a")].every((link) => {
+          const { left, right } = link.getBoundingClientRect();
+          return left >= box.left - 1 && right <= box.right + 1;
+        });
+      });
+
+      expect(fits, route + " at " + width).toBe(true);
+    }
+  }
+});
+
 test("mobile layout and keyboard skip link", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
@@ -439,7 +472,36 @@ test("mobile layout and keyboard skip link", async ({ page }) => {
   await expect(page.locator("main")).toBeFocused();
   const navigation = page.getByRole("navigation", { name: "Main navigation" });
   const links = navigation.getByRole("link");
-  await expect(links).toHaveCount(6);
+  const footer = page.locator("footer nav").first();
+
+  const expected = [
+    "/",
+    "/services/",
+    "/about/",
+    "/how-it-works/",
+    "/fees/",
+    "/faqs/",
+    "/contact/",
+  ];
+
+  for (const section of [navigation, footer]) {
+    await expect(section.getByRole("link")).toHaveCount(expected.length);
+
+    for (const [index, href] of expected.entries()) {
+      await expect(section.getByRole("link").nth(index)).toHaveAttribute(
+        "href",
+        href,
+      );
+    }
+
+    await expect(
+      section.getByRole("link", { name: "Contact us", exact: true }),
+    ).toHaveAttribute("href", "/contact/");
+  }
+
+  const fees = navigation.getByRole("link", { name: "Fees", exact: true });
+  await fees.press("Enter");
+  await expect(page).toHaveURL(/\/fees\/$/);
 
   for (const link of await links.all()) {
     await expect(link).toBeVisible();
@@ -500,7 +562,7 @@ test("pages reflow from narrow and zoomed layouts to wide monitors", async ({
   }
 });
 
-test("switching languages keeps the page, open FAQs and saved preference", async ({
+test("switching languages keeps the page, open FAQs and language in the URL", async ({
   page,
 }) => {
   for (const width of [375, 1280]) {
@@ -516,12 +578,18 @@ test("switching languages keeps the page, open FAQs and saved preference", async
     await question.press("Enter");
     await expect(header).toHaveAccessibleName("বাংলা");
     await header.click();
-    await expect(page).toHaveURL(/\/services\/notary\/$/);
+    await expect(page).toHaveURL(/\/bengali\/services\/notary\/$/);
     await expect(header).toHaveAccessibleName("English");
+    await expect(page).toHaveTitle(/[\u0980-\u09ff]/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /[\u0980-\u09ff]/,
+    );
+
     await expect(answer).toBeVisible();
     await expect(answer).toHaveText(/[\u0980-\u09ff]/);
     await expect(page.locator("h1")).toHaveText(/[\u0980-\u09ff]/);
-    await page.locator('header nav a[href="/contact/"]').click();
+    await page.locator('header nav a[href="/bengali/contact/"]').click();
     await expect(page).toHaveURL(/\/contact\/$/);
     await expect(page.locator("h1")).toHaveText(/[\u0980-\u09ff]/);
     await page.reload();
@@ -560,11 +628,8 @@ test("Bengali pages fit narrow screens and include translated FAQ answers", asyn
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/");
-  await page.locator("header button.language-switch").click();
-
   for (const route of sitePaths) {
-    await page.goto(route);
+    await page.goto(bengaliPath(route));
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
     await expect(page.locator("h1")).toHaveText(/[\u0980-\u09ff]/);
 
@@ -574,7 +639,10 @@ test("Bengali pages fit narrow screens and include translated FAQ answers", asyn
       const missing = [];
 
       while (walker.nextNode()) {
-        if (walker.currentNode.parentElement instanceof HTMLTextAreaElement)
+        if (
+          walker.currentNode.parentElement?.closest(".legal-review[lang=en]") ||
+          walker.currentNode.parentElement instanceof HTMLTextAreaElement
+        )
           continue;
 
         const text = walker.currentNode.textContent?.trim() ?? "";
@@ -591,7 +659,8 @@ test("Bengali pages fit narrow screens and include translated FAQ answers", asyn
     });
 
     const tagline = (bn as Record<string, string>)[site.tagline];
-    const pendingTagline = route === "/" && !tagline;
+    const pendingTagline =
+      !tagline && (await page.locator("main .firm-tagline").count()) > 0;
 
     if (pendingTagline) {
       await expect(page.locator("main .firm-tagline")).toHaveAttribute(
@@ -648,21 +717,26 @@ test("Bengali services, contact links and notary FAQs work without JavaScript", 
 
     for (const service of services.filter(({ group }) => group !== "traffic")) {
       await expect(
-        main.locator(`a[href="/services/${service.slug}/"]`),
+        main.locator(`a[href="/bengali/services/${service.slug}/"]`),
       ).toBeVisible();
     }
 
-    await main.locator('a[href="/services/notary/"]').click();
-    await expect(main.locator("h1")).toHaveText("Notary services & affidavits");
+    await main.locator('a[href="/bengali/services/notary/"]').click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+    await expect(main.locator("h1")).toHaveText(
+      bn["Notary services & affidavits"],
+    );
 
     const question = main
       .locator("details")
-      .filter({ hasText: "Do I need a notary or a commissioner?" });
+      .filter({ hasText: bn["Do I need a notary or a commissioner?"] });
 
     await question.locator("summary").focus();
     await page.keyboard.press("Enter");
     await expect(question.locator("p")).toBeVisible();
-    await expect(main).toContainText(site.appointment_note);
+    await expect(main).toContainText(
+      (bn as Record<string, string>)[site.appointment_note],
+    );
   } finally {
     await context.close();
   }
@@ -709,7 +783,7 @@ test("the service directory, FAQs and inquiry options agree", async ({
     .getByRole("link", { name: "See how to prepare for a notary appointment" })
     .click();
 
-  await expect(page).toHaveURL(/\/services\/notary\/$/);
+  await expect(page).toHaveURL("/services/notary/");
   await page.getByRole("link", { name: "More ways to contact us" }).click();
   await expect(page).toHaveURL(/\/contact\/$/);
 
@@ -919,6 +993,8 @@ test("the practitioner portrait loads in full on Home and About", async ({
       );
 
       await page.locator("header button.language-switch").click();
+      await expect(page).toHaveURL(route);
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
     }
   }
 });

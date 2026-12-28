@@ -1,3 +1,4 @@
+import { englishPath, bengaliPath } from "./locales";
 import type { Metadata } from "next";
 import { siteConfig } from "./site-config";
 import { services } from "./services";
@@ -5,7 +6,6 @@ import { services } from "./services";
 export const sitePaths = [
   "/",
   "/about/",
-  "/bengali/",
   "/services/",
   "/how-it-works/",
   "/fees/",
@@ -17,6 +17,11 @@ export const sitePaths = [
   "/terms/",
   ...services.map((service) => `/services/${service.slug}/`),
 ];
+
+export const publicPaths = sitePaths.flatMap((path) => [
+  path,
+  bengaliPath(path),
+]);
 
 export function pageMetadata(
   title: string,
@@ -39,7 +44,18 @@ export function pageMetadata(
   return {
     title: brandedTitle,
     description,
-    ...(url ? { alternates: { canonical: url } } : {}),
+    ...(url
+      ? {
+          alternates: {
+            canonical: url,
+            languages: {
+              en: new URL(englishPath(path), url).href,
+              bn: new URL(bengaliPath(path), url).href,
+              "x-default": new URL(englishPath(path), url).href,
+            },
+          },
+        }
+      : {}),
     openGraph: {
       type: "website",
       locale,

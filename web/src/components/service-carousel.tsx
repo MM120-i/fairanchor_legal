@@ -1,8 +1,7 @@
 "use client";
 
-import { useLanguage } from "@/components/language";
+import { LocalizedLink as Link, useLanguage } from "@/components/language";
 import { StockPhoto } from "./stock-photo";
-import Link from "next/link";
 
 import {
   useEffect,

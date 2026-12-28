@@ -54,7 +54,11 @@ function inspect(directory) {
 
       if (publishing) {
         const page = relative(output, path).replaceAll("\\", "/");
-        const contact = page === "contact/index.html";
+
+        const contact = [
+          "contact/index.html",
+          "bengali/contact/index.html",
+        ].includes(page);
 
         if (
           (contact || /<form\b/i.test(html)) &&

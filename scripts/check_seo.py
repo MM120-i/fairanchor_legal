@@ -119,7 +119,11 @@ class Page(HTMLParser):
         if "id" in attr:
             self.ids.add(attr["id"])
             
-        if tag == "meta":
+        if tag == "html":
+            self.fields["lang"].append(attr.get("lang"))
+        elif tag == "link" and attr.get("rel") == "alternate" and "hreflang" in attr:
+            self.fields["alternates"].append((attr["hreflang"], attr.get("href")))
+        elif tag == "meta":
             key = attr.get("name") or attr.get("property")
             self.fields[key].append(attr.get("content", ""))
         elif tag == "link" and attr.get("rel") == "canonical":
@@ -212,6 +216,27 @@ def audit(output: Path, origin: str | None = None, *, config: dict | None = None
                     if fields[prefix + key] != values:
                         errors.append(f"{path} inconsistent {prefix}{key}")
 
+        english = path.removeprefix("/bengali")
+        bengali = "/bengali" + english
+        locale = "bn" if path == bengali else "en"
+
+        if english not in pages or bengali not in pages:
+            errors.append(f"{path} missing language counterpart")
+
+        if fields["lang"] != [locale] or fields["og:locale"] != [locale + "_CA"]:
+            errors.append(f"{path} incorrect document or Open Graph language")
+
+        if locale == "bn":
+            for key in ("title", "description", "h1"):
+                if not any("\u0980" <= char <= "\u09ff" for char in "".join(fields[key])):
+                    errors.append(f"{path} missing Bengali {key}")
+
+        alternates = {"en": english, "bn": bengali, "x-default": english}
+        expected_links = [(k, origin + v) for k, v in alternates.items()] if origin else []
+
+        if Counter(fields["alternates"]) != Counter(expected_links):
+            errors.append(f"{path} invalid hreflang alternates")
+            
         expected = [origin + path] if origin else []
 
         if fields["canonical"] != expected or fields["og:url"] != expected:
@@ -322,7 +347,7 @@ def check_schema(page, origin, path, output, config):
         if (
             practice.get("address") != {"@type": "PostalAddress", **office}
             or practice.get("hasMap") not in page.links
-            or parse_qs(urlsplit(practice["hasMap"]).query).get("query") != [address]
+            or parse_qs(urlsplit(practice["hasMap"]).query).get("destination") != [address]
         ):
             raise ValueError("check office address and map")
     elif "address" in practice or "hasMap" in practice:
@@ -371,7 +396,9 @@ def check_schema(page, origin, path, output, config):
         ):
             raise ValueError("homepage must identify the website and publisher")
 
-    service = path.startswith("/services/") and path != "/services/"
+    base_path = path.removeprefix("/bengali")
+    root = origin if path == base_path else origin + "/bengali"
+    service = base_path.startswith("/services/") and base_path != "/services/"
 
     if path != "/":
         items = nodes["BreadcrumbList"]["itemListElement"]
@@ -379,8 +406,8 @@ def check_schema(page, origin, path, output, config):
         if [item["position"] for item in items] != ([1, 2, 3] if service else [1, 2]):
             raise ValueError("incorrect breadcrumb positions")
 
-        if items[0]["item"] != origin + "/" or (
-            service and items[1]["item"] != origin + "/services/"
+        if items[0]["item"] != root + "/" or (
+            service and items[1]["item"] != root + "/services/"
         ):
             raise ValueError("incorrect breadcrumb URLs")
 
