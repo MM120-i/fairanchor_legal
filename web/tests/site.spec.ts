@@ -81,8 +81,20 @@ test("the firm identity and consultation links agree across the site", async ({
   if (!site.receives_clients_in_person)
     await expect(intro).not.toContainText("in person");
 
-  await page.goto("/404.html");
-  expect(await page.title()).toContain(site.firm_name);
+  for (const [path, title, home] of [
+    ["/404.html", "Page not found | FairAnchor", "/"],
+    [
+      "/bengali/404/",
+      bn["This page isn’t here."] + " | FairAnchor",
+      "/bengali/",
+    ],
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator("header nav")).toBeVisible();
+    await expect(page.locator("footer")).toBeVisible();
+    await expect(page.locator(`main a[href="${home}services/"]`)).toBeVisible();
+  }
 });
 
 test("notary services and fees reflect only the configured offering", async ({
@@ -453,6 +465,68 @@ test("header and footer stay aligned at menu breakpoints in both languages", asy
   }
 });
 
+for (const width of [360, 390]) {
+  test(`mobile targets and keyboard navigation at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 820 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    for (const prefix of ["", "/bengali"]) {
+      for (const path of [
+        "/",
+        "/services/",
+        "/services/stunt-driving/",
+        "/contact/",
+      ]) {
+        await page.goto(prefix + path);
+
+        await expect(
+          page.locator("header button.language-switch"),
+        ).toBeVisible();
+
+        await page.evaluate(() => document.fonts.ready);
+
+        const problems = await page.evaluate(() => {
+          const targets = document.querySelectorAll(
+            "a,button,summary,input,textarea,select",
+          );
+
+          const issues = Array.from(targets)
+            .filter((el) => {
+              const box = el.getBoundingClientRect();
+              return (
+                box.width > 0 &&
+                box.height > 0 &&
+                (box.width < 44 || box.height < 44)
+              );
+            })
+            .map((el) => el.outerHTML.slice(0, 100));
+
+          if (document.documentElement.scrollWidth > innerWidth)
+            issues.push("horizontal overflow");
+
+          return issues;
+        });
+
+        expect(problems, page.url()).toEqual([]);
+      }
+
+      const links = page.locator("header nav a");
+      await links.first().focus();
+
+      for (let index = 1; index < 7; index++) {
+        await page.keyboard.press("Tab");
+        await expect(links.nth(index)).toBeFocused();
+      }
+
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(prefix + "/faqs/");
+    }
+  });
+}
+
 test("mobile layout and keyboard skip link", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
@@ -495,7 +569,7 @@ test("mobile layout and keyboard skip link", async ({ page }) => {
     }
 
     await expect(
-      section.getByRole("link", { name: "Contact us", exact: true }),
+      section.getByRole("link", { name: "Contact FairAnchor", exact: true }),
     ).toHaveAttribute("href", "/contact/");
   }
 
@@ -866,7 +940,7 @@ test("content and navigation work without JavaScript", async ({ browser }) => {
 
     await page
       .locator("main")
-      .getByRole("link", { name: /Speeding tickets/ })
+      .getByRole("link", { name: "Learn about speeding tickets", exact: true })
       .click();
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -912,7 +986,7 @@ test("navigation identifies the current page and service section", async ({
 
   await page
     .locator("main")
-    .getByRole("link", { name: /Speeding tickets/ })
+    .getByRole("link", { name: "Learn about speeding tickets", exact: true })
     .click();
 
   await expect(
@@ -937,7 +1011,7 @@ test("navigation identifies the current page and service section", async ({
   );
 
   await navigation
-    .getByRole("link", { name: "Contact us", exact: true })
+    .getByRole("link", { name: "Contact FairAnchor", exact: true })
     .click();
 
   await expect(

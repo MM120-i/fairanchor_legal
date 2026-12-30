@@ -125,25 +125,30 @@ export function prepareNetlify(directory, env) {
   if (existsSync(definition))
     throw new Error("Rebuild from a fresh export before preparing Netlify.");
 
-  // Only the approved release should redirect the default Netlify hostname.
-  // Branch and deploy-preview hostnames remain independent.
-  if (!preview) {
-    const hostname = site.netlify_hostname;
-    const canonical = new URL(site.website_url);
+  // These exact hosts serve the main deployment even during draft review.
+  // Leave branch and PR hostnames independent.
+  const hostname = site.netlify_hostname;
+  const origin = site.website_url;
 
-    if (
-      !/^[a-z0-9-]+\.netlify\.app$/.test(hostname) ||
-      canonical.protocol !== "https:" ||
-      canonical.hostname === hostname
-    ) {
-      throw new Error("Check the production and Netlify hostnames.");
-    }
-
-    writeFileSync(
-      join(directory, "_redirects"),
-      `https://${hostname}/* ${canonical.origin}/:splat 301!\n`,
-    );
+  if (
+    hostname !== "fairanchorr.netlify.app" ||
+    origin !== "https://www.fairanchor.ca"
+  ) {
+    throw new Error("Check the production and Netlify hostnames.");
   }
+
+  const aliases = [
+    "https://" + hostname,
+    "http://" + hostname,
+    "https://fairanchor.ca",
+    "http://fairanchor.ca",
+    "http://www.fairanchor.ca",
+  ];
+
+  writeFileSync(
+    join(directory, "_redirects"),
+    aliases.map((alias) => `${alias}/* ${origin}/:splat 301!\n`).join(""),
+  );
 
   // A stale test setting must never register a sample form on the hosted site.
   if (mode === "live" || (mode === "test" && env.NETLIFY !== "true")) {

@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from http.client import HTTPSConnection
+from http.client import HTTPConnection, HTTPSConnection
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -17,10 +17,14 @@ SITE = json.loads(CONFIG.read_text(encoding="utf-8"))
 NETLIFY_HOST = SITE["netlify_hostname"]
 ORIGIN = f"https://{HOST}"
 PAGES = ("/", "/services/speeding-tickets/", "/bengali/", "/contact/", "/bengali/contact/")
+BN = json.loads((CONFIG.parents[1] / "src/lib/bn.json").read_text(encoding="utf-8"))
+ERROR_TITLES = {"en": "Page not found | FairAnchor", "bn": BN["This page isn’t here."] + " | FairAnchor"}
 
 
 def read(path, host=HOST):
-    connection = HTTPSConnection(host, timeout=12)
+    http = host.startswith("http://")
+    host = host.removeprefix("http://")
+    connection = (HTTPConnection if http else HTTPSConnection)(host, timeout=12)
 
     try:
         connection.request("GET", path)
@@ -30,6 +34,8 @@ def read(path, host=HOST):
         if len(body) > 2_000_000:
             raise ValueError(f"Oversize response on {path}")
         
+        url = ("http" if http else "https") + "://" + host + path
+        print(f"{url} -> {response.status}", response.getheader("Location", ""), flush=True)
         return response.status, response.headers, body.decode("utf-8")
     finally:
         connection.close()
@@ -74,15 +80,19 @@ def audit_host(public, get=read):
         if modes != (["live"] if public and path.endswith("/contact/") else []):
             errors.append(f"{path} unexpected inquiry form for this release mode")
 
-    status, _, html = get("/missing-page-deployment-check/")
+    for lang, home in (("en", "/"), ("bn", "/bengali/")):
+        path = home + "missing-page-deployment-check/"
+        status, _, html = get(path)
+        missing = Page(html)
 
-    missing = Page(html)
+        if ("draft-banner" in missing.ids) == public:
+            errors.append(f"{path} incorrect draft banner")
 
-    if ("draft-banner" in missing.ids) == public:
-        errors.append("404 page has the wrong draft banner state")
+        if status != 404 or home not in missing.links:
+            errors.append(f"{path} expected HTTP 404 and home link, got {status}")
 
-    if status != 404 or "/" not in missing.links:
-        errors.append("Missing URL must return HTTP 404 with a link home")
+        if missing.fields["lang"] != [lang] or missing.fields["title"] != [ERROR_TITLES[lang]]:
+            errors.append(f"{path} incorrect {lang} 404 title or language: {missing.fields['title']}")
 
     status, _, robots = get("/robots.txt")
     rules = [line.strip().lower() for line in robots.splitlines() if line.strip()]
@@ -115,14 +125,26 @@ def audit_host(public, get=read):
     except ElementTree.ParseError:
         errors.append("Sitemap is not valid XML")
 
-    if public:
-        for host in ("fairanchor.ca", NETLIFY_HOST):
-            status, headers, _ = get("/contact/", host)
-            if (
-                status not in (301, 308)
-                or headers.get("Location") != ORIGIN + "/contact/"
-            ):
-                errors.append(f"{host} must redirect to the canonical contact URL")
+    for host in ("fairanchor.ca", NETLIFY_HOST, "http://" + HOST,
+                 "http://fairanchor.ca", "http://" + NETLIFY_HOST):
+        for path in ("/", "/contact/", "/bengali/services/"):
+            status, headers, _ = get(path, host)
+            target = headers.get("Location")
+
+            # Automatic TLS upgrades may precede the canonical host redirect.
+            allowed = {ORIGIN + path}
+
+            if host.startswith("http://"):
+                allowed.add("https://" + host[7:] + path)
+
+            if status != 301 or target not in allowed:
+                errors.append(f"{host}{path} expected 301 redirect, got {status} -> {target}")
+
+    for path in ("/contact", "/bengali/services", "/services/speeding-tickets"):
+        status, headers, _ = get(path)
+        
+        if status != 301 or headers.get("Location") not in (path + "/", ORIGIN + path + "/"):
+            errors.append(f"{path} expected slash redirect, got {status} -> {headers.get('Location')}")
 
     return errors
 
@@ -142,10 +164,6 @@ if __name__ == "__main__":
 
     errors = [f"{HOST}: {error}" for error in audit_host(public)]
     
-    if not public:
-        alias_errors = audit_host(False, lambda path: read(path, NETLIFY_HOST))
-        errors.extend(f"{NETLIFY_HOST}: {error}" for error in alias_errors)
-
     if errors:
         raise SystemExit("\n".join(errors))
     

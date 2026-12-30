@@ -5,5 +5,5 @@ export const navigation = [
   { href: "/how-it-works/", label: "How it works" },
   { href: "/fees/", label: "Fees" },
   { href: "/faqs/", label: "FAQs" },
-  { href: "/contact/", label: "Contact us" },
+  { href: "/contact/", label: "Contact FairAnchor" },
 ] as const;

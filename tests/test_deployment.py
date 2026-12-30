@@ -1,10 +1,10 @@
 import tempfile
 import tomllib
 import unittest
-from pathlib import Path
 
+from pathlib import Path
 from scripts.check_deployment import ROOT, check_export, check_settings
-from scripts.check_hosted import ORIGIN, PAGES, SITE, audit_host
+from scripts.check_hosted import ERROR_TITLES, ORIGIN, PAGES, SITE, audit_host
 from scripts.check_seo import Page
 
 
@@ -86,8 +86,13 @@ def hosted_fixture(public, broken_redirect=False, stale_form=False):
         
         banner = "" if public else '<p id="draft-banner">Draft</p>'
         
+        if not path.endswith("/"):
+            return 301, {"Location": ORIGIN + path + "/"}, ""
+        
         if path not in PAGES:
-            return 404, {}, banner + '<a href="/">Home</a>'
+            lang = "bn" if path.startswith("/bengali/") else "en"
+            home = "/bengali/" if lang == "bn" else "/"
+            return 404, {}, banner + f'<html lang="{lang}"><title>{ERROR_TITLES[lang]}</title><a href="{home}">Home</a></html>'
 
         headers = {"Content-Security-Policy": "default-src 'self'"}
         html = banner + f"<title>{SITE['firm_name']}</title><h1>Welcome</h1>"
@@ -119,5 +124,21 @@ class HostedChecksTests(unittest.TestCase):
 
     def test_redirect_must_preserve_path(self):
         errors = audit_host(True, hosted_fixture(True, broken_redirect=True))
-        self.assertEqual(len(errors), 2)
+        self.assertTrue(errors)
         self.assertIn("redirect", errors[0])
+
+    def test_rejects_soft_errors_wrong_language_and_duplicate_hosts(self):
+        for public in (False, True):
+            fixture = hosted_fixture(public)
+
+            def incorrect(path, host=None):
+                if host:
+                    return 200, {}, "duplicate"
+                if "missing-page" in path:
+                    return 200, {}, '<html lang="en"><title>Home</title>'
+                return fixture(path)
+
+            errors = audit_host(public, incorrect)
+
+            for problem in ("expected HTTP 404", "incorrect bn 404", "expected 301 redirect"):
+                self.assertTrue(any(problem in error for error in errors), errors)

@@ -10,6 +10,7 @@ export function WhatsAppQR({ phone }: { phone: string }) {
     <Image
       src="/images/whatsapp-qr.svg"
       width={296}
+      loading="lazy"
       height={296}
       alt={
         language === "bn"

@@ -13,8 +13,8 @@ import { AboutPreview } from "@/components/about-preview";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
-  "Scarborough, Toronto & the GTA",
-  "Get help with traffic tickets, small claims, tenancy disputes and notary services in Scarborough and the GTA. Speak with us in English or Bengali.",
+  "Paralegal and notary services in Scarborough",
+  "Get help with traffic tickets, small claims, tenancy disputes and notary services in Scarborough and Toronto. Speak with us in English or Bengali.",
   "/",
 );
 
@@ -27,10 +27,10 @@ export default function Home() {
         <Container>
           <div className="hero-copy">
             <p className="eyebrow">
-              <T>Serving Toronto &amp; the GTA</T>
+              <T>{siteConfig.serviceAreaStatement}</T>
             </p>
             <h1>
-              <T>Paralegal &amp; Notary services</T>{" "}
+              <T>Paralegal &amp; notary services</T>{" "}
               <em>
                 <T>in Scarborough</T>
               </em>
@@ -101,7 +101,8 @@ export default function Home() {
               </h2>
             </div>
             <Link className="text-link" href="/how-it-works/">
-              <T>Read the full process</T> <span aria-hidden="true">→</span>
+              <T>How the consultation works</T>{" "}
+              <span aria-hidden="true">→</span>
             </Link>
           </div>
           <ol className="steps">

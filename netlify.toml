@@ -32,3 +32,16 @@
   for = "/images/*"
   [headers.values]
     Cache-Control = "public, max-age=3600, must-revalidate"
+
+# prepare-netlify.mjs generates forced, host-specific 301s in out/_redirects
+# before these fallbacks. Directory index files supply trailing-slash URLs.
+# Existing pages and assets take priority over non-forced 404 rules.
+[[redirects]]
+  from = "/bengali/*"
+  to = "/bengali/404/index.html"
+  status = 404
+
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404

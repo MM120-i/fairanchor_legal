@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
   "Website privacy notice",
-  "How FairAnchor handles website visits, language settings, messages and initial inquiries.",
+  "Learn how FairAnchor in Scarborough handles website visits, language settings, messages and initial inquiries, and how to raise a privacy concern.",
   "/privacy/",
 );
 

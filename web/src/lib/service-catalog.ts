@@ -37,9 +37,9 @@ export const notaryServices =
 export const catalog: Service[] = [
   {
     slug: "speeding-tickets",
-    searchTitle: "Speeding Ticket Paralegal in Ontario",
+    searchTitle: "Speeding ticket paralegal in Ontario",
     searchDescription:
-      "Get help with an Ontario speeding ticket. See which details to check, what to have ready and how to arrange a consultation in Scarborough.",
+      "Get help with an Ontario speeding ticket. See which details to check, what to have ready and how to arrange a consultation with a Scarborough paralegal.",
     title: "Speeding tickets",
     intro: "Check the speed and location shown on your ticket.",
     description:
@@ -101,7 +101,7 @@ export const catalog: Service[] = [
   {
     slug: "distracted-driving",
     searchDescription:
-      "Ask about an Ontario distracted driving ticket involving a handheld device or display screen. Find out which details to have ready.",
+      "Ask a Scarborough paralegal about an Ontario distracted driving ticket involving a handheld device or display screen. See which details to have ready.",
     title: "Distracted driving & display screens",
     intro: "Discuss a ticket involving a phone, handheld device or screen.",
     description:
@@ -132,7 +132,7 @@ export const catalog: Service[] = [
   {
     slug: "red-light-tickets",
     searchDescription:
-      "Received a red light ticket or camera notice in Ontario? Find out what to check on the document before contacting FairAnchor.",
+      "Received a red light ticket or camera notice in Ontario? Find out what to check on the document before contacting a paralegal in Scarborough.",
     title: "Red lights & traffic signals",
     intro:
       "Find out where to start with a camera notice or an officer-issued ticket.",
@@ -164,7 +164,7 @@ export const catalog: Service[] = [
   {
     slug: "suspended-licence",
     searchDescription:
-      "Discuss a driving while suspended charge in Ontario. Find out which suspension letters, dates and licence records to bring.",
+      "Discuss a driving while suspended charge with a Scarborough paralegal. Find out which suspension letters, dates and licence records to have ready.",
     title: "Driving while suspended",
     intro: "Compare the date of the charge with the suspension timeline.",
     description:
@@ -195,7 +195,7 @@ export const catalog: Service[] = [
   {
     slug: "stunt-driving",
     searchDescription:
-      "Get help understanding a stunt driving or racing charge in Ontario. See which roadside notices and upcoming dates to have ready.",
+      "Get help understanding a stunt driving or racing charge in Ontario. See which roadside notices and dates to have ready when you call FairAnchor in Scarborough.",
     title: "Stunt driving & racing",
     intro: "Get help sorting through a summons and roadside paperwork.",
     description:
@@ -226,7 +226,7 @@ export const catalog: Service[] = [
   {
     slug: "insurance-hta",
     searchDescription:
-      "Review the wording of an Ontario auto insurance charge, including whether it concerns missing proof of insurance or an uninsured vehicle.",
+      "Review an Ontario auto insurance charge with a Scarborough paralegal. Check whether it concerns missing proof of insurance or an uninsured vehicle.",
     title: "Driving without automobile insurance",
     intro:
       "Check whether your ticket concerns insurance coverage or proof of it.",
@@ -285,9 +285,9 @@ export const catalog: Service[] = [
   },
   {
     slug: "zero-blood-alcohol",
-    searchTitle: "Zero-Alcohol Conditions for Ontario Drivers",
+    searchTitle: "Zero-alcohol conditions for Ontario drivers",
     searchDescription:
-      "Questions about a zero-alcohol condition for a novice or young driver in Ontario? Check which licence and test records to have ready.",
+      "Questions about a zero-alcohol condition for a novice or young driver in Ontario? Check which licence and test records to have ready for a call with FairAnchor.",
     title: "Zero-alcohol conditions",
     intro:
       "Ask about a provincial alcohol condition for a young or novice driver.",
@@ -318,9 +318,9 @@ export const catalog: Service[] = [
   },
   {
     slug: "zero-drug-requirements",
-    searchTitle: "Zero-Drug Conditions for Ontario Drivers",
+    searchTitle: "Zero-drug conditions for Ontario drivers",
     searchDescription:
-      "Ask about a provincial zero-drug allegation involving a young or novice driver in Ontario. See which details to check on your notice.",
+      "Ask a Scarborough paralegal about an Ontario zero-drug allegation involving a young or novice driver. See which details to check on your notice.",
     title: "Zero-drug conditions",
     intro:
       "Discuss a provincial drug condition on a young or novice driver’s licence.",
@@ -352,7 +352,7 @@ export const catalog: Service[] = [
   {
     slug: "seatbelt-offences",
     searchDescription:
-      "Find out what to check on an Ontario seatbelt ticket involving a driver, passenger or restraint before discussing your options.",
+      "Find out what to check on an Ontario seatbelt ticket involving a driver, passenger or restraint before discussing your options with a Scarborough paralegal.",
     title: "Seatbelt offences",
     intro: "Identify the seat, passenger or restraint named on your ticket.",
     description:
@@ -383,7 +383,7 @@ export const catalog: Service[] = [
   {
     slug: "improper-turns",
     searchDescription:
-      "Discuss an improper turn ticket in Ontario. Learn how the intersection, signs and direction of travel can help explain your question.",
+      "Discuss an improper turn ticket with a Scarborough paralegal. Learn how the intersection, posted signs and direction of travel can help explain your question.",
     title: "Improper turns",
     intro:
       "Discuss a turn restriction, lane marking or sign at an intersection.",
@@ -415,7 +415,7 @@ export const catalog: Service[] = [
   {
     slug: "unsafe-lane-changes",
     searchDescription:
-      "Get help with an Ontario ticket for an unsafe lane change or signalling issue. See which road and traffic details to have ready.",
+      "Get help with an Ontario ticket for an unsafe lane change or signalling issue. See which road and traffic details to have ready for a call with FairAnchor.",
     title: "Lane changes & signalling",
     intro: "Talk through a lane change, merge or signalling ticket.",
     description:
@@ -477,7 +477,7 @@ export const catalog: Service[] = [
   {
     slug: "failure-to-report-collision",
     searchDescription:
-      "Ask about a failure to report a collision charge in Ontario. See which reporting records, dates and police correspondence to gather.",
+      "Ask FairAnchor in Scarborough about a failure to report a collision charge in Ontario. See which reporting records, dates and correspondence to gather.",
     title: "Failure to report a collision",
     intro: "Compare the collision timeline with the reports you made.",
     description:
@@ -539,7 +539,7 @@ export const catalog: Service[] = [
   {
     slug: "failure-to-stop-police",
     searchDescription:
-      "Find out what to have ready when asking about an Ontario failure to stop for police charge, including the wording and appearance date.",
+      "Find out what to have ready when asking a Scarborough paralegal about a failure to stop for police charge, including the wording and appearance date.",
     title: "Failure to stop for police",
     intro: "Discuss a charge about an officer’s direction to stop.",
     description:
@@ -569,7 +569,7 @@ export const catalog: Service[] = [
   },
   {
     slug: "provincial-offences",
-    searchTitle: "Ontario Traffic Tickets & Provincial Offences",
+    searchTitle: "Ontario traffic tickets and provincial offences",
     searchDescription:
       "Browse Ontario traffic charges, from speeding and careless driving to licence and insurance matters. Speak with a Scarborough paralegal in English or Bengali.",
     title: "Traffic tickets & provincial offences",
@@ -600,9 +600,9 @@ export const catalog: Service[] = [
   },
   {
     slug: "small-claims",
-    searchTitle: "Small Claims Court Paralegal in Toronto",
+    searchTitle: "Small Claims Court paralegal in Toronto",
     searchDescription:
-      "Get help bringing or defending a Small Claims Court case in Toronto and the GTA involving unpaid invoices, contracts, debts or property damage.",
+      "Get help bringing or defending a Small Claims Court case in Scarborough or Toronto involving unpaid invoices, contracts, debts or property damage.",
     title: "Small Claims Court",
     intro: "Bring or defend a claim involving money or personal property.",
     description:
@@ -640,9 +640,9 @@ export const catalog: Service[] = [
   },
   {
     slug: "landlord-tenant",
-    searchTitle: "Landlord & Tenant Board Paralegal in Toronto",
+    searchTitle: "Landlord & Tenant Board paralegal in Toronto",
     searchDescription:
-      "Get help with Landlord and Tenant Board matters in Toronto and the GTA, including rent arrears, repairs and eviction notices.",
+      "Get help with Landlord and Tenant Board matters in Scarborough and Toronto. Ask about rent arrears, repairs, eviction notices and preparation for a hearing.",
     title: "Landlord & Tenant Board",
     intro: "Discuss a rent, repair or eviction issue as a landlord or tenant.",
     description:
@@ -690,9 +690,9 @@ export const catalog: Service[] = [
   {
     slug: "notary",
     title: "Notary services & affidavits",
-    searchTitle: "Notary Public & Affidavits in Scarborough",
+    searchTitle: "Notary public and affidavits in Scarborough",
     searchDescription:
-      "Ask about document notarization, affidavits, statutory declarations and authorized document commissioning in Scarborough.",
+      "Ask about document notarization, affidavits, statutory declarations and authorized document commissioning in Scarborough. Call to confirm fees and ID.",
     intro: notaryServices,
     description:
       "Syed Monzur Ali is a Notary Public and Commissioner for Taking Affidavits. We offer appointments in English and Bengali. Tell us who requested the document and what they need you to provide.",

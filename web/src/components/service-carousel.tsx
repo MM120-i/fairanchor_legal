@@ -1,6 +1,7 @@
 "use client";
 
 import { LocalizedLink as Link, useLanguage } from "@/components/language";
+import { ServiceLinkText } from "./service-link-text";
 import { StockPhoto } from "./stock-photo";
 
 import {
@@ -165,7 +166,14 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
               aria-roledescription={ready ? t("slide") : undefined}
               aria-label={`${index + 1} ${t("of")} ${items.length}: ${t(service.title)}`}
             >
-              <StockPhoto photo={photo} />
+              {/* Native lazy loading can fetch all nearby slides before hydration. */}
+              {active === index ? (
+                <StockPhoto photo={photo} compact />
+              ) : !ready ? (
+                <noscript>
+                  <StockPhoto photo={photo} compact />
+                </noscript>
+              ) : null}
               <div className="service-slide-copy">
                 <p className="eyebrow">
                   {t("Our services / ")}
@@ -174,7 +182,7 @@ export function ServiceCarousel({ items }: { items: ServiceSummary[] }) {
                 <h3>{t(service.title)}</h3>
                 <p>{t(service.intro)}</p>
                 <Link className="text-link" href={`/services/${service.slug}/`}>
-                  {t("Explore this service ")}
+                  <ServiceLinkText title={service.title} />{" "}
                   <span aria-hidden="true">→</span>
                 </Link>
               </div>

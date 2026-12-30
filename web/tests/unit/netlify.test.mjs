@@ -42,7 +42,12 @@ test("preview keeps test delivery off and uses script hashes", (t) => {
   const dir = fixture(t);
   prepareNetlify(dir, {});
   assert.equal(existsSync(join(dir, "contact-definition.html")), false);
-  assert.equal(existsSync(join(dir, "_redirects")), false);
+
+  assert.match(
+    readFileSync(join(dir, "_redirects"), "utf8"),
+    /^https:\/\/fairanchorr\.netlify\.app\/\*/,
+  );
+
   const headers = readFileSync(join(dir, "_headers"), "utf8");
   assert.match(headers, /X-Robots-Tag: noindex, nofollow/);
   assert.match(headers, /script-src 'self' 'sha256-/);
@@ -118,7 +123,7 @@ test("a deploy preview cannot publish and a public deploy cannot enable the test
   );
 
   assert.equal(
-    readFileSync(join(dir, "_redirects"), "utf8").trim(),
+    readFileSync(join(dir, "_redirects"), "utf8").split("\n")[0],
     "https://fairanchorr.netlify.app/* https://www.fairanchor.ca/:splat 301!",
   );
 });

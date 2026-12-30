@@ -55,7 +55,9 @@ test("service slideshow rotates, pauses and supports direct selection", async ({
     .click();
 
   await expect(
-    carousel.getByRole("link", { name: "Explore this service" }),
+    carousel.getByRole("link", {
+      name: "Learn about traffic tickets and provincial offences",
+    }),
   ).toHaveAttribute("href", "/services/provincial-offences/");
 
   await carousel.getByRole("button", { name: "Play slideshow" }).click();
@@ -67,7 +69,10 @@ test("service slideshow rotates, pauses and supports direct selection", async ({
     "Small Claims Court",
   );
 
-  await carousel.getByRole("link", { name: "Explore this service" }).focus();
+  await carousel
+    .getByRole("link", { name: "Learn about Small Claims Court" })
+    .focus();
+
   await expect(stage).toHaveAttribute("aria-live", "polite");
   await page.clock.runFor(8000);
 
@@ -134,16 +139,28 @@ test("all service cards remain available without JavaScript", async ({
     const carousel = page.getByRole("region", { name: "Featured services" });
 
     await expect(
-      carousel.getByRole("link", { name: "Explore this service" }),
+      carousel.getByRole("link", { name: /^Learn about / }),
     ).toHaveCount(practiceAreas.length);
 
     for (const link of await carousel
-      .getByRole("link", { name: "Explore this service" })
+      .getByRole("link", { name: /^Learn about / })
       .all()) {
       await expect(link).toBeVisible();
     }
 
     await expect(carousel.getByRole("button")).toHaveCount(0);
+    await expect(carousel.getByRole("img")).toHaveCount(practiceAreas.length);
+
+    for (const image of await carousel.getByRole("img").all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() =>
+          image.evaluate(
+            (el: HTMLImageElement) => el.complete && el.naturalWidth > 0,
+          ),
+        )
+        .toBe(true);
+    }
   } finally {
     await context.close();
   }

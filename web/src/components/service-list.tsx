@@ -1,4 +1,5 @@
 import { LocalizedLink as Link, T } from "@/components/language";
+import { ServiceLinkText } from "./service-link-text";
 import { practiceAreas, type Service } from "@/lib/services";
 
 export function ServiceList({
@@ -9,13 +10,7 @@ export function ServiceList({
   return (
     <div className="service-grid">
       {items.map((service, index) => (
-        <Link
-          prefetch={false}
-          id={service.slug}
-          className="service-card"
-          key={service.slug}
-          href={`/services/${service.slug}/`}
-        >
+        <div className="service-card" key={service.slug}>
           <span className="service-number" aria-hidden="true">
             {String(index + 1).padStart(2, "0")}
           </span>
@@ -26,11 +21,17 @@ export function ServiceList({
             <p>
               <T>{service.intro}</T>
             </p>
-            <span className="service-read">
-              <T>Read about this service</T> <span aria-hidden="true">→</span>
-            </span>
+            <Link
+              prefetch={false}
+              id={service.slug}
+              className="service-read"
+              href={`/services/${service.slug}/`}
+            >
+              <ServiceLinkText title={service.title} />{" "}
+              <span aria-hidden="true">→</span>
+            </Link>
           </div>
-        </Link>
+        </div>
       ))}
     </div>
   );

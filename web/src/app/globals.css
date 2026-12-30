@@ -22,6 +22,8 @@
 @theme {
   --color-navy: #0a1f44;
   --color-gold: #c9a227;
+  --color-gold-on-light: #80651b;
+  --color-gold-on-navy: #ffda7d;
   --color-paper: #faf8f3;
   --color-ink: #202b3c;
   --color-muted: #526071;
@@ -49,7 +51,8 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  #office-title {
     color: var(--color-navy);
     font-family: var(--font-display);
     font-weight: 400;
@@ -61,7 +64,8 @@
     font-size: clamp(2.25rem, 4.8vw, 3.75rem);
     letter-spacing: -0.035em;
   }
-  h2 {
+  h2,
+  #office-title {
     font-size: clamp(1.75rem, 3vw, 2.5rem);
     letter-spacing: -0.025em;
   }
@@ -75,7 +79,7 @@
   html[lang="en"] :is(a, button, p)[lang="bn"] {
     font-family: "Bengali Labels", "Noto Sans Bengali Variable", sans-serif;
   }
-  :is(h1, h2, h3):lang(bn) {
+  :is(h1, h2, h3, #office-title):lang(bn) {
     line-height: 1.4;
     font-weight: 600;
   }
@@ -210,12 +214,12 @@
 .utility-bar .language-switch {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   font-weight: 600;
   white-space: nowrap;
 }
 .utility-bar .language-switch {
-  color: #ffda7d;
+  color: var(--color-gold-on-navy);
   justify-content: center;
   min-width: 5.5rem;
 }
@@ -301,7 +305,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(0.8rem, 1.25vw, 1.125rem);
+  gap: clamp(0.75rem, 1vw, 1rem);
 }
 .main-navigation a {
   display: flex;
@@ -503,6 +507,7 @@
   gap: 1rem;
 }
 .service-card {
+  position: relative;
   display: flex;
   gap: 1.2rem;
   padding: 1.5rem;
@@ -517,7 +522,7 @@
   border-color: #a89050;
 }
 .service-number {
-  color: #8a7127;
+  color: var(--color-gold-on-light);
   font-size: 0.85rem;
   font-weight: 600;
   padding-top: 0.2rem;
@@ -538,6 +543,16 @@
   margin-top: 0.8rem;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+/* Keep the full card clickable while the link name contains only the action. */
+.service-read::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.service-read:focus-visible::after {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 2px;
 }
 .service-list-heading {
   margin-bottom: 1.5rem;
@@ -653,7 +668,7 @@
 .breadcrumbs li + li::before {
   content: "/";
   margin-inline: 0.75rem;
-  color: #89929f;
+  color: var(--color-gold-on-light);
 }
 .breadcrumbs a {
   display: inline-flex;
@@ -888,7 +903,7 @@
 .office-row .eyebrow {
   color: #785815;
 }
-.office-row h2 {
+.office-row #office-title {
   margin: 0.65rem 0 1rem;
 }
 .office-row address {
@@ -927,7 +942,10 @@
   width: 13rem;
   mix-blend-mode: multiply;
 }
-.footer-grid h2 {
+.footer-label {
+  display: block;
+  line-height: 1.18;
+  color: var(--color-navy);
   font-family: var(--font-sans);
   font-weight: 700;
   font-size: 1rem;
@@ -983,7 +1001,7 @@
 .social-links a:is(:hover, :focus-visible) {
   background: var(--color-navy);
   border-color: var(--color-navy);
-  color: #ffda7d;
+  color: var(--color-gold-on-navy);
 }
 .firm-identity {
   margin-top: 2rem;
@@ -1081,9 +1099,6 @@
     text-align: center;
     width: 100%;
     padding-top: 0.2rem;
-  }
-  .utility-bar a {
-    min-height: 36px;
   }
   .header-inner .wordmark {
     width: 9rem;
@@ -1497,7 +1512,7 @@
   font-size: 0.9rem;
 }
 .carousel-picker button span {
-  color: #80651b;
+  color: var(--color-gold-on-light);
   font-size: 0.75rem;
 }
 .carousel-picker button[aria-disabled="true"] {
@@ -1544,5 +1559,47 @@
   }
   .carousel-toolbar > span {
     display: none;
+  }
+}
+
+/* Standalone actions and links inside prose need room for touch input. */
+@media (max-width: 800px) {
+  .text-link,
+  .breadcrumbs a,
+  .footer-grid li a,
+  .footer-bottom a,
+  .footer-grid a.underline,
+  main a.underline,
+  main p > a:not(.button, .text-link),
+  .form-feedback a,
+  .contact-consent a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+
+  .service-read {
+    display: inline-block;
+    min-height: 44px;
+    margin-block: 0.25rem -0.5rem;
+    padding-block: 0.65rem;
+  }
+
+  .text-link span[aria-hidden] {
+    margin-inline-start: 0.3em;
+  }
+
+  summary {
+    min-height: 44px;
+    padding-block: 0.55rem;
+  }
+
+  .contact-consent input {
+    width: 44px;
+    height: 44px;
+    margin-top: 0;
   }
 }

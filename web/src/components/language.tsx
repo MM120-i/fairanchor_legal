@@ -126,7 +126,9 @@ export function LanguageSwitch({ className }: { className?: string }) {
   const router = useRouter();
   const path = usePathname();
 
-  const base = ["/404.html", "/_not-found", "/404"].includes(path)
+  const base = ["/404.html", "/_not-found", "/404"].includes(
+    englishPath(path).replace(/\/$/, ""),
+  )
     ? "/"
     : englishPath(path);
 

@@ -6,7 +6,7 @@ import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
   "Your first consultation and next steps",
-  "Find out how to prepare for your first consultation, what we review and how we agree on next steps.",
+  "Prepare for a first consultation with FairAnchor in Scarborough. Learn what information to have ready, what we review and how we agree on next steps.",
   "/how-it-works/",
 );
 

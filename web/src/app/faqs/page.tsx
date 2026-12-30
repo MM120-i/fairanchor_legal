@@ -9,7 +9,7 @@ import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
   "Paralegal services and consultation FAQs",
-  "Find answers about the free initial consultation, English and Bengali services, fees, documents and contacting FairAnchor.",
+  "Find answers about free initial consultations, English and Bengali services, fees, documents and contacting the FairAnchor practice in Scarborough.",
   "/faqs/",
 );
 
@@ -45,10 +45,7 @@ const questions = [
   [
     "Can I speak with a paralegal without travelling to Scarborough?",
     <>
-      <T>
-        Yes. FairAnchor offers phone and virtual consultations for clients in
-        Toronto and the Greater Toronto Area. Call
-      </T>{" "}
+      <T>Meet by phone or online.</T> <T>Call</T>{" "}
       <a className="underline" href={`tel:${siteConfig.phoneNumber}`}>
         {siteConfig.phone}
       </a>{" "}

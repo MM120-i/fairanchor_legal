@@ -18,11 +18,7 @@ export function AboutPreview() {
           <p className="lead">
             <T>Syed is a licensed paralegal</T>
             <T>{siteConfig.notary && " and notary public"}</T>
-            <T>
-              {
-                " serving Toronto and the Greater Toronto Area from Scarborough."
-              }
-            </T>
+            <T>.</T>
           </p>
           <p>
             <T>Meet by phone or online. Consultations are available in</T>{" "}

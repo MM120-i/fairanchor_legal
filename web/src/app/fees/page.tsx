@@ -6,7 +6,7 @@ import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
   "Paralegal fees and free initial consultation",
-  "Compare hourly and flat fees, see which expenses are separate and learn about the free initial consultation.",
+  "Compare hourly rates and flat fees at FairAnchor in Scarborough. See which expenses are separate and what to expect during your free initial consultation.",
   "/fees/",
 );
 

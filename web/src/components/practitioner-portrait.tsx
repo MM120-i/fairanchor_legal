@@ -18,6 +18,7 @@ export function PractitionerPortrait() {
         src="/images/syed-monzur-ali.jpg"
         alt={t("Syed Monzur Ali, MBA")}
         width={915}
+        loading="lazy"
         height={1088}
       />
     </picture>

@@ -55,10 +55,12 @@ export function StockPhoto({
   photo,
   eager = false,
   banner = false,
+  compact = false,
 }: {
   photo: PhotoName;
   eager?: boolean;
   banner?: boolean;
+  compact?: boolean;
 }) {
   const { t } = useLanguage();
   const details = photos[photo];
@@ -67,7 +69,11 @@ export function StockPhoto({
     <figure className={banner ? "banner-photo" : "stock-photo"}>
       <picture>
         <source
-          media="(max-width: 640px)"
+          media={
+            compact
+              ? "(max-width: 640px), (max-resolution: 1dppx)"
+              : "(max-width: 640px)"
+          }
           srcSet={`/images/${photo}-640.webp`}
           type="image/webp"
         />

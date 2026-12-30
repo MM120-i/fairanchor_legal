@@ -1,3 +1,4 @@
+import { siteConfig } from "@/lib/site-config";
 import { FeeSummary } from "@/components/fee-summary";
 import { T, BengaliLink } from "@/components/language";
 import { pageMetadata } from "@/lib/seo";
@@ -6,8 +7,8 @@ import { trafficServices } from "@/lib/services";
 import { ServiceList } from "@/components/service-list";
 
 export const metadata = pageMetadata(
-  "Paralegal & Notary Services in Toronto and the GTA",
-  "Explore traffic ticket, Small Claims Court, Landlord and Tenant Board and notary services in English and Bengali.",
+  "Paralegal and notary services in Toronto",
+  "Explore traffic ticket, Small Claims Court, Landlord and Tenant Board and notary services in Scarborough and Toronto. Get help in English or Bengali.",
   "/services/",
 );
 
@@ -17,7 +18,15 @@ export default function Page() {
       eyebrow="Services"
       banner="contracts"
       title="Paralegal and notary services"
-      intro="FairAnchor serves Toronto and the GTA from Scarborough. Choose a service to see what we can help with and what to have ready when you call."
+      intro={
+        <>
+          <T>{siteConfig.serviceAreaStatement}</T>{" "}
+          <T>
+            Choose a service to see what we can help with and what to have ready
+            when you call.
+          </T>
+        </>
+      }
     >
       <h2 className="service-list-heading">
         <T>Practice areas</T>

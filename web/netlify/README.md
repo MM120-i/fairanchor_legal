@@ -8,10 +8,12 @@
    Netlify calls this the production context even for a private draft.
 3. Check the base is `web`, command is `npm run build:netlify`, publish
    directory is `out` and functions directory is `netlify/functions`.
-   Both paths are relative to the base. The initial preview uses the Netlify
-   URL and needs no key. Leave `SITE_RELEASE` unset or set it to `preview`.
-4. From a signed-out browser, verify the banner on both domains or confirm
-   access is restricted. Test a service deep link, map, Contact and 404. Check the
+   Both paths are relative to the base. Leave `SITE_RELEASE` unset or set
+   it to `preview`. Keep `www.fairanchor.ca` primary, HTTPS enforced and
+   Pretty URLs enabled. Host-specific redirects apply even during review.
+4. From a signed-out browser, verify the banner on the canonical host or
+   confirm access is restricted. Verify the apex and `fairanchorr.netlify.app`
+   return 301 with the same path on the canonical host. Test a service deep link, map, Contact and 404. Check the
    response for noindex and Content-Security-Policy. Check the browser console
    for blocked resources, including any host-injected scripts.
 

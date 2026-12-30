@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Website accessibility and accommodations",
-  "Request an accessible format, arrange an accommodation or report a problem using the FairAnchor website.",
+  "Request an accessible format or an accommodation from FairAnchor in Scarborough. Call the practice to report a problem using the website or ask for help.",
   "/accessibility/",
 );
 

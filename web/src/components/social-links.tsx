@@ -1,4 +1,5 @@
 import { siteConfig } from "@/lib/site-config";
+
 import {
   BsFacebook,
   BsInstagram,
@@ -36,9 +37,9 @@ const profiles = [
 export function SocialLinks() {
   return (
     <nav className="social-links" aria-labelledby="social-title">
-      <h2 id="social-title">
+      <strong className="footer-label" id="social-title">
         <T>Follow us</T>
-      </h2>
+      </strong>
       <ul>
         {profiles.map(({ label, href, Icon }) => (
           <li key={href}>

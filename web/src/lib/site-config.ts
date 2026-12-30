@@ -48,6 +48,7 @@ export const siteConfig = {
   tagline: rawConfig.tagline,
   solePractitioner: rawConfig.sole_practitioner_statement.trim(),
   serviceArea: rawConfig.service_area,
+  serviceAreaStatement: `Serving ${new Intl.ListFormat("en-CA").format(rawConfig.service_area.map((place) => (place === "Greater Toronto Area" ? "the " + place : place)))}.`,
   websiteUrl: publicOrigin(rawConfig.website_url),
   // A draft address must not become a working link by accident.
   email:

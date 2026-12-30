@@ -9,6 +9,15 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: siteConfig.displayName,
+  icons: {
+    icon: [
+      { url: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   description: `Learn about ${siteConfig.displayName} and how to contact the practice.`,
   ...(siteConfig.isPublic && siteConfig.websiteUrl
     ? { metadataBase: new URL(siteConfig.websiteUrl) }

@@ -17,6 +17,12 @@ def check_settings(settings: dict) -> None:
     build = settings.get("build", {})
     contexts = settings.get("context", {})
 
+    if settings.get("redirects") != [
+        {"from": "/bengali/*", "to": "/bengali/404/index.html", "status": 404},
+        {"from": "/*", "to": "/404.html", "status": 404},
+    ]:
+        raise ValueError("Expected language-specific 404 fallbacks after host redirects")
+
     paths = {
         "base": "web",
         "publish": "out",
@@ -82,23 +88,21 @@ def check_export(output: Path, site: dict, public: bool) -> None:
     definition = output / "contact-definition.html"
 
     if public:
-        origin = site["website_url"].rstrip("/")
-        rule = f"https://{site['netlify_hostname']}/* {origin}/:splat 301!"
-
-        if redirect.read_text(encoding="utf-8").strip() != rule:
-            raise ValueError(
-                "Expected a path-preserving redirect to the canonical domain"
-            )
-        
         if 'name="fairanchor-live"' not in definition.read_text(encoding="utf-8"):
             raise ValueError("Missing live Netlify form definition")
     elif (
-        redirect.exists()
-        or definition.exists()
+        definition.exists()
         or Page(output / "contact/index.html").forms
         or Page(output / "bengali/contact/index.html").forms
     ):
-        raise ValueError("Hosted previews must not redirect or accept inquiries")
+        raise ValueError("Hosted previews must not accept inquiries")
+
+    aliases = ["https://fairanchorr.netlify.app", "http://fairanchorr.netlify.app",
+               "https://fairanchor.ca", "http://fairanchor.ca", "http://www.fairanchor.ca"]
+    rules = [f"{alias}/* https://www.fairanchor.ca/:splat 301!" for alias in aliases]
+    
+    if redirect.read_text(encoding="utf-8").splitlines() != rules:
+        raise ValueError("Expected canonical host redirects in every mode")
 
     for file in output.rglob("*.html"):
         banner = 'id="draft-banner"' in file.read_text(encoding="utf-8")

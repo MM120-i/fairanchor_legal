@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
   "Legal disclaimer",
-  "Learn what to share when contacting FairAnchor, how representation is confirmed and what to do if you have an upcoming deadline.",
+  "Before you contact FairAnchor in Scarborough, learn what to share, how representation is confirmed and what to do if you have an upcoming deadline.",
   "/disclaimer/",
 );
 

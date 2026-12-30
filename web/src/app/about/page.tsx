@@ -8,8 +8,8 @@ import { ConsultationLink } from "@/components/consultation";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata = pageMetadata(
-  "Syed Monzur Ali, MBA – Scarborough Paralegal",
-  "Meet Syed Monzur Ali, MBA, a licensed paralegal and notary public serving Toronto and the GTA.",
+  "Syed Monzur Ali, MBA – Scarborough paralegal",
+  "Meet Syed Monzur Ali, MBA, a licensed paralegal and notary public in Scarborough. Learn about his work with Toronto clients in English and Bengali.",
   "/about/",
 );
 
@@ -20,7 +20,12 @@ export default function Page() {
       banner="toronto"
       highlights={<Highlights page="about" />}
       title="About FairAnchor"
-      intro="Paralegal and notary services in Scarborough, with clear advice and personal attention for clients across Toronto and the GTA."
+      intro={
+        <>
+          <T>{siteConfig.serviceAreaStatement}</T>{" "}
+          <T>Paralegal and notary services in Scarborough.</T>
+        </>
+      }
     >
       <div className="about-profile" id="syed-monzur-ali">
         <PractitionerPortrait />

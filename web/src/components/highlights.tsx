@@ -1,4 +1,5 @@
 import { LocalizedLink as Link, T, LocalizedNav } from "@/components/language";
+import { siteConfig } from "@/lib/site-config";
 import { Container } from "./ui";
 
 const icons = {
@@ -74,7 +75,7 @@ const about = [
   [
     "location",
     "Based in Scarborough",
-    "Serving Toronto and the GTA.",
+    siteConfig.serviceAreaStatement,
     "#location",
   ],
 ] as const;

@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Contact us in Scarborough",
-  `Call or text ${siteConfig.phone} to arrange a consultation with ${siteConfig.displayName}.`,
+  `Call or text ${siteConfig.phone} to arrange a free initial consultation with FairAnchor in Scarborough. Speak with us in English or Bengali by phone or online.`,
   "/contact/",
 );
 

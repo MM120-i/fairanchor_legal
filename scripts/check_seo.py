@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
@@ -91,12 +92,20 @@ class Page(HTMLParser):
         self.images = []
         self.forms = []
         self.assets = set()
+        self.text = []
+        self.ignore_text = False
         self.capture = None
         self.feed(source.read_text(encoding="utf-8") if isinstance(source, Path) else source)
         self.close()
 
     def handle_starttag(self, tag, attrs):
         attr = dict(attrs)
+
+        if tag in ("script", "style"):
+            self.ignore_text = True
+
+        if tag == "link" and attr.get("rel") in ("apple-touch-icon", "icon"):
+            self.fields[attr["rel"]].append(attr.get("href"))
 
         if tag == "form":
             self.forms.append(attr)
@@ -106,7 +115,7 @@ class Page(HTMLParser):
 
         if (
             tag == "link"
-            and attr.get("rel") in ("stylesheet", "icon", "preload", "modulepreload")
+            and attr.get("rel") in ("stylesheet", "icon", "apple-touch-icon", "preload", "modulepreload")
             and attr.get("href")
         ):
             self.assets.add(attr["href"])
@@ -139,10 +148,16 @@ class Page(HTMLParser):
             self.fields[tag].append("")
 
     def handle_data(self, data):
+        if not self.ignore_text:
+            self.text.append(data)
+
         if self.capture:
             self.fields[self.capture][-1] += data
 
     def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self.ignore_text = False
+
         if tag == self.capture:
             self.capture = None
 
@@ -154,7 +169,7 @@ def audit(output: Path, origin: str | None = None, *, config: dict | None = None
     for file in output.rglob("index.html"):
         path = "/" + file.relative_to(output).as_posix().removesuffix("index.html")
 
-        if path != "/404/" and not path.startswith("/_"):
+        if path not in ("/404/", "/bengali/404/") and not path.startswith("/_"):
             pages[path] = Page(file)
 
     errors = []
@@ -174,6 +189,20 @@ def audit(output: Path, origin: str | None = None, *, config: dict | None = None
 
             if any(marker in data for marker in markers):
                 errors.append(f"Unconfirmed address exposed in {asset.relative_to(output)}")
+
+    translations = json.loads((ROOT / "web/src/lib/bn.json").read_text(encoding="utf-8"))
+
+    for filename, lang, title, home in (
+        ("404.html", "en", "Page not found", "/"),
+        ("bengali/404/index.html", "bn", translations["This page isn’t here."], "/bengali/"),
+    ):
+        missing = Page(output / filename)
+        if (missing.fields["title"] != [title + " | FairAnchor"]
+                or missing.fields["lang"] != [lang] or home not in missing.links
+                or home + "services/" not in missing.links
+                or "noindex" not in ",".join(missing.fields["robots"])
+                or missing.fields["canonical"]):
+            errors.append(f"{filename} invalid error page metadata or links")
 
     for required in (
         "/",
@@ -216,9 +245,51 @@ def audit(output: Path, origin: str | None = None, *, config: dict | None = None
                     if fields[prefix + key] != values:
                         errors.append(f"{path} inconsistent {prefix}{key}")
 
+        description = "".join(fields["description"])
+        if not 140 <= len(description) <= 160:
+            errors.append(f"{path} description has {len(description)} characters (expected 140-160)")
+
+        if (fields["og:type"] != ["website"] or fields["twitter:card"] != ["summary"]
+                or fields["og:site_name"] != [config["firm_name"]]
+                or not "".join(fields["title"]).endswith(" | " + config["firm_name"])):
+            errors.append(f"{path} incorrect brand or card metadata")
+
+        if (set(fields["icon"]) != {"/favicon-32.png", "/icon.svg"}
+                or fields["apple-touch-icon"] != ["/apple-touch-icon.png"]):
+            errors.append(f"{path} incomplete favicon set")
+
+        phone = config["business_phone"]
+        tel = "tel:" + phone.replace(" ", "").replace("-", "")
+        copy = " ".join(page.text + fields["description"])
+
+        if (phone != "+1 647-343-7382" or phone not in copy
+                or {link for link in page.links if link.startswith("tel:")} != {tel}
+                or re.search(r"647\D*343\D*7382", copy.replace(phone, ""))):
+            errors.append(f"{path} inconsistent business phone or tel link")
+
+        if re.search(r"\b(?:offenses?|licenses?|enquir(?:y|ies)|defense|center)\b", copy, re.I):
+            errors.append(f"{path} spelling variant in copy")
+
+        if not path.startswith("/bengali/"):
+            for field in ("title", "h1"):
+                heading = "".join(fields[field]).split(" | ")[0]
+
+                for name in ("Small Claims Court", "Landlord & Tenant Board", "Syed Monzur Ali",
+                             "FairAnchor", "Ontario", "Toronto", "Scarborough", "FAQs", "MBA"):
+                    heading = heading.replace(name, "name")
+
+                if re.search(r"\b[A-Z]", heading[1:]):
+                    errors.append(f"{path} check sentence case in {field}")
+
         english = path.removeprefix("/bengali")
         bengali = "/bengali" + english
         locale = "bn" if path == bengali else "en"
+
+        if english in ("/", "/about/", "/contact/", "/fees/", "/services/", "/services/notary/",
+                       "/services/small-claims/", "/services/landlord-tenant/", "/services/provincial-offences/",
+                       "/services/speeding-tickets/"):
+            if not re.search("Scarborough|Toronto|স্কারবোরো|স্কারবরো|টরন্টো", description):
+                errors.append(f"{path} missing local search context")
 
         if english not in pages or bengali not in pages:
             errors.append(f"{path} missing language counterpart")
@@ -266,6 +337,21 @@ def audit(output: Path, origin: str | None = None, *, config: dict | None = None
 
         for image in page.images:
             src = image.get("src", "")
+            for dimension in ("width", "height"):
+                value = image.get(dimension) or ""
+
+                if not value.isdecimal() or int(value) < 1:
+                    errors.append(f"{path} missing image {dimension}: {src}")
+
+            if image.get("loading") not in {"eager", "lazy"}:
+                errors.append(f"{path} missing image loading policy: {src}")
+
+            # The wordmark has adjacent screen-reader text. Hero photos are
+            # decorative backdrops. All other images convey information.
+            logo = src == "/images/fairanchor-logo-416.webp"
+            backdrop = image.get("fetchpriority") == "high" and image.get("loading") == "eager"
+            if not (logo or backdrop) and not (image.get("alt") or "").strip():
+                errors.append(f"{path} empty alternative for informative image: {src}")
 
             if (
                 "alt" not in image
@@ -318,6 +404,15 @@ def audit(output: Path, origin: str | None = None, *, config: dict | None = None
     if errors:
         raise SystemExit("\n".join(errors))
 
+    print("Copy audit: zero phone, spelling or sentence-case variants.")
+
+    if not origin:
+        print("Preview omits canonical, hreflang, social image URLs, schema and sitemap entries.")
+
+    if config["receives_clients_in_person"] is not True:
+        print("Office address and map withheld pending confirmation.")
+
+    print("No ratings or licence identifiers published.")
     print(f"SEO passed for {len(pages)} pages ({origin or 'preview'}).")
 
 
@@ -329,6 +424,21 @@ def check_schema(page, origin, path, output, config):
     if any(entry["@context"] != "https://schema.org" for entry in entries):
         raise ValueError("unexpected schema context")
 
+    def check_properties(node):
+        if isinstance(node, list):
+            for item in node:
+                check_properties(item)
+        elif isinstance(node, dict):
+            for key, value in node.items():
+                if key.lower() in {"rating", "aggregaterating", "review", "identifier", "license", "licence", "hascredential"}:
+                    raise ValueError(f"unapproved schema property {key}")
+                
+                if key in {"url", "item", "@id", "image", "logo"} and not str(value).startswith(PUBLIC_ORIGIN + "/"):
+                    raise ValueError(f"noncanonical schema {key}")
+                
+                check_properties(value)
+
+    check_properties(entries)
     practice = nodes["LegalService"]
     office = config["address"]
 
@@ -358,6 +468,7 @@ def check_schema(page, origin, path, output, config):
         or practice["name"] != config["firm_name"]
         or practice["url"] != origin + "/"
         or practice["areaServed"] != config["service_area"]
+        or practice["knowsLanguage"] != config["languages"]
         or practice["member"]["@type"] != "Person"
     ):
         raise ValueError("inconsistent practice identity or service area")
@@ -378,7 +489,11 @@ def check_schema(page, origin, path, output, config):
         logo = practice["logo"]
 
         if (
-            not logo.startswith(origin + "/")
+            logo != origin + "/images/fairanchor-logo.webp"
+            or fields["og:image:width"] != ["768"]
+            or fields["og:image:height"] != ["768"]
+            or fields["og:image:alt"] != [config["firm_name"]]
+            or fields["twitter:image:alt"] != [config["firm_name"]]
             or not (output / urlsplit(logo).path.lstrip("/")).is_file()
             or fields["og:image"] != [logo]
             or fields["twitter:image"] != [logo]

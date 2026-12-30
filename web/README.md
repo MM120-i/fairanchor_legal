@@ -101,9 +101,13 @@ for the actual sign-off check before release.
 After Netlify finishes, open **Actions → Check deployed FairAnchor website →
 Run workflow**. Select `preview` during review or `public` after launch.
 The equivalent local command is `python ../scripts/check_hosted.py preview`
-or `python ../scripts/check_hosted.py public`. This uses anonymous HTTPS GET
-requests only. It checks the canonical website, a service page, Bengali,
-Contact, 404 handling, crawler settings and, for public releases, redirects.
+or `python ../scripts/check_hosted.py public`. The check prints each HTTP and HTTPS
+GET status and Location without following redirects. Both modes require
+301 redirects for the apex and the default Netlify host, directory URLs
+with trailing slashes, and real English and Bengali 404 responses. An HTTP
+request can first upgrade to HTTPS on the same host before the canonical
+redirect. Keep Pretty URLs enabled in Netlify. The generated `_redirects`
+file handles hostnames before the two 404 fallbacks in `netlify.toml`.
 Private sites can block the check. Keep access controls in place and check
 those pages while signed in. A passing hosted check still requires an
 authorized fictional delivery test to verify the real inbox.

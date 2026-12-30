@@ -52,6 +52,24 @@ for (const language of ["en", "bn"]) {
       await expect(page.locator("header button.language-switch")).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       await expect(page.locator("main h1")).toBeVisible();
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator("footer :is(h1,h2)")).toHaveCount(0);
+
+      await expect(
+        page.getByRole("link", { name: /^learn more\s*→?$/i }),
+      ).toHaveCount(0);
+
+      if (
+        ["/", "/contact/", "/services/", "/services/stunt-driving/"].includes(
+          route,
+        )
+      ) {
+        const outline = await new AxeBuilder({ page })
+          .withRules(["heading-order", "link-name", "color-contrast"])
+          .analyze();
+        expect(outline.violations).toEqual([]);
+      }
+
       await checkAccessibility(page);
 
       if (testingForm && route === "/contact/") {

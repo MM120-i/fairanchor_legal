@@ -21,6 +21,7 @@ export function SiteNavigation() {
           return (
             <li key={href}>
               <Link
+                tabIndex={0}
                 prefetch={false}
                 href={href}
                 className={

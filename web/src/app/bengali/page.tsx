@@ -26,7 +26,15 @@ export default function BengaliPage() {
             ? "Paralegal and notary services in Bengali"
             : "Paralegal services in Bengali"
         }
-        intro="We serve Scarborough, Toronto and the GTA in Bengali and English. Discuss your matter in Bengali with licensed paralegal Syed Monzur Ali."
+        intro={
+          <>
+            <T>{siteConfig.serviceAreaStatement}</T>{" "}
+            <T>
+              Discuss your matter in Bengali with licensed paralegal Syed Monzur
+              Ali.
+            </T>
+          </>
+        }
       >
         <div className="split bengali-services">
           <div className="prose-sections">

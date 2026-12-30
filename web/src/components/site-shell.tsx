@@ -78,13 +78,13 @@ export function SiteFooter() {
             <p className="eyebrow">
               <T>Based in Scarborough</T>
             </p>
-            <h2 id="office-title">
+            <p id="office-title">
               <T>
                 {siteConfig.receivesClients
                   ? "Our Scarborough office"
                   : "Consultation hours"}
               </T>
-            </h2>
+            </p>
             {siteConfig.receivesClients && (
               <address>
                 <T bn={siteConfig.addressBn}>{siteConfig.address}</T>
@@ -109,16 +109,16 @@ export function SiteFooter() {
             <SiteLogo />
             <Tagline text={siteConfig.tagline} />
             <p>
-              <T>Serving Toronto and the GTA in</T>{" "}
+              <T>{siteConfig.serviceAreaStatement}</T>{" "}
               <T>{siteConfig.languages}</T>
               <T>.</T>
             </p>
             <LanguageSwitch className="text-link" />
           </div>
           <LocalizedNav aria-label="Footer navigation">
-            <h2>
+            <strong className="footer-label">
               <T>Useful links</T>
-            </h2>
+            </strong>
             <ul>
               {navigation.map(({ href, label }) => (
                 <li key={href}>
@@ -130,9 +130,9 @@ export function SiteFooter() {
             </ul>
           </LocalizedNav>
           <div>
-            <h2>
+            <strong className="footer-label">
               <T>Contact the practice</T>
-            </h2>
+            </strong>
             <ContactWarning />
             <p>
               <a className="text-link" href={`tel:${siteConfig.phoneNumber}`}>

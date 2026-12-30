@@ -5,7 +5,7 @@ import { PageFrame, ContactCTA } from "@/components/page-frame";
 
 export const metadata = pageMetadata(
   "Website terms",
-  "General information about using this website and contacting the practice.",
+  "Read the terms for using the FairAnchor website, finding general information about paralegal services and contacting the practice in Scarborough.",
   "/terms/",
 );
 
