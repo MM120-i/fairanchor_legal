@@ -45,6 +45,17 @@ export function securityHeaders(directory, preview, turnstile = false) {
 
   const challenge = turnstile ? " https://challenges.cloudflare.com" : "";
 
+  const analytics =
+    !preview &&
+    site.approvals.privacy === true &&
+    site.ga4_measurement_id.trim();
+
+  const tag = analytics ? " https://www.googletagmanager.com" : "";
+
+  const collection = analytics
+    ? " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com"
+    : "";
+
   const policy = [
     "default-src 'self'",
     "base-uri 'none'",
@@ -52,11 +63,11 @@ export function securityHeaders(directory, preview, turnstile = false) {
     "frame-ancestors 'none'",
     `frame-src https://www.google.com${challenge}`,
     "form-action 'self'",
-    "connect-src 'self'",
-    "img-src 'self' data:",
+    `connect-src 'self'${collection}`,
+    `img-src 'self' data:${collection}`,
     "style-src 'self' 'unsafe-inline'",
     "script-src-attr 'none'",
-    `script-src 'self'${challenge} ${[...hashes].join(" ")}`,
+    `script-src 'self'${challenge}${tag} ${[...hashes].join(" ")}`,
   ];
 
   return [

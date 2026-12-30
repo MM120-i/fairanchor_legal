@@ -60,12 +60,23 @@ def main() -> None:
             # Synthetic dates only in this temporary review copy.
             fixture["privacy_effective_date"] = "2026-02-01"
             fixture["privacy_last_updated"] = "2026-02-05"
+
             if not fixture["terms"]["effective_date"] or not fixture["terms"]["version"].strip():
                 print("Warning: terms.effective_date or terms.version missing. Using rehearsal values only.", flush=True)
                 fixture["terms"]["effective_date"] = fixture["terms"]["effective_date"] or "2026-02-01"
+
                 if not fixture["terms"]["version"].strip():
                     fixture["terms"]["version"] = "1.0"
+
             fixture["approvals"] = dict.fromkeys(fixture["approvals"], True)
+            
+            if args.rehearse:
+                # Mocked in Playwright. These never touch the working configuration.
+                fixture.update(
+                    ga4_measurement_id="G-TEST000000",
+                    search_console_verification="fixture-verification",
+                    response_time="Fixture response time.",
+                )
 
         (app / "config").mkdir()
         (app / "config/site.json").write_text(json.dumps(fixture), encoding="utf-8")

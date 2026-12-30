@@ -25,7 +25,7 @@ def forbidden(filename: str) -> bool:
     return (
         name == ".env"
         or name.startswith(".env.")
-        or name == "accounts.md"
+        or name in {"accounts.md", "dad-confirmations.md"}
         or path.suffix.lower() in {".pyc", ".pyo", ".backup", ".sqlite3"}
         or ".sqlite3-" in name
     )

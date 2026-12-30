@@ -98,6 +98,23 @@ this rehearsal. It leaves the real approval flags and deployment untouched.
 Use [the Netlify launch checklist](netlify/README.md) and `npm run check:launch`
 for the actual sign-off check before release.
 
+### Optional measurement and response times
+
+Leave `ga4_measurement_id` and `search_console_verification` empty until approved.
+Only a public build with privacy approval can use either field. Use a web
+stream measurement ID and the verification meta tag's content value, never
+credentials or pasted HTML. The privacy notice changes independently for each.
+Confirm consent requirements, cookie handling, retention and English and
+Bengali disclosure wording before enabling GA4. Disable enhanced measurement
+(including automatic history and form events) in the web stream before use.
+The app queues explicit canonical page views. Check for duplicate events and
+unexpected data with fictional inputs before launch.
+
+Set `response_time` only after the practice approves the wording. Supply
+`response_time_bn` for Bengali. Blank English hides the line in both languages.
+`npm run check:release` uses temporary examples and intercepts provider requests.
+It does not verify a real Google property.
+
 After Netlify finishes, open **Actions → Check deployed FairAnchor website →
 Run workflow**. Select `preview` during review or `public` after launch.
 The equivalent local command is `python ../scripts/check_hosted.py preview`

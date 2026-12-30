@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import site from "../config/site.json" with { type: "json" };
 
 const output = fileURLToPath(new URL("../out/", import.meta.url));
 const publishing = process.env.SITE_RELEASE === "public";
@@ -41,6 +42,20 @@ function inspect(directory) {
     if (entry.name.endsWith(".html")) {
       count++;
       const html = readFileSync(path, "utf8");
+      const approved = publishing && site.approvals.privacy === true;
+      const analytics = approved && Boolean(site.ga4_measurement_id.trim());
+      const verification =
+        approved && Boolean(site.search_console_verification.trim());
+
+      if (
+        /<script\b[^>]*src="https:\/\/www\.googletagmanager\.com\//.test(
+          html,
+        ) !== analytics ||
+        html.includes('name="google-site-verification"') !== verification
+      ) {
+        errors.push(`${relative(output, path)}: unexpected measurement tags`);
+      }
+
       const banner = html.includes('id="draft-banner"');
 
       if (banner === publishing) {

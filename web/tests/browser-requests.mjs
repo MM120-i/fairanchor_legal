@@ -3,10 +3,15 @@ import { expect } from "@playwright/test";
 
 // Observe browser requests from the export without sending visitors to providers.
 // Provider-internal traffic and hosting-layer logging require a hosted review.
-export async function auditBrowserRequests(page, paths, { map, live }) {
+export async function auditBrowserRequests(
+  page,
+  paths,
+  { map, live, analytics = false },
+) {
   const local = "http://127.0.0.1:3100";
   const maps = "https://www.google.com/maps";
   const turnstile = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+  const tag = "https://www.googletagmanager.com/gtag/js";
   const requests = new Set();
   const fonts = new Set();
 
@@ -40,7 +45,7 @@ export async function auditBrowserRequests(page, paths, { map, live }) {
       });
     }
 
-    if (endpoint === turnstile && live) {
+    if ((endpoint === turnstile && live) || (endpoint === tag && analytics)) {
       return route.fulfill({
         contentType: "application/javascript",
         body: "/* fixture */",
@@ -97,7 +102,11 @@ export async function auditBrowserRequests(page, paths, { map, live }) {
 
   assert.deepEqual(
     requests,
-    new Set([...(map ? [maps] : []), ...(live ? [turnstile] : [])]),
+    new Set([
+      ...(map ? [maps] : []),
+      ...(live ? [turnstile] : []),
+      ...(analytics ? [tag] : []),
+    ]),
   );
 
   assert.deepEqual(fonts, new Set([local]));

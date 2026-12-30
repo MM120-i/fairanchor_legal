@@ -1,3 +1,4 @@
+import { measurementSettings } from "./measurement";
 import rawConfig from "../../config/site.json";
 import type { ContactMode } from "./contact-validation";
 
@@ -31,6 +32,12 @@ const hoursParts = [
 ].filter(Boolean);
 
 export const siteConfig = {
+  measurement: measurementSettings(
+    rawConfig,
+    process.env.SITE_RELEASE === "public",
+  ),
+  responseTime: rawConfig.response_time.trim(),
+  responseTimeBn: rawConfig.response_time_bn.trim(),
   terms: rawConfig.terms,
   privacyDates:
     rawConfig.approvals.privacy === true

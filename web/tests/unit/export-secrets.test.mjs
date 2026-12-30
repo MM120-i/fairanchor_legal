@@ -17,6 +17,17 @@ test("a credential in a nested browser bundle stops the export without printing 
   const dir = mkdtempSync(join(tmpdir(), "fairanchor-export-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   mkdirSync(join(dir, "scripts"));
+  mkdirSync(join(dir, "config"));
+
+  writeFileSync(
+    join(dir, "config", "site.json"),
+    JSON.stringify({
+      approvals: { privacy: false },
+      ga4_measurement_id: "",
+      search_console_verification: "",
+    }),
+  );
+
   mkdirSync(join(dir, "out", "_next"), { recursive: true });
 
   copyFileSync(

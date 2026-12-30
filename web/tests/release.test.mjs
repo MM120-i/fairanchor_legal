@@ -42,6 +42,7 @@ test("every sitemap URL serves its canonical HTML from the local export", async 
     {
       map: site.receives_clients_in_person,
       live: true,
+      analytics: Boolean(site.ga4_measurement_id),
     },
   );
 
@@ -154,6 +155,30 @@ test("public contact form reaches the practice email in both languages", async (
   await page.goto("/privacy/");
   const policy = page.locator("main");
   await expect(policy).toContainText("clearance cookie");
+  await expect(policy).toContainText("Google Analytics 4");
+  await expect(policy).toContainText("Google Search Console");
+  await expect(policy).not.toContainText(
+    "does not set cookies or load advertising",
+  );
+
+  await expect(
+    page.locator('meta[name="google-site-verification"]'),
+  ).toHaveAttribute("content", site.search_console_verification);
+
+  await expect(
+    page.locator('script[src*="googletagmanager.com"]'),
+  ).toHaveAttribute(
+    "src",
+    `https://www.googletagmanager.com/gtag/js?id=${site.ga4_measurement_id}`,
+  );
+
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.dataLayer?.some((item) => item[1] === "page_view"),
+      ),
+    )
+    .toBe(true);
 
   if (site.receives_clients_in_person)
     await expect(policy).toContainText("Google may use cookies");
@@ -354,6 +379,8 @@ test("public contact form reaches the practice email in both languages", async (
     });
 
     await page.goto("/contact/");
+    await expect(page.locator("#response-time")).toHaveText(site.response_time);
+
     await expect(
       page.locator('main .channel-warning + div a[href^="mailto:"]'),
     ).toHaveCount(1);

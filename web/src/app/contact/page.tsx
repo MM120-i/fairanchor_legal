@@ -66,6 +66,13 @@ export default function Page() {
       title="Contact FairAnchor in Scarborough"
       intro={<ConsultationDetails />}
     >
+      {siteConfig.responseTime && (
+        <p className="mb-6 font-semibold" id="response-time">
+          <T bn={siteConfig.responseTimeBn}>
+            <span lang="en">{siteConfig.responseTime}</span>
+          </T>
+        </p>
+      )}
       <div className="split contact-layout">
         <aside className="side-note">
           <h2>

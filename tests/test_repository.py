@@ -5,7 +5,7 @@ from scripts.check_repository import forbidden
 
 class RepositoryBoundaryTests(unittest.TestCase):
     def test_private_and_generated_paths_are_rejected(self):
-        for path in ("docs/plan.md", "api/.env", ".env.production", "accounts.md",
+        for path in ("docs/plan.md", "DAD-CONFIRMATIONS.md", "api/.env", ".env.production", "accounts.md",
                      "api/__pycache__/app.pyc", "uploads/client.pdf", "web/out/index.html"):
             with self.subTest(path=path):
                 self.assertTrue(forbidden(path))

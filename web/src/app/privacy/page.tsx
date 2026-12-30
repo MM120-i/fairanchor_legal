@@ -96,14 +96,38 @@ export default function Page() {
               switch does not use local storage.
             </T>
           </p>
-          <p>
-            <T>
-              Our website code does not set cookies or load advertising or
-              analytics scripts. Fonts come from this site or your device.
-              Social media and WhatsApp links open external services only when
-              you follow them.
-            </T>
-          </p>
+          {siteConfig.measurement.ga4 ? (
+            <p lang="en">
+              We use Google Analytics 4 to measure page visits. Google receives
+              page addresses and titles, browser and device information and your
+              IP address when your browser connects. Analytics may use cookies
+              to distinguish visitors and sessions. Fonts come from this site or
+              your device. Social media and WhatsApp links open external
+              services only when you follow them. See{" "}
+              <a
+                className="text-link"
+                href="https://policies.google.com/privacy"
+              >
+                Google’s privacy policy
+              </a>
+              .
+            </p>
+          ) : (
+            <p>
+              <T>
+                Our website code does not set cookies or load advertising or
+                analytics scripts. Fonts come from this site or your device.
+                Social media and WhatsApp links open external services only when
+                you follow them.
+              </T>
+            </p>
+          )}
+          {siteConfig.measurement.verification && (
+            <p lang="en">
+              We use a Google Search Console verification tag to confirm site
+              ownership. This tag does not set cookies or send visitor data.
+            </p>
+          )}
           {live && (
             <p>
               <T>
