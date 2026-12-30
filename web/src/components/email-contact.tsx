@@ -2,13 +2,7 @@ import { T } from "@/components/language";
 import { siteConfig } from "@/lib/site-config";
 
 export function EmailContact() {
-  if (!siteConfig.email) {
-    return (
-      <p className="notice">
-        <T>[Business email pending confirmation]</T>
-      </p>
-    );
-  }
+  if (!siteConfig.email) return null;
 
   return (
     <div>

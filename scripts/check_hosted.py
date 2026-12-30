@@ -53,7 +53,7 @@ def audit_host(public, get=read):
 
         page = Page(html)
 
-        if ("draft-banner" in page.ids) == public:
+        if "draft-banner" in page.ids:
             errors.append(f"{path} unexpected draft banner state")
 
         if len(page.fields["h1"]) != 1 or SITE["firm_name"] not in " ".join(
@@ -85,7 +85,7 @@ def audit_host(public, get=read):
         status, _, html = get(path)
         missing = Page(html)
 
-        if ("draft-banner" in missing.ids) == public:
+        if "draft-banner" in missing.ids:
             errors.append(f"{path} incorrect draft banner")
 
         if status != 404 or home not in missing.links:

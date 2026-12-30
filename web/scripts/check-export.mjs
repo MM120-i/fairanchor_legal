@@ -56,12 +56,8 @@ function inspect(directory) {
         errors.push(`${relative(output, path)}: unexpected measurement tags`);
       }
 
-      const banner = html.includes('id="draft-banner"');
-
-      if (banner === publishing) {
-        errors.push(
-          `${relative(output, path)}: draft banner must be ${publishing ? "absent" : "present"}.`,
-        );
+      if (html.includes('id="draft-banner"')) {
+        errors.push(`${relative(output, path)}: remove the draft banner.`);
       }
 
       if (/\/api\/inquiry/.test(html))

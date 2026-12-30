@@ -107,8 +107,8 @@ def check_export(output: Path, site: dict, public: bool) -> None:
     for file in output.rglob("*.html"):
         banner = 'id="draft-banner"' in file.read_text(encoding="utf-8")
         
-        if banner == public:
-            raise ValueError(f"{file.relative_to(output)} has the wrong draft banner state")
+        if banner:
+            raise ValueError(f"{file.relative_to(output)} still shows a draft banner")
 
 
 def audit_deployment(output: Path, site: dict, public: bool) -> None:

@@ -42,11 +42,6 @@ function SiteLogo({ eager = false }: { eager?: boolean }) {
 export function SiteHeader() {
   return (
     <header className="site-header">
-      {!siteConfig.isPublic && (
-        <p id="draft-banner" className="draft-banner">
-          <T>Draft — under review, not yet open for inquiries</T>
-        </p>
-      )}
       <div className="utility-bar">
         <Container>
           <p>

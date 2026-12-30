@@ -1,7 +1,7 @@
 # Netlify review and launch
 
 1. Follow the [review and launch steps](../README.md#review-and-launch).
-   The draft banner works on anonymously accessible sites. If confidential
+   Previews have no visible draft label. If confidential
    review is needed, enable and verify access restrictions separately.
 2. Commit and push the reviewed changes, including the root `netlify.toml`.
    Import the branch containing those files as the project's production branch.

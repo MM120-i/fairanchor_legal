@@ -63,7 +63,7 @@ export default function Page() {
           <p>
             <T>
               {siteConfig.contactMode === "off"
-                ? "The website inquiry form is off. You can call or text us directly."
+                ? "You can call or text us directly."
                 : siteConfig.localEmail
                   ? "Local test: sends a real email to the practice inbox through Resend. Use fictional details and test@example.com. Netlify Forms is bypassed."
                   : siteConfig.contactMode === "test"

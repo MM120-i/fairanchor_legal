@@ -1,14 +1,14 @@
 {
-  "content_status": "draft",
+  "content_status": "approved",
   "ga4_measurement_id": "",
   "search_console_verification": "",
   "response_time": "",
   "response_time_bn": "",
-  "privacy_effective_date": "",
-  "privacy_last_updated": "",
+  "privacy_effective_date": "2026-12-30",
+  "privacy_last_updated": "2026-12-30",
   "terms": {
-    "effective_date": "",
-    "version": ""
+    "effective_date": "2026-12-30",
+    "version": "1.0"
   },
   "firm_name": "FairAnchor Paralegal & Notary Services",
   "tagline": "Dedicated to Advancing Your Rights. Committed to Your Peace of Mind.",
@@ -16,7 +16,7 @@
   "website_url": "https://www.fairanchor.ca",
   "netlify_hostname": "fairanchorr.netlify.app",
   "business_phone": "+1 647-343-7382",
-  "email_verified": false,
+  "email_verified": true,
   "business_email": "info@fairanchor.ca",
   "address": {
     "streetAddress": "3205 Danforth Avenue",
@@ -29,8 +29,8 @@
   "hours": "Monday–Sunday, 9 am–5 pm",
   "appointment_note": "by appointment only",
   "holiday_note": "",
-  "hours_confirmed": false,
-  "receives_clients_in_person": null,
+  "hours_confirmed": true,
+  "receives_clients_in_person": true,
   "consultation_fee": 0,
   "one_consultation_per_matter": null,
   "service_area": ["Scarborough", "Toronto", "Greater Toronto Area"],
@@ -55,10 +55,10 @@
   },
   "approvals": {
     "business_details": true,
-    "content": false,
-    "privacy": false,
+    "content": true,
+    "privacy": true,
     "delivery": true,
-    "deployment": false
+    "deployment": true
   },
   "consultation_minutes": 15
 }

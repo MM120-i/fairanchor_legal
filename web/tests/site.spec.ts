@@ -234,7 +234,7 @@ test("privacy notice reflects its own approval and preview form status", async (
   );
 
   await expect(main).toContainText(
-    testForm ? "for testing only" : "inquiry form is off",
+    testForm ? "for testing only" : "You can call or text us directly.",
   );
 
   await page.locator("header button.language-switch").click();
@@ -245,7 +245,7 @@ test("privacy notice reflects its own approval and preview form status", async (
   await expect(main).toContainText("স্থানীয় সংরক্ষণ");
 });
 
-test("all draft pages render with unique metadata", async ({ page }) => {
+test("all pages render with unique metadata", async ({ page }) => {
   const titles = new Set<string>();
 
   for (const route of [...sitePaths, "/bengali/"]) {
@@ -288,14 +288,7 @@ test("all draft pages render with unique metadata", async ({ page }) => {
       );
     }
 
-    await expect(page.locator("#draft-banner")).toBeVisible();
-
-    if (route === "/") {
-      await expect(page.locator("#draft-banner")).toHaveText(
-        "Draft — under review, not yet open for inquiries",
-      );
-    }
-
+    await expect(page.locator("#draft-banner")).toHaveCount(0);
     await expect(page.locator("h1")).toHaveCount(1);
 
     if (route.startsWith("/services/") && route !== "/services/")
@@ -317,7 +310,7 @@ test("all draft pages render with unique metadata", async ({ page }) => {
 
     if (!testForm) {
       await expect(page.locator("body")).not.toContainText(
-        /\bpreview\b|fictional|delivery test|final website review|প্রাকদর্শন|পরীক্ষামূলক ওয়েবসাইট/i,
+        /\bpreview\b|\bdraft\b|খসড়া|fictional|delivery test|final website review|প্রাকদর্শন|পরীক্ষামূলক ওয়েবসাইট/i,
       );
     }
 
@@ -707,7 +700,7 @@ test("Bengali pages fit narrow screens and include translated FAQ answers", asyn
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
     await expect(page.locator("h1")).toHaveText(/[\u0980-\u09ff]/);
 
-    await expect(page.locator("#draft-banner")).toContainText("পর্যালোচনা চলছে");
+    await expect(page.locator("#draft-banner")).toHaveCount(0);
     const untranslated = await page.locator("main").evaluate((main) => {
       const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
       const missing = [];

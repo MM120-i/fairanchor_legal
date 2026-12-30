@@ -84,18 +84,16 @@ def hosted_fixture(public, broken_redirect=False, stale_form=False):
 
             return 200, {}, f"<urlset>{urls}</urlset>"
         
-        banner = "" if public else '<p id="draft-banner">Draft</p>'
-        
         if not path.endswith("/"):
             return 301, {"Location": ORIGIN + path + "/"}, ""
         
         if path not in PAGES:
             lang = "bn" if path.startswith("/bengali/") else "en"
             home = "/bengali/" if lang == "bn" else "/"
-            return 404, {}, banner + f'<html lang="{lang}"><title>{ERROR_TITLES[lang]}</title><a href="{home}">Home</a></html>'
+            return 404, {}, f'<html lang="{lang}"><title>{ERROR_TITLES[lang]}</title><a href="{home}">Home</a></html>'
 
         headers = {"Content-Security-Policy": "default-src 'self'"}
-        html = banner + f"<title>{SITE['firm_name']}</title><h1>Welcome</h1>"
+        html = f"<title>{SITE['firm_name']}</title><h1>Welcome</h1>"
 
         if public:
             html += f'<link rel="canonical" href="{ORIGIN}{path}">'

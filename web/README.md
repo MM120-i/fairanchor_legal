@@ -13,11 +13,9 @@ npm run build
 
 ## Review and launch
 
-The production branch serves the real domain even during review. Every preview
-page includes **Draft — under review, not yet open for inquiries** in the
-shared header, translated when Bengali is selected. This works in static HTML
-without a paid access feature. The banner and crawler restrictions leave the
-pages, phone and WhatsApp links readable by anyone with the URL.
+The site has no visitor-facing draft banner. The production branch can serve
+the real domain even in preview mode. Preview pages are unindexed and offer
+direct contact only. Check the deployment mode before sharing the site.
 The business email stays hidden until business details and inbox delivery are
 verified. Follow the [inbox checklist](netlify/README.md#before-public-launch)
 before recording `email_verified`. The form and its data handling disclosures

@@ -185,16 +185,6 @@
 .skip-link:focus {
   transform: translateY(0);
 }
-.draft-banner {
-  padding: 0.625rem var(--page-gutter);
-  background: #fff1c7;
-  color: var(--color-navy);
-  border-bottom: 2px solid var(--color-gold);
-  font-weight: 600;
-  line-height: 1.5;
-  text-align: center;
-  text-wrap: balance;
-}
 .utility-bar {
   background: var(--color-navy);
   color: white;
